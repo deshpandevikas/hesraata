@@ -2,6 +2,7 @@
 import { h, clear } from '../dom'
 import { parentLabels } from '../settings'
 import { supabase } from '../supabase'
+import { loginEmail } from '../lib/loginEmail'
 import { groupBySender, onlyStarred, type SavedEntry } from './group'
 import { renderEntry, type EntryActions } from './render'
 import { renderGuesses, renderLists, renderRepeats } from './summary'
@@ -25,11 +26,11 @@ export async function renderAdminPage(app: HTMLElement): Promise<void> {
 }
 
 function showLogin(app: HTMLElement): void {
-  const email = h('input', { type: 'email', id: 'email', required: true, autocomplete: 'username' })
+  const email = h('input', { type: 'text', id: 'email', required: true, autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' })
   const password = h('input', { type: 'password', id: 'password', required: true, autocomplete: 'current-password' })
   const status = h('p', { class: 'form-status', role: 'status' })
   const form = h('form', { class: 'card form' },
-    h('div', { class: 'field' }, h('label', { for: 'email', text: 'Email' }), email),
+    h('div', { class: 'field' }, h('label', { for: 'email', text: 'Name' }), email),
     h('div', { class: 'field' }, h('label', { for: 'password', text: 'Password' }), password),
     h('button', { type: 'submit', class: 'send', text: 'Log in' }),
     status,
@@ -37,8 +38,8 @@ function showLogin(app: HTMLElement): void {
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     status.textContent = ''
-    const { error } = await supabase.auth.signInWithPassword({ email: email.value, password: password.value })
-    if (error) status.textContent = 'That did not work. Check the email and password.'
+    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(email.value), password: password.value })
+    if (error) status.textContent = 'That did not work. Check the name and password.'
     else await showEntries(app)
   })
   clear(app)
@@ -107,10 +108,17 @@ async function showEntries(app: HTMLElement): Promise<void> {
       return
     }
     for (const group of groupBySender(shown)) {
+      if (group.entries.length === 1) {
+        list.append(h('section', { class: 'sender' }, renderEntry(group.entries[0], parentLabels, actions)))
+        continue
+      }
+      // Someone who sent more than once: one box, each send inside it.
       list.append(
-        h('section', { class: 'sender' },
-          group.entries.length > 1 &&
-            h('p', { class: 'sender-note', text: `${group.displayName} sent ${group.entries.length} times` }),
+        h('section', { class: 'sender sender-box' },
+          h('header', { class: 'sender-head' },
+            h('h3', { text: group.displayName }),
+            h('span', { class: 'count-badge', text: `sent ${group.entries.length} times` }),
+          ),
           ...group.entries.map((e) => renderEntry(e, parentLabels, actions)),
         ),
       )
@@ -146,10 +154,9 @@ async function showEntries(app: HTMLElement): Promise<void> {
         h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
       ),
       h('nav', { class: 'tabbar', 'aria-label': 'Views' }, ...tabButtons),
-      h('div', { class: 'admin-tools' }, filter, download),
+      h('div', { class: 'admin-tools' }, filter, download, signOutButton(app)),
     ),
     list,
-    h('div', { class: 'no-print' }, signOutButton(app)),
     toast,
   )
   draw()

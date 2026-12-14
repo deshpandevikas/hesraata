@@ -33,7 +33,7 @@ Built to production standard in a public repo with no personal details: family n
 ## Slices
 1. Database: tables and rules, as one SQL file. Check that a visitor can insert but cannot read. Tests run on GitHub on each push, plus the weekly keep-alive job.
 2. Public form with countdown, closed state, thank-you and prediction card.
-3. Private page: login, list, stars, notes, starred filter, download everything. Later made compact: names as tap-to-star chips, notes behind "+ note", cards in columns on a laptop (changes existing code).
+3. Private page: login, list, stars, notes, starred filter, download everything. Later made compact: names as tap-to-star chips, notes behind "+ note", cards in columns on a laptop, one box per person who sent more than once, log in with a short name (changes existing code).
 4. Private views: repeats, "do not use", advice, guesses.
 5. Print keepsake page.
 6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, rotating first line, fixed keepsake line.
@@ -89,3 +89,5 @@ Built to production standard in a public repo with no personal details: family n
 - Test focus | Skip money test cases; put first what matters most here | Nothing here involves money; the biggest risks are privacy (nobody reads others' entries) and the deadline across time zones | Gave up the standard money-first test list.
 - Baby bubble | A small baby face with a speech bubble under "Your name"; no voice | Fun and quick to read; the phone robot voice sounded bad and the big bubble looked awkward | Gave up a voice: a real one needs a recording, which we did not want.
 - Private page layout | Keep one card per sender, but compact: tap-to-star name chips, guesses on one line, notes behind "+ note", cards 2 or 3 across and tabs on top on a laptop | Smallest change that fixes the wasted space and long scroll, and keeps who-sent-what in view | Gave up a single list of every name, which is quicker to scan by name.
+- Repeat senders | One box per person, each send inside it with its own time, chips and note | Keeps every send and note visible while grouping them so they are not lost across columns | Gave up merging their names and showing only the latest guesses, which would be shorter.
+- Login | A short name like "dad" plus password; the page adds @names.local behind the scenes | Quicker to type on a phone, and just as safe since the password is the lock | Gave up resetting a forgotten password by email; it is reset in the Supabase dashboard instead.

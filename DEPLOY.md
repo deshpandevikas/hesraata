@@ -32,12 +32,14 @@ your two admin emails, and the admin page path you choose.
 5. Turn off public signup, so nobody else can make an account:
    **Authentication > Sign In / Providers**. Turn **Allow new users to sign up** off. Click **Save**.
 6. Make your two logins: **Authentication > Users > Add user > Create new user**.
-   Enter the email and a strong password, tick **Auto Confirm User**, click **Create user**.
-   Do it again for Mom.
-7. Allow those two emails to read entries: **SQL Editor > New query**, paste this
-   with your real emails in lowercase, and click **Run**:
+   You log in with a short name, so the email is that name plus `@names.local`
+   (a made-up address that only exists as a login), like `dad@names.local`.
+   Enter it and a strong password, tick **Auto Confirm User**, click **Create user**.
+   Do it again for Mom. A forgotten password is reset here too, not by email.
+7. Allow those two logins to read entries: **SQL Editor > New query**, paste this
+   with your names in lowercase, and click **Run**:
    ```sql
-   insert into public.admins (email) values ('you@example.com'), ('mom@example.com');
+   insert into public.admins (email) values ('yourname@names.local'), ('mom@names.local');
    ```
 8. Copy the keys: **Project Settings > API Keys** (or **Data API**).
    - **Project URL**, like `https://abcd1234.supabase.co`.

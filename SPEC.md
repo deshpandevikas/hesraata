@@ -5,13 +5,12 @@ A phone-first page where about 20 friends and family suggest baby names and make
 Built to production standard in a public repo with no personal details: family names, dates and the admin path come from settings; admin emails are added by hand in Supabase.
 
 ## Pieces
-- Public page: intro, countdown, form (names, meaning, "do not use", fun guesses), thank-you with their name and a "prediction card" of their own guesses to screenshot, plus "we will tell you who guessed closest when the baby arrives", closed message after the deadline, rotating Kannada quote.
+- Public page: intro, countdown, form (names, meaning, "do not use", fun guesses), thank-you with their name and a "prediction card" of their own guesses to screenshot, plus "we will tell you who guessed closest when the baby arrives", closed message after the deadline. Thank-you opens with ಧನ್ಯವಾದ, one rotating line and a fixed keepsake line.
 - Private page: at a path set in settings (not in the repo), behind a Supabase login, which is the real lock. Submissions newest first, grouped by sender. Star per name, notes per submission, both saved in the database.
-- Private views: starred only, names suggested by 2+ people, all "do not use", all advice, guess tallies and sorted date and weight guesses, a print page for the keepsake.
+- Private views: starred only, names suggested by 2+ people, all "do not use", all advice, guess tallies and sorted date and weight guesses, a print page for the keepsake (no stars or notes, so it can be shared).
 
 ## Look
-- Cream paper, marigold and deep leaf green, a soft rounded serif for headings. Kannada uses the phone's own Kannada font.
-- Guessing section is a separate "game card". A short marigold petal shower on submit, off when the phone asks for less motion.
+- Cream paper, marigold and deep leaf green, a soft rounded serif for headings. Kannada uses the phone's own Kannada font. Guessing section is a separate "game card". A short marigold petal shower on submit, off when the phone asks for less motion.
 
 ## Data
 - Visitors save through one database function that writes the entry and its names together, all or nothing; they cannot write to the tables directly.
@@ -40,8 +39,9 @@ Built to production standard in a public repo with no personal details: family n
 3. Private page: login, list, stars, notes, starred filter, download everything.
 4. Private views: repeats, "do not use", advice, guesses.
 5. Print keepsake page.
-6. Kannada quotes, after you check the researched list.
+6. Thank-you note: ಧನ್ಯವಾದ, rotating first line, fixed keepsake line (Kannada version pending).
 7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
+8. Design polish: a private preview page with 2 directions to open on the phone, then apply the one picked.
 
 ## Questions for check-in
 1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right? Confirmed.
@@ -68,5 +68,14 @@ Built to production standard in a public repo with no personal details: family n
 - Tests on GitHub | GitHub Actions runs all tests on each push | Production standard: a broken change is caught before it goes live, and it is free for public repos | One config file to maintain.
 - Thank-you screen | Prediction card of their own guesses, no "Nth person" count | A count looks sad if few people send; the card is fun and shows nothing about anyone else | Gave up the count and its database function.
 - Saving entries | One database function saves the entry and its names together | A dropped connection never leaves a half-saved entry, and visitors get no direct access to the tables | A bit more SQL.
+- Design polish | Preview 2 directions on the phone before changing code | The first look was plain; picking from real options on the phone is cheaper than reworking code twice | One extra round before the polish.
+- Keepsake contents | Leave out stars and notes | The keepsake may be shown to family, so our private reactions stay out | Our reactions are only kept in the full download.
+- Quote theme | Well-known, witty Kannada proverbs to enjoy and learn from, not only about babies | Family should have fun reading them; baby-only lines felt narrow and preachy | Gave up the tight children-and-family theme from the brief.
+- Bottom card | Rotate uncommon Kannada words and a tap-to-reveal proverb game; no naming facts | Readers are adult, mostly native speakers, so it must teach them something new or be a small game; naming rules would confuse people we are asking a favor of | Gave up a plain quote line and the naming facts.
+- Nakshatra in the intro | Leave it out; mention only the expected dates | Those who follow it can work it out themselves, and it won't look odd to those who don't believe in it | People who would hold back a name over its first letter get no reassurance.
+- Due date wording | "late February or early March" instead of one date | A window is closer to the truth and matches the birth-date guess range | Slightly less precise.
+- Thank-you note | ಧನ್ಯವಾದ, one random line (village, Shakespeare, many hands), then a fixed line: one day we will tell this baby who helped | Warm and about the sender, not a lesson; shared screenshots differ a little, which is fun | Gave up the bottom card of quotes, words and proverbs, which risked sounding preachy.
+- Thank-you languages | English and Kannada shown together, Kannada under each line | Everyone reads the note in the language they are most at home in, and screenshots carry both | A taller note above the prediction card.
+- Kannada style | North Karnataka Kannada in the thank-you note | It should sound like us, not like a website | Readers from other regions may find it a little less smooth.
 - Time budget | No fixed time box | This is a personal project, so the 90-minute and 45-minute limits don't apply | Gave up the time box that forces a cut line.
 - Test focus | Skip money test cases; put first what matters most here | Nothing here involves money; the biggest risks are privacy (nobody reads others' entries) and the deadline across time zones | Gave up the standard money-first test list.

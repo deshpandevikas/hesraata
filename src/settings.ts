@@ -8,7 +8,9 @@ export const settings = {
   familyName: env.VITE_FAMILY_NAME ?? 'Family',
   momName: env.VITE_MOM_NAME ?? 'Mom',
   dadName: env.VITE_DAD_NAME ?? 'Dad',
-  // The due date as YYYY-MM-DD.
+  // When the baby is expected, in words, as in "We are expecting our first baby in ___".
+  dueWindow: env.VITE_DUE_WINDOW ?? 'the spring',
+  // The due date as YYYY-MM-DD. Only used to limit the birth-date guesses.
   dueDate: env.VITE_DUE_DATE ?? '2027-03-01',
   // The private page's address, like /some-long-words. Never a default that ships.
   adminPath: env.VITE_ADMIN_PATH ?? '',

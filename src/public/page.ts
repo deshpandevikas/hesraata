@@ -2,11 +2,12 @@
 import { h, clear } from '../dom'
 import { DEADLINE, MAX_NAME_LENGTH, MAX_NAMES_PER_SIDE } from '../config'
 import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
-import { longCalendarDate, shiftCalendarDate } from '../lib/dates'
+import { shiftCalendarDate } from '../lib/dates'
 import { predictionLines } from '../lib/predictionCard'
 import { sendEntry, type FormValues, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
+import { bilingual, CLOSEST_LINE, renderThanksNote } from './thanks'
 
 // English letters, spaces, hyphens, apostrophes and dots.
 const NAME_PATTERN = "[A-Za-z][A-Za-z '.\\-]*"
@@ -39,9 +40,9 @@ function heading(): HTMLElement {
 
 function intro(): HTMLElement {
   return h('section', { class: 'intro' },
-    h('p', { class: 'lead', text: `We are expecting our first baby around ${longCalendarDate(settings.dueDate)}. We would love your help picking a name.` }),
+    h('p', { class: 'lead', text: `We are expecting our first baby in ${settings.dueWindow}. We would love your help picking a name.` }),
     h('p', { text: 'We do not know yet if it is a boy or a girl, so we are collecting both. A name that works for either is also welcome.' }),
-    h('p', { text: 'Nothing is decided. We will see what fits once the baby is here, and some names depend on the nakshatra. So these are ideas, not a shortlist. We will keep the final choice to ourselves until the day.' }),
+    h('p', { text: 'Nothing is decided. We will see what fits once the baby is here. So these are ideas, not a shortlist. We will keep the final choice to ourselves until the day.' }),
     h('p', { text: 'There is also a small guessing section at the end, just for fun.' }),
     h('p', { class: 'small', text: `Takes two minutes. Last date to send: ${lastDayLabel()}.` }),
     h('p', { class: 'countdown', text: countdownText(new Date()) }),
@@ -249,15 +250,14 @@ function thanksView(values: FormValues): HTMLElement {
   const lines = predictionLines(values, parentLabels)
   return h('div', { class: 'page thanks' },
     petals(),
-    h('h1', {}, 'Thank you, ', h('span', { class: 'accent', text: `${firstName}!` })),
-    h('p', { class: 'lead', text: 'Your ideas reached us. It means a lot that you took the time.' }),
+    renderThanksNote(firstName),
     lines.length > 0 &&
       h('section', { class: 'card prediction' },
         h('p', { class: 'game-kicker', text: lines[0].label.endsWith('names') ? 'Your ideas' : 'Your predictions' }),
         h('dl', {}, ...lines.map((l) => h('div', { class: 'prediction-line' }, h('dt', { text: l.label }), h('dd', { text: l.value })))),
         h('p', { class: 'signature', text: `from ${values.senderName.trim()}` }),
       ),
-    h('p', { text: 'We will tell you who guessed closest when the baby arrives. Take a screenshot to remember yours.' }),
+    bilingual(CLOSEST_LINE, 'closest'),
   )
 }
 

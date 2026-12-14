@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_MOM_NAME?: string
   readonly VITE_DAD_NAME?: string
   readonly VITE_DUE_DATE?: string
+  readonly VITE_DUE_WINDOW?: string
   readonly VITE_ADMIN_PATH?: string
 }
 

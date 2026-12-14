@@ -1,0 +1,94 @@
+# Naamakarana
+
+A small, phone-first website where friends and family suggest baby names and
+make a few fun guesses, plus a private page where the parents read what came in.
+
+*Naamakarana* (ನಾಮಕರಣ) is the naming ceremony in Kannada.
+
+## What it does
+
+**Public page**, shared as one link on WhatsApp:
+- A short intro, a countdown to the last day to send, and a short form: up to
+  three boy and three girl names, "no idea" for either, a meaning, and a name to avoid.
+- A "just for fun" guessing card: boy or girl, birth date, weight, who the baby
+  will look like, the stricter parent, and one piece of advice.
+- A thank-you with a personal "prediction card" to screenshot.
+- Blind by design: nobody can see anyone else's entry.
+- Closes itself at the deadline, the same moment in India and the US.
+
+**Private page**, behind a login:
+- Every entry, newest first, grouped by sender. Star individual names, keep notes.
+- Repeats: names more than one person thought of, with similar spellings grouped
+  (Aarav and Arav).
+- The "do not use" answers and the advice, each in one list.
+- Guess tallies, and date and weight guesses sorted, to see who was closest.
+- A print-ready keepsake page, and a full download as a backup.
+
+## How it is secured
+
+The site has no server code of its own. The page talks straight to a Supabase
+(Postgres) database, so all the protection lives in the database:
+
+| Who | Can do |
+|---|---|
+| Visitor (public key) | Call one function, `submit_entry`, which saves an entry and its names together. Nothing else: no reading, changing or deleting. |
+| Logged-in admin | Read everything. Change only stars and notes. |
+| Any other logged-in user | Nothing. Admins are listed in a table only the database itself can read. |
+
+More details:
+- Row level security is on for every table, and table permissions are granted
+  column by column, so an admin cannot edit what a sender wrote.
+- Every text field has a length limit in the database. A name is at most 20 letters.
+- Everything people typed is shown as plain text, never as HTML, so a script
+  hidden in a name cannot run on the private page.
+- Login uses Supabase Auth with public signup turned off. No password is in the
+  page code.
+- A hidden honeypot field catches simple spam bots.
+- The deadline is checked against the server's clock when someone presses Send,
+  not just the phone's.
+- Only the public key is used in the browser. Personal details (names, due date,
+  admin path) come from environment variables, so none are in this repo.
+
+The privacy rules have their own tests that run against a real local database,
+including a test that fails if a visitor can read any entry.
+
+## Stack
+
+TypeScript and Vite, no UI framework. Supabase for the database and login.
+Vitest and happy-dom for tests. Hosted on Vercel; GitHub Actions runs every test
+on each push and pings the database weekly so the free plan does not pause it.
+
+## Run it locally
+
+You need Node 22 or newer and Docker (OrbStack works well on a Mac).
+
+```
+npm install
+npm run db:start            # starts a local Supabase in Docker and applies the migrations
+cp .env.example .env.local  # then fill it in; `npx supabase status` shows the local URL and anon key
+npm run dev                 # http://localhost:5173
+npm test                    # all tests: database rules and page logic
+```
+
+## Project layout
+
+```
+src/config.ts            the deadline (one line)
+src/settings.ts          personal details, read from environment variables
+src/lib/                 deadline, dates, form-to-entry, prediction card
+src/public/page.ts       the public page
+src/admin/               private page: grouping, views, keepsake
+src/dom.ts               the one helper that builds elements, text-only
+supabase/migrations/     tables, rules and functions
+tests/db/                database rule tests (need the local Supabase)
+tests/unit/              page logic tests
+```
+
+## Deploying
+
+See [DEPLOY.md](DEPLOY.md) for step-by-step setup of Supabase, GitHub and Vercel.
+
+## How it was built
+
+[SPEC.md](SPEC.md) has the plan and a log of every design decision, with the
+reason and the trade-off for each.

@@ -4,6 +4,18 @@ import { parentLabels } from '../settings'
 import { supabase } from '../supabase'
 import { groupBySender, onlyStarred, type SavedEntry } from './group'
 import { renderEntry, type EntryActions } from './render'
+import { renderGuesses, renderLists, renderRepeats } from './summary'
+import { renderKeepsake } from './keepsake'
+
+type Tab = 'names' | 'repeats' | 'guesses' | 'lists' | 'keepsake'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'names', label: 'Names' },
+  { id: 'repeats', label: 'Repeats' },
+  { id: 'guesses', label: 'Guesses' },
+  { id: 'lists', label: 'Lists' },
+  { id: 'keepsake', label: 'Keepsake' },
+]
 
 export async function renderAdminPage(app: HTMLElement): Promise<void> {
   document.title = 'Our name ideas'
@@ -59,6 +71,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
   const entries = (data ?? []) as SavedEntry[]
 
   let starredOnly = false
+  let tab: Tab = 'names'
   const list = h('div', { class: 'entry-list' })
   const toast = h('p', { class: 'toast', role: 'status' })
 
@@ -77,6 +90,16 @@ async function showEntries(app: HTMLElement): Promise<void> {
 
   const draw = () => {
     clear(list)
+    filter.hidden = tab !== 'names'
+    tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
+    if (tab === 'repeats') return void list.append(renderRepeats(entries))
+    if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
+    if (tab === 'lists') return void list.append(renderLists(entries))
+    if (tab === 'keepsake') {
+      const print = h('button', { type: 'button', class: 'send no-print', text: 'Print or save as PDF' })
+      print.addEventListener('click', () => window.print())
+      return void list.append(print, renderKeepsake(entries, parentLabels))
+    }
     const shown = starredOnly ? onlyStarred(entries) : entries
     if (shown.length === 0) {
       list.append(h('p', { class: 'muted', text: starredOnly ? 'No starred names yet.' : 'No entries yet.' }))
@@ -103,15 +126,26 @@ async function showEntries(app: HTMLElement): Promise<void> {
   const download = h('button', { type: 'button', class: 'pill', text: 'Download all' })
   download.addEventListener('click', () => downloadAll(entries))
 
+  const tabButtons = TABS.map((t) => {
+    const b = h('button', { type: 'button', class: 'tab', text: t.label })
+    b.addEventListener('click', () => {
+      tab = t.id
+      draw()
+      window.scrollTo({ top: 0 })
+    })
+    return b
+  })
+
   const senders = groupBySender(entries).length
   page.append(
-    h('header', { class: 'admin-head' },
+    h('header', { class: 'admin-head no-print' },
       h('h1', { text: 'Our name ideas' }),
       h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
       h('div', { class: 'pills' }, filter, download),
     ),
     list,
-    signOutButton(app),
+    h('div', { class: 'no-print' }, signOutButton(app)),
+    h('nav', { class: 'tabbar no-print', 'aria-label': 'Views' }, ...tabButtons),
     toast,
   )
   draw()

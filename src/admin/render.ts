@@ -2,7 +2,7 @@
 import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
-import type { SavedEntry, SavedName } from './group'
+import type { SavedEntry, SavedName, SenderGroup } from './group'
 
 export type EntryActions = {
   onStar: (name: SavedName, starred: boolean) => void
@@ -95,5 +95,20 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
     guesses && h('p', { class: 'guess-line', text: guesses }),
     addNote,
     notes,
+  )
+}
+
+// Everything one person sent. A single send is a plain card; someone who sent
+// more than once gets one box with their name on top and each send inside it.
+export function renderSender(group: SenderGroup, parents: ParentLabels, actions: EntryActions): HTMLElement {
+  if (group.entries.length === 1) {
+    return h('section', { class: 'sender' }, renderEntry(group.entries[0], parents, actions))
+  }
+  return h('section', { class: 'sender sender-box' },
+    h('header', { class: 'sender-head' },
+      h('h3', { text: group.displayName }),
+      h('span', { class: 'count-badge', text: `sent ${group.entries.length} times` }),
+    ),
+    ...group.entries.map((e) => renderEntry(e, parents, actions)),
   )
 }

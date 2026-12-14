@@ -4,6 +4,6 @@
 export const LOGIN_DOMAIN = 'names.local'
 
 export function loginEmail(typed: string): string {
-  const tidy = typed.trim().toLowerCase()
+  const tidy = typed.replace(/\s+/g, '').toLowerCase()
   return tidy.includes('@') ? tidy : `${tidy}@${LOGIN_DOMAIN}`
 }

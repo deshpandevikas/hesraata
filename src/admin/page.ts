@@ -4,7 +4,7 @@ import { parentLabels } from '../settings'
 import { supabase } from '../supabase'
 import { loginEmail } from '../lib/loginEmail'
 import { groupBySender, onlyStarred, type SavedEntry } from './group'
-import { renderEntry, type EntryActions } from './render'
+import { renderSender, type EntryActions } from './render'
 import { renderGuesses, renderLists, renderRepeats } from './summary'
 import { renderKeepsake } from './keepsake'
 
@@ -107,22 +107,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
       list.append(h('p', { class: 'muted', text: starredOnly ? 'No starred names yet.' : 'No entries yet.' }))
       return
     }
-    for (const group of groupBySender(shown)) {
-      if (group.entries.length === 1) {
-        list.append(h('section', { class: 'sender' }, renderEntry(group.entries[0], parentLabels, actions)))
-        continue
-      }
-      // Someone who sent more than once: one box, each send inside it.
-      list.append(
-        h('section', { class: 'sender sender-box' },
-          h('header', { class: 'sender-head' },
-            h('h3', { text: group.displayName }),
-            h('span', { class: 'count-badge', text: `sent ${group.entries.length} times` }),
-          ),
-          ...group.entries.map((e) => renderEntry(e, parentLabels, actions)),
-        ),
-      )
-    }
+    for (const group of groupBySender(shown)) list.append(renderSender(group, parentLabels, actions))
   }
 
   const filter = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: '★ Starred only' })

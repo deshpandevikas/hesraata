@@ -10,17 +10,21 @@ make a few fun guesses, plus a private page where the parents read what came in.
 **Public page**, shared as one link on WhatsApp:
 - A short intro, a countdown to the last day to send, and a short form: up to
   three boy and three girl names, "no idea" for either, a meaning, and a name to avoid.
+  A little baby in a speech bubble cracks a joke in Kannada along the way.
 - A "just for fun" guessing game, open from the start, with a counter that goes
   up as you play: boy or girl, first word (Amma or Appa), who the baby will look
   like, the stricter parent, who will spoil the baby more, day or night birth,
   hair, weight, birth date, and one piece of advice.
 - A thank-you note in English and North Karnataka Kannada, and a personal
-  "prediction card" to screenshot.
+  "prediction card" with a Save my card button: on a phone it opens the share
+  sheet with a picture of the card, elsewhere it downloads it.
 - Blind by design: nobody can see anyone else's entry.
 - Closes itself at the deadline, the same moment in India and the US.
 
-**Private page**, behind a login:
-- Every entry, newest first, grouped by sender. Star individual names, keep notes.
+**Private page**, behind a login with a short name and password:
+- Every entry, newest first. Someone who sent more than once gets one box with
+  each send inside. Tap a name to star it, and keep notes on any send.
+- Cards run three across on a laptop and one per row on a phone.
 - Repeats: names more than one person thought of, with similar spellings grouped
   (Aarav and Arav).
 - The "do not use" answers and the advice, each in one list.

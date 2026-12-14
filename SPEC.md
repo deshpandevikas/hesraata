@@ -43,24 +43,24 @@ Built to production standard in a public repo with no personal details: family n
 7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
 
 ## Questions for check-in
-1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right?
-2. I assume a submission with "no idea" for both names is fine, because the guessing game should be open to everyone. Is that right?
+1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right? Confirmed.
+2. I assume a submission with "no idea" for both names is fine, because the guessing game should be open to everyone. Is that right? Confirmed.
 
 ## Decisions
-- Admin login method | Supabase Auth, two hand-made accounts, signup off, reads limited to two emails | No password in page code and no server code to write; the database itself refuses reads | Gave up a single shared password. AI default, confirm at check-in.
+- Admin login method | Supabase Auth, two hand-made accounts, signup off, reads limited to two emails | No password in page code and no server code to write; the database itself refuses reads | Gave up a single shared password. AI default, confirmed at check-in.
 - Test database | Local Supabase copy on the laptop, run through OrbStack | Tests can add and delete rows freely without touching the database family uses, and run offline | Gave up a setup with no extra tools; OrbStack must be running to test.
-- Supabase tool install | Dev package in package.json | One npm install sets up everything, the version is locked, and it stays inside the project | Gave up a Mac-wide install with Homebrew. AI default, confirm at check-in.
+- Supabase tool install | Dev package in package.json | One npm install sets up everything, the version is locked, and it stays inside the project | Gave up a Mac-wide install with Homebrew. AI default, confirmed at check-in.
 - Deadline moment | End of Jan 15, US Pacific time | Everyone in both countries gets all of Jan 15 | India gets until about 1:30 pm on Jan 16.
 - Deadline check | Page only, deadline in one constant I can change | Fine for 20 friends and family, and one place to change it | Someone calling the database directly could still send a late entry.
-- Build setup | Vite and Supabase's library | Keys stay in environment variables, never in committed code; security must be solid throughout | Gave up having no build step. AI default, confirm at check-in.
+- Build setup | Vite and Supabase's library | Keys stay in environment variables, never in committed code; security must be solid throughout | Gave up having no build step. AI default, confirmed at check-in.
 - Automated tests | Vitest, plus tests that prove a visitor cannot read entries | Catches broken changes, most of all a privacy leak | One more dev package and a bit more time.
-- Hosting | Vercel, free plan | Free for personal projects, the brief named it, and it sets up a Vite site on its own | Gave up Netlify and Cloudflare Pages, which are similar. AI default, confirm at check-in.
+- Hosting | Vercel, free plan | Free for personal projects, the brief named it, and it sets up a Vite site on its own | Gave up Netlify and Cloudflare Pages, which are similar. AI default, confirmed at check-in.
 - Deploy route | GitHub repo connected to Vercel | Every push deploys, so changing the deadline is one edit and a push | Needs a GitHub account and repo.
-- Countdown style | One quiet line, whole days only | Simplest, matches the brief, and a daily number without a ticking clock reads as a reminder, not pressure | Gave up hiding it until the last week. AI default, confirm at check-in.
+- Countdown style | One quiet line, whole days only | Simplest, matches the brief, and a daily number without a ticking clock reads as a reminder, not pressure | Gave up hiding it until the last week. AI default, confirmed at check-in.
 - Name storage | Two tables, one row per name | Do it the right way even for a small project; it also makes counting repeats and starring names simple | Gave up the simpler one-table setup.
 - Repeated names | Group names that sound alike | Merging two different names is unlikely, and the exact spellings stay visible anyway | Some risk of grouping two names that aren't the same; more logic to write and test.
 - Both names "no idea" | Allowed | Nobody can be forced to suggest a name, and they can still join the guessing game | Some submissions will have no names.
-- Look and feel | Cream, marigold and leaf green, game card for guesses, petal shower on submit | Warm and local without baby clipart; the fun stays in small touches so the form still feels short | Gave up a plain neutral look. AI default, confirm at check-in.
+- Look and feel | Cream, marigold and leaf green, game card for guesses, petal shower on submit | Warm and local without baby clipart; the fun stays in small touches so the form still feels short | Gave up a plain neutral look. AI default, confirmed at check-in.
 - Repo visibility | Public repo with no personal details | Shows the work on my GitHub without sharing family details | A few more setup steps: names, dates and the admin path go in settings, admin emails in a Supabase table.
 - Repo timing | Private until the news is out, then public | The repo must not tell anyone about the baby before we do | Can't show it to anyone until then.
 - Language | TypeScript | Reads as more professional and catches type mistakes before the code runs | One more dev package and a bit more code.

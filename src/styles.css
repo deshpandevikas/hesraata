@@ -297,7 +297,7 @@ input:disabled {
    of its cell so the rows line up even when a question wraps. */
 .quick-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: 0.25rem 0.75rem;
   margin-bottom: 0.5rem;
 }
@@ -687,6 +687,28 @@ input[type='range'] {
 
 .toast.show {
   transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------------------------------------------------------- small phones */
+
+/* Many phones in India are 360 px wide. Trim the side padding a little so the
+   guessing game still fits two to a row and the heading stays on two lines. */
+@media (max-width: 380px) {
+  h1 {
+    font-size: 2.2rem;
+  }
+  .page,
+  .band-inner {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  .game {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
 }
 
 /* ---------------------------------------------------------------- bigger screens */

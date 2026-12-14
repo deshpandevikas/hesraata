@@ -65,6 +65,10 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
     entry.guess_weight_kg !== null && `${Number(entry.guess_weight_kg).toFixed(1)} kg`,
     entry.guess_looks_like && `looks like ${parents[entry.guess_looks_like]}`,
     entry.guess_stricter && `${parents[entry.guess_stricter]} is stricter`,
+    entry.guess_first_word && `first word ${entry.guess_first_word === 'amma' ? 'Amma' : 'Appa'}`,
+    entry.guess_hair && (entry.guess_hair === 'lots' ? 'lots of hair' : 'hardly any hair'),
+    entry.guess_birth_time && (entry.guess_birth_time === 'day' ? 'born in the day' : 'born at night'),
+    entry.guess_spoils && `${parents[entry.guess_spoils]} spoils the baby more`,
   ].filter(Boolean).join(' · ')
 
   return h('article', { class: 'entry' },

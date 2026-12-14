@@ -5,6 +5,9 @@ import { isOpen } from './deadline'
 
 export type Parent = 'mom' | 'dad'
 export type Sex = 'boy' | 'girl'
+export type FirstWord = 'amma' | 'appa'
+export type Hair = 'lots' | 'little'
+export type BirthTime = 'day' | 'night'
 
 export type FormValues = {
   senderName: string
@@ -20,6 +23,11 @@ export type FormValues = {
   guessWeightKg: number | null
   guessLooksLike: Parent | null
   guessStricter: Parent | null
+  // Added in slice 9; missing means not picked.
+  guessFirstWord?: FirstWord | null
+  guessHair?: Hair | null
+  guessBirthTime?: BirthTime | null
+  guessSpoils?: Parent | null
   advice: string
   // The hidden field. People never see it; spam bots fill it in.
   honeypot: string
@@ -38,6 +46,10 @@ export type Entry = {
   guess_looks_like: Parent | null
   guess_stricter: Parent | null
   advice: string | null
+  guess_first_word: FirstWord | null
+  guess_hair: Hair | null
+  guess_birth_time: BirthTime | null
+  guess_spoils: Parent | null
 }
 
 export type SendResult = 'sent' | 'closed' | 'error'
@@ -71,6 +83,10 @@ export function buildEntry(form: FormValues): Entry {
     guess_looks_like: form.guessLooksLike,
     guess_stricter: form.guessStricter,
     advice: textOrNull(form.advice),
+    guess_first_word: form.guessFirstWord ?? null,
+    guess_hair: form.guessHair ?? null,
+    guess_birth_time: form.guessBirthTime ?? null,
+    guess_spoils: form.guessSpoils ?? null,
   }
 }
 

@@ -210,8 +210,7 @@ textarea {
 
 input:focus,
 textarea:focus,
-button:focus-visible,
-summary:focus-visible {
+button:focus-visible {
   outline: 3px solid var(--thread);
   outline-offset: 2px;
 }
@@ -261,72 +260,76 @@ input:disabled {
   accent-color: var(--leaf);
 }
 
-details {
+/* Meaning and names to avoid: always shown, marked optional. */
+.extras {
   border-top: 2px dashed var(--line);
-  padding-top: 0.5rem;
+  padding-top: 1rem;
   margin-bottom: 1rem;
 }
 
-summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 0.75rem 0;
-  font-weight: 700;
-  color: var(--ink);
-  min-height: 2.75rem;
-}
-
-summary::-webkit-details-marker {
-  display: none;
-}
-
-.extras summary::before {
-  content: '+ ';
-}
-
-.extras[open] summary::before {
-  content: '- ';
+.optional {
+  font-weight: 400;
+  color: var(--muted);
 }
 
 /* The guessing section: a pale green card with a running-stitch edge and a
-   Kasuti motif beside the title. */
+   Kasuti motif beside the title. Always open. */
 .game {
   border: 2px dashed var(--leaf);
   background: var(--leaf-soft);
   border-radius: 16px;
-  padding: 0.5rem 1rem 0.75rem;
+  padding: 1rem 1rem 0.25rem;
   margin: 1.5rem -0.25rem;
 }
 
-.game summary {
-  color: var(--ink);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 0.75rem;
+.game-head {
   padding-left: 2.4rem;
+  margin-bottom: 1rem;
   background: url('/kasuti-game.svg') left center / 27px 27px no-repeat;
 }
 
-/* A round + that turns into a - when the game is open. */
-.game summary::after {
-  content: '+';
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  width: 2.4rem;
-  height: 2.4rem;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--card);
-  font-size: 1.4rem;
-  font-weight: 800;
-  line-height: 1;
+.game-head h2,
+.game-head p {
+  margin: 0;
 }
 
-.game[open] summary::after {
-  content: '\2212';
+/* One-tap guesses, two to a row. Each answer keeps its buttons at the bottom
+   of its cell so the rows line up even when a question wraps. */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.quick-grid .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.quick-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.quick-grid .field-label {
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.quick-grid .pills {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+.quick-grid .pill {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.3rem;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .game-title {

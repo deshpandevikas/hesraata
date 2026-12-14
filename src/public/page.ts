@@ -4,7 +4,7 @@ import { DEADLINE, MAX_NAME_LENGTH, MAX_NAMES_PER_SIDE } from '../config'
 import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
 import { shiftCalendarDate } from '../lib/dates'
 import { predictionLines } from '../lib/predictionCard'
-import { sendEntry, type FormValues, type Parent, type Sex } from '../lib/submit'
+import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
 import { bilingual, CLOSEST_LINE, renderThanksNote } from './thanks'
@@ -35,12 +35,12 @@ function showPage(app: HTMLElement, view: HTMLElement): void {
 }
 
 // The red band at the top, like the pallu of an Ilkal saree, with a Kasuti
-// cross-stitch motif and the heading.
+// cross-stitch motif and the heading. ಹೆಸರಾಟ means "the name game".
 function band(): HTMLElement {
   return h('header', { class: 'band' },
     h('div', { class: 'band-inner' },
       h('div', { class: 'topbar' },
-        h('span', { class: 'tag', lang: 'kn', text: 'ನಾಮಕರಣ' }),
+        h('span', { class: 'tag', lang: 'kn', text: 'ಹೆಸರಾಟ', title: 'The name game' }),
         h('img', { src: '/kasuti-band.svg', alt: '', width: 36, height: 36 }),
       ),
       h('h1', {}, `Baby ${settings.familyName},`, h('br'), 'coming soon'),
@@ -56,7 +56,7 @@ function intro(): HTMLElement {
       h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ!' }),
       h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born!" }),
     ),
-    h('p', { text: "Boy or girl? We don't know yet, so send both. A name that works for either is great too." }),
+    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too." }),
     h('p', { text: 'Send your favorite names. Even the funny ones!' }),
     h('p', { text: 'Then play the guessing game at the end.' }),
     h('p', { class: 'deadline' },
@@ -119,8 +119,9 @@ function nameSide(side: Sex): NameSide {
   return { inputs, noIdea, element }
 }
 
-// Two big buttons. Tap one to pick it, tap it again to un-pick.
-function choice<T extends string>(question: string, options: { value: T; label: string }[]) {
+// Two buttons. Tap one to pick it, tap it again to un-pick. `wide` makes it
+// take a whole row of the guessing grid, for answers too long to share one.
+function choice<T extends string>(question: string, options: { value: T; label: string }[], wide = false) {
   let value: T | null = null
   const buttons = options.map((o) => {
     const b = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: o.label })
@@ -130,7 +131,7 @@ function choice<T extends string>(question: string, options: { value: T; label: 
     })
     return b
   })
-  const element = h('div', { class: 'field', role: 'group', 'aria-label': question },
+  const element = h('div', { class: wide ? 'field wide' : 'field', role: 'group', 'aria-label': question },
     h('p', { class: 'field-label', text: question }),
     h('div', { class: 'pills' }, ...buttons),
   )
@@ -159,7 +160,7 @@ function formView(app: HTMLElement): HTMLElement {
   const senderName = h('input', { type: 'text', id: 'sender', required: true, maxlength: 50, autocomplete: 'name', autocapitalize: 'words' })
   const boys = nameSide('boy')
   const girls = nameSide('girl')
-  const meaning = h('textarea', { id: 'meaning', rows: 3, maxlength: 500 })
+  const meaning = h('textarea', { id: 'meaning', rows: 2, maxlength: 500 })
   const doNotUse = h('input', { type: 'text', id: 'do-not-use', maxlength: 60, 'aria-describedby': 'do-not-use-hint' })
 
   const parents: { value: Parent; label: string }[] = [
@@ -174,8 +175,13 @@ function formView(app: HTMLElement): HTMLElement {
     max: shiftCalendarDate(settings.dueDate, 19),
   })
   const weight = weightSlider()
-  const looksLike = choice<Parent>('Who will the baby look like?', parents)
-  const stricter = choice<Parent>('Who will be the stricter parent?', parents)
+  // Short questions so the one-tap guesses fit two to a row on a phone.
+  const looksLike = choice<Parent>('Looks like?', parents)
+  const stricter = choice<Parent>('Stricter parent?', parents)
+  const spoils = choice<Parent>('Spoils the baby more?', parents)
+  const firstWord = choice<FirstWord>('First word?', [{ value: 'amma', label: 'Amma' }, { value: 'appa', label: 'Appa' }])
+  const birthTime = choice<BirthTime>('Born in the day or night?', [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }])
+  const hair = choice<Hair>('Hair?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }], true)
   const advice = h('input', { type: 'text', id: 'advice', maxlength: 200 })
 
   // Hidden from people, tempting to bots.
@@ -188,23 +194,31 @@ function formView(app: HTMLElement): HTMLElement {
     h('div', { class: 'field' }, h('label', { for: 'sender', text: 'Your name' }), senderName),
     boys.element,
     girls.element,
-    h('details', { class: 'extras' },
-      h('summary', { text: 'Add a meaning, or a name to avoid' }),
-      h('div', { class: 'field' }, h('label', { for: 'meaning', text: 'What does it mean?' }), meaning),
-      h('div', { class: 'field' }, h('label', { for: 'do-not-use', text: 'Any name you do NOT want us to use?' }), doNotUse,
+    // Shown open, not folded away, so nobody misses them.
+    h('div', { class: 'extras' },
+      h('div', { class: 'field' }, h('label', { for: 'meaning' }, 'What does the name mean? ', h('span', { class: 'optional', text: '(optional)' })), meaning),
+      h('div', { class: 'field' }, h('label', { for: 'do-not-use' }, 'Any name you do NOT want us to use? ', h('span', { class: 'optional', text: '(optional)' })), doNotUse,
         h('p', { class: 'small hint', id: 'do-not-use-hint', text: 'More than one is fine. Put commas between them.' }),
       ),
     ),
-    h('details', { class: 'game' },
-      h('summary', {},
-        h('span', { class: 'game-title', text: 'Guessing game' }),
-        h('span', { class: 'game-sub', text: 'Just for fun, all optional.' }),
+    // The game is open from the start. One-tap guesses come first, packed two
+    // to a row, so it looks quick; the slower ones come last.
+    h('section', { class: 'game', 'aria-labelledby': 'game-title' },
+      h('div', { class: 'game-head' },
+        h('h2', { class: 'game-title', id: 'game-title', text: 'Guessing game' }),
+        h('p', { class: 'game-sub', text: 'Just for fun. Tap your guesses!' }),
       ),
-      sex.element,
-      h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
+      h('div', { class: 'quick-grid' },
+        sex.element,
+        firstWord.element,
+        looksLike.element,
+        stricter.element,
+        spoils.element,
+        birthTime.element,
+        hair.element,
+      ),
       weight.element,
-      looksLike.element,
-      stricter.element,
+      h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
       h('div', { class: 'field' }, h('label', { for: 'advice', text: 'One piece of advice for us' }), advice),
     ),
     h('div', { class: 'honeypot', 'aria-hidden': 'true' }, h('label', { text: 'Leave this empty' }, honeypot)),
@@ -228,6 +242,10 @@ function formView(app: HTMLElement): HTMLElement {
       guessWeightKg: weight.get(),
       guessLooksLike: looksLike.get(),
       guessStricter: stricter.get(),
+      guessFirstWord: firstWord.get(),
+      guessHair: hair.get(),
+      guessBirthTime: birthTime.get(),
+      guessSpoils: spoils.get(),
       advice: advice.value,
       honeypot: honeypot.value,
     }

@@ -17,6 +17,10 @@ function guessLine(e: SavedEntry, parents: ParentLabels): string {
     e.guess_weight_kg !== null && `${Number(e.guess_weight_kg).toFixed(1)} kg`,
     e.guess_looks_like && `looks like ${parents[e.guess_looks_like]}`,
     e.guess_stricter && `${parents[e.guess_stricter]} is stricter`,
+    e.guess_first_word && `first word ${e.guess_first_word === 'amma' ? 'Amma' : 'Appa'}`,
+    e.guess_hair && (e.guess_hair === 'lots' ? 'lots of hair' : 'hardly any hair'),
+    e.guess_birth_time && (e.guess_birth_time === 'day' ? 'born in the day' : 'born at night'),
+    e.guess_spoils && `${parents[e.guess_spoils]} spoils the baby more`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -63,6 +67,10 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
       h('p', { text: `Boy ${t.sex.boy}, Girl ${t.sex.girl}` }),
       h('p', { text: `Looks like ${parents.mom} ${t.looksLike.mom}, ${parents.dad} ${t.looksLike.dad}` }),
       h('p', { text: `Stricter parent: ${parents.mom} ${t.stricter.mom}, ${parents.dad} ${t.stricter.dad}` }),
+      h('p', { text: `First word: Amma ${t.firstWord.amma}, Appa ${t.firstWord.appa}` }),
+      h('p', { text: `Hair: Lots ${t.hair.lots}, Hardly any ${t.hair.little}` }),
+      h('p', { text: `Born: Day ${t.birthTime.day}, Night ${t.birthTime.night}` }),
+      h('p', { text: `Spoils the baby more: ${parents.mom} ${t.spoils.mom}, ${parents.dad} ${t.spoils.dad}` }),
     ),
   )
 }

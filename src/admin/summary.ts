@@ -45,6 +45,10 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
   const sexTotal = t.sex.boy + t.sex.girl
   const lookTotal = t.looksLike.mom + t.looksLike.dad
   const strictTotal = t.stricter.mom + t.stricter.dad
+  const wordTotal = t.firstWord.amma + t.firstWord.appa
+  const hairTotal = t.hair.lots + t.hair.little
+  const timeTotal = t.birthTime.day + t.birthTime.night
+  const spoilTotal = t.spoils.mom + t.spoils.dad
   return h('div', {},
     h('section', { class: 'entry' },
       h('h3', { text: 'Boy or girl' }),
@@ -60,6 +64,26 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
       h('h3', { text: 'Stricter parent' }),
       bar(parents.mom, t.stricter.mom, strictTotal),
       bar(parents.dad, t.stricter.dad, strictTotal),
+    ),
+    h('section', { class: 'entry' },
+      h('h3', { text: 'Spoils the baby more' }),
+      bar(parents.mom, t.spoils.mom, spoilTotal),
+      bar(parents.dad, t.spoils.dad, spoilTotal),
+    ),
+    h('section', { class: 'entry' },
+      h('h3', { text: 'First word' }),
+      bar('Amma', t.firstWord.amma, wordTotal),
+      bar('Appa', t.firstWord.appa, wordTotal),
+    ),
+    h('section', { class: 'entry' },
+      h('h3', { text: 'Hair' }),
+      bar('Lots of hair', t.hair.lots, hairTotal),
+      bar('Hardly any', t.hair.little, hairTotal),
+    ),
+    h('section', { class: 'entry' },
+      h('h3', { text: 'Born in the day or at night' }),
+      bar('Day', t.birthTime.day, timeTotal),
+      bar('Night', t.birthTime.night, timeTotal),
     ),
     h('section', { class: 'entry' },
       h('h3', { text: 'Birth date guesses' }),

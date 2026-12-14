@@ -1,6 +1,6 @@
 // Summary views for the private page: repeated names, the funny lists, and
 // the guesses.
-import type { Parent, Sex } from '../lib/submit'
+import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import { senderKey, type SavedEntry } from './group'
 
 // ---------------------------------------------------------------- repeats
@@ -78,14 +78,30 @@ export type Tallies = {
   sex: Record<Sex, number>
   looksLike: Record<Parent, number>
   stricter: Record<Parent, number>
+  firstWord: Record<FirstWord, number>
+  hair: Record<Hair, number>
+  birthTime: Record<BirthTime, number>
+  spoils: Record<Parent, number>
 }
 
 export function guessTallies(entries: SavedEntry[]): Tallies {
-  const t: Tallies = { sex: { boy: 0, girl: 0 }, looksLike: { mom: 0, dad: 0 }, stricter: { mom: 0, dad: 0 } }
+  const t: Tallies = {
+    sex: { boy: 0, girl: 0 },
+    looksLike: { mom: 0, dad: 0 },
+    stricter: { mom: 0, dad: 0 },
+    firstWord: { amma: 0, appa: 0 },
+    hair: { lots: 0, little: 0 },
+    birthTime: { day: 0, night: 0 },
+    spoils: { mom: 0, dad: 0 },
+  }
   for (const e of entries) {
     if (e.guess_sex) t.sex[e.guess_sex] += 1
     if (e.guess_looks_like) t.looksLike[e.guess_looks_like] += 1
     if (e.guess_stricter) t.stricter[e.guess_stricter] += 1
+    if (e.guess_first_word) t.firstWord[e.guess_first_word] += 1
+    if (e.guess_hair) t.hair[e.guess_hair] += 1
+    if (e.guess_birth_time) t.birthTime[e.guess_birth_time] += 1
+    if (e.guess_spoils) t.spoils[e.guess_spoils] += 1
   }
   return t
 }

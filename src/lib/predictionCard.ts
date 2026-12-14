@@ -12,6 +12,10 @@ export function predictionLines(form: FormValues, parents: ParentLabels): CardLi
   if (form.guessWeightKg !== null) lines.push({ label: 'Weight', value: `${form.guessWeightKg.toFixed(1)} kg` })
   if (form.guessLooksLike) lines.push({ label: 'Looks like', value: parents[form.guessLooksLike] })
   if (form.guessStricter) lines.push({ label: 'Stricter parent', value: parents[form.guessStricter] })
+  if (form.guessFirstWord) lines.push({ label: 'First word', value: form.guessFirstWord === 'amma' ? 'Amma' : 'Appa' })
+  if (form.guessHair) lines.push({ label: 'Hair', value: form.guessHair === 'lots' ? 'Lots of hair' : 'Hardly any' })
+  if (form.guessBirthTime) lines.push({ label: 'Born', value: form.guessBirthTime === 'day' ? 'In the day' : 'At night' })
+  if (form.guessSpoils) lines.push({ label: 'Spoils the baby more', value: parents[form.guessSpoils] })
   if (lines.length > 0) return lines
 
   // No guesses: show the names they sent instead, so the card is never empty.

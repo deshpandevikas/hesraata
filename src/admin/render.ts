@@ -18,25 +18,24 @@ function sentAt(iso: string): string {
   })
 }
 
-function nameRow(name: SavedName, actions: EntryActions): HTMLElement {
-  const star = h('button', {
-    class: 'star',
+// One name as a small chip: tap it to star or unstar. Boy names are green,
+// girl names marigold.
+function nameChip(name: SavedName, actions: EntryActions): HTMLElement {
+  const mark = h('span', { class: 'chip-star', 'aria-hidden': 'true', text: name.starred ? '★' : '☆' })
+  const chip = h('button', {
+    class: `chip chip-${name.gender}`,
     type: 'button',
     'aria-pressed': String(name.starred),
-    'aria-label': `Star ${name.name}`,
-    text: name.starred ? '★' : '☆',
-  })
-  star.addEventListener('click', () => {
-    const next = star.getAttribute('aria-pressed') !== 'true'
-    star.setAttribute('aria-pressed', String(next))
-    star.textContent = next ? '★' : '☆'
+    'aria-label': `Star ${name.name} (${name.gender})`,
+    title: name.gender === 'boy' ? 'Boy name' : 'Girl name',
+  }, mark, h('span', { text: name.name }))
+  chip.addEventListener('click', () => {
+    const next = chip.getAttribute('aria-pressed') !== 'true'
+    chip.setAttribute('aria-pressed', String(next))
+    mark.textContent = next ? '★' : '☆'
     actions.onStar(name, next)
   })
-  return h('li', { class: `name name-${name.gender}` },
-    h('span', { class: 'name-tag', text: name.gender === 'boy' ? 'Boy' : 'Girl' }),
-    h('span', { class: 'name-text', text: name.name }),
-    star,
-  )
+  return h('li', {}, chip)
 }
 
 function detail(label: string, value: string | null | undefined): HTMLElement | null {
@@ -48,6 +47,7 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
   const notes = h('textarea', {
     class: 'notes',
     rows: 2,
+    hidden: entry.notes === '',
     maxlength: 2000,
     placeholder: 'Our notes',
     'aria-label': `Notes on ${entry.sender_name}'s entry`,
@@ -71,20 +71,29 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
     entry.guess_spoils && `${parents[entry.guess_spoils]} spoils the baby more`,
   ].filter(Boolean).join(' · ')
 
+  // Notes stay out of the way until one of you wants to write one.
+  const addNote = h('button', { type: 'button', class: 'link-button add-note', text: '+ note', hidden: entry.notes !== '' })
+  addNote.addEventListener('click', () => {
+    addNote.hidden = true
+    notes.hidden = false
+    notes.focus()
+  })
+
   return h('article', { class: 'entry' },
     h('header', { class: 'entry-head' },
       h('h3', { text: entry.sender_name }),
       h('time', { datetime: entry.created_at, text: sentAt(entry.created_at) }),
     ),
     entry.names.length
-      ? h('ul', { class: 'names' }, ...entry.names.map((n) => nameRow(n, actions)))
+      ? h('ul', { class: 'chips' }, ...entry.names.map((n) => nameChip(n, actions)))
       : h('p', { class: 'muted', text: 'No names, just guesses.' }),
     h('dl', { class: 'details' },
       detail('Meaning', entry.meaning),
       detail('Do not use', entry.do_not_use),
-      detail('Guesses', guesses),
       detail('Advice', entry.advice),
     ),
+    guesses && h('p', { class: 'guess-line', text: guesses }),
+    addNote,
     notes,
   )
 }

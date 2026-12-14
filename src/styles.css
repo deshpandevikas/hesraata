@@ -722,7 +722,7 @@ input[type='range'] {
   background: var(--card);
   border: 2px solid var(--ink);
   border-radius: var(--radius);
-  padding: 1rem 1.1rem;
+  padding: 0.8rem 0.95rem;
   margin-bottom: 0.75rem;
 }
 
@@ -736,78 +736,119 @@ input[type='range'] {
 .entry-head h3 {
   margin: 0;
   font-family: var(--heading);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   overflow-wrap: anywhere;
 }
 
 .entry-head time {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 
-.names {
-  list-style: none;
-  padding: 0;
-  margin: 0.6rem 0;
-}
-
-.name {
+.admin-tools {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-bottom: 1px dashed var(--line);
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
-.name-tag {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.15rem 0.5rem;
+.admin-tools .pill {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+}
+
+.admin-tools .pill {
+  white-space: nowrap;
+}
+
+.admin-title h1 {
+  font-size: 2.2rem;
+}
+
+.details:empty {
+  display: none;
+}
+
+/* Names as chips you tap to star: green for boy, marigold for girl. */
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0.55rem 0 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.5rem;
+  padding: 0 0.8rem 0 0.6rem;
+  border: 2px solid var(--leaf);
   border-radius: 999px;
   background: var(--leaf-soft);
-  color: var(--leaf);
-}
-
-.name-girl .name-tag {
-  background: var(--marigold-soft);
-  color: var(--marigold-deep);
-}
-
-.name-text {
-  flex: 1;
-  font-size: 1.15rem;
+  color: var(--ink);
+  font: inherit;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.star {
-  min-width: 3rem;
-  min-height: 3rem;
-  border: none;
-  background: none;
-  font-size: 1.6rem;
-  color: var(--marigold-deep);
   cursor: pointer;
 }
 
+.chip-girl {
+  border-color: var(--marigold-deep);
+  background: var(--marigold-soft);
+}
+
+.chip-star {
+  color: var(--marigold-deep);
+  font-size: 1.05rem;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--marigold);
+  border-color: var(--marigold-deep);
+}
+
+.chip[aria-pressed='true'] .chip-star {
+  color: var(--ink);
+}
+
 .details {
-  margin: 0.5rem 0;
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
 }
 
 .detail {
-  margin-bottom: 0.4rem;
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
 }
 
 .detail dt {
-  font-size: 0.8rem;
+  flex: none;
   color: var(--muted);
+}
+
+.detail dt::after {
+  content: ':';
 }
 
 .detail dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.guess-line {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.add-note {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
 }
 
 .notes {
@@ -901,6 +942,56 @@ input[type='range'] {
 .tab[aria-current='true'] {
   color: var(--leaf);
   box-shadow: inset 0 3px 0 var(--leaf);
+}
+
+/* On a laptop: a wider page, the tabs in the header, and entry cards in
+   columns so the screen is used. Other views stay a readable width. */
+@media (min-width: 900px) {
+  .page.admin {
+    max-width: 72rem;
+    padding-bottom: 3rem;
+  }
+  .admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .admin-title {
+    flex: 1;
+  }
+  .admin-tools {
+    margin-top: 0;
+  }
+  .admin-title h1 {
+    font-size: 2.4rem;
+  }
+  .admin .tabbar {
+    position: static;
+    order: 3;
+    flex-basis: 100%;
+    border-top: none;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    padding: 0;
+  }
+  .admin .tab {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-size: 0.95rem;
+  }
+  .entry-grid {
+    columns: 20rem;
+    column-gap: 0.9rem;
+  }
+  .entry-grid .sender {
+    break-inside: avoid;
+    margin-top: 0;
+  }
+  .entry-list:not(.entry-grid) {
+    max-width: 40rem;
+  }
 }
 
 .count-badge {

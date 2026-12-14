@@ -91,6 +91,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
   const draw = () => {
     clear(list)
     filter.hidden = tab !== 'names'
+    list.classList.toggle('entry-grid', tab === 'names')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
     if (tab === 'repeats') return void list.append(renderRepeats(entries))
     if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
@@ -138,14 +139,17 @@ async function showEntries(app: HTMLElement): Promise<void> {
 
   const senders = groupBySender(entries).length
   page.append(
+    // On a phone the tabs sit at the bottom; on a laptop, in this header.
     h('header', { class: 'admin-head no-print' },
-      h('h1', { text: 'Our name ideas' }),
-      h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
-      h('div', { class: 'pills' }, filter, download),
+      h('div', { class: 'admin-title' },
+        h('h1', { text: 'Our name ideas' }),
+        h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
+      ),
+      h('nav', { class: 'tabbar', 'aria-label': 'Views' }, ...tabButtons),
+      h('div', { class: 'admin-tools' }, filter, download),
     ),
     list,
     h('div', { class: 'no-print' }, signOutButton(app)),
-    h('nav', { class: 'tabbar no-print', 'aria-label': 'Views' }, ...tabButtons),
     toast,
   )
   draw()

@@ -7,3 +7,6 @@ supabase/.temp/
 supabase/.branches/
 *.log
 .DS_Store
+
+# Queries saved by Supabase Studio on this machine
+supabase/snippets/

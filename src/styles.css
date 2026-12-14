@@ -55,6 +55,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Anything marked hidden stays hidden, even when a style gives it a layout. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -101,20 +106,36 @@ h1 {
   padding: max(1rem, env(safe-area-inset-top)) 1.25rem 0.9rem;
 }
 
-.band h1 {
-  margin: 0.5rem 0 0;
+.band-inner {
+  text-align: center;
 }
 
+.band h1 {
+  margin: 0.4rem 0 0;
+}
+
+/* ಹೆಸರಾಟ in the middle, a Kasuti motif on each side, like a game title. */
 .topbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  gap: 0.75rem;
+}
+
+.motifs::before,
+.motifs::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: url('/kasuti-band.svg') center / contain no-repeat;
 }
 
 .tag {
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
   letter-spacing: 0.02em;
+  padding-top: 0.2rem;
 }
 
 p {
@@ -221,7 +242,26 @@ input:disabled {
 }
 
 .extra-name {
+  display: flex;
+  gap: 0.5rem;
   margin-top: 0.6rem;
+}
+
+/* The round x that takes away an extra name box. */
+.remove-name {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-self: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .name-side-foot {
@@ -291,6 +331,27 @@ input:disabled {
 .game-head h2,
 .game-head p {
   margin: 0;
+}
+
+/* The guess counter. It sticks to the top of the screen while the game is
+   being played, and turns green when every guess is in. */
+.game-count {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  width: fit-content;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.8rem 0.1rem;
+  border: 2px solid var(--leaf);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--leaf);
+  font-weight: 800;
+}
+
+.game-count.done {
+  background: var(--leaf);
+  color: #fff;
 }
 
 /* One-tap guesses, two to a row. Each answer keeps its buttons at the bottom
@@ -375,6 +436,20 @@ input:disabled {
 .pill[aria-pressed='true'] {
   background: var(--leaf);
   color: #fff;
+  animation: pop 0.25s ease-out;
+}
+
+/* A small pop when a guess is picked. */
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .field-row {
@@ -406,6 +481,52 @@ input[type='range'] {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* The baby under "Your name": a small face with a soft speech bubble whose
+   tail points at it. Light, so it reads as a quick aside, not a form field. */
+.baby-says {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.4rem 0 1.25rem;
+}
+
+.baby-says img {
+  flex: none;
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  padding: 0.5rem 0.8rem;
+  border-radius: 14px;
+  background: var(--leaf-soft);
+  line-height: 1.35;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  margin-top: -7px;
+  border-width: 7px 8px 7px 0;
+  border-style: solid;
+  border-color: transparent var(--leaf-soft) transparent transparent;
+}
+
+.bubble p {
+  margin: 0;
+  color: var(--leaf);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bubble .bubble-en {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
 .send {
@@ -446,15 +567,36 @@ input[type='range'] {
 /* ---------------------------------------------------------------- thank-you */
 
 .thanks {
+  position: relative;
   overflow: hidden;
 }
 
+.thanks-rest {
+  padding-top: 0.5rem;
+}
+
+.thanks-rest .closest {
+  text-align: center;
+}
+
+/* The closing line is a quiet footnote: both languages in soft grey. */
+.bilingual.closest .kn {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.thanks-body .bilingual:last-child {
+  margin-bottom: 0;
+}
+
+/* The prediction card: light, like the guessing game card it comes from, so
+   the thank-you screen stays calm. Red only as a thin edge on top. */
 .prediction {
   position: relative;
   overflow: hidden;
-  background: var(--leaf);
-  color: #fff;
-  border: none;
+  background: var(--leaf-soft);
+  color: var(--ink);
+  border: 2px dashed var(--leaf);
   border-radius: 16px;
   padding-top: 1.75rem;
 }
@@ -472,6 +614,7 @@ input[type='range'] {
 
 .prediction-title {
   margin: 0;
+  color: var(--leaf);
   font-size: 1.5rem;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -486,7 +629,7 @@ input[type='range'] {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.55rem 0;
-  border-bottom: 2px dashed rgba(255, 255, 255, 0.5);
+  border-bottom: 2px dashed var(--line);
 }
 
 .prediction-line:last-child {
@@ -544,6 +687,9 @@ input[type='range'] {
   }
   .pill {
     transition: none;
+  }
+  .pill[aria-pressed='true'] {
+    animation: none;
   }
 }
 
@@ -875,36 +1021,45 @@ input[type='range'] {
 
 /* ---------------------------------------------------------------- thank-you note */
 
-.thanks-note {
-  background: var(--card);
-}
-
-/* A row of colored cross stitches above the thank-you heading. */
-.thanks-note::before {
-  content: '';
-  display: block;
-  height: 8px;
-  margin-bottom: 1rem;
-  background: url('/stitch-row.svg') center / auto 8px no-repeat;
-}
-
 .thanks-note h1 {
-  margin: 0 0 1rem;
+  margin: 0.4rem 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .kn-heading {
-  font-size: 2rem;
+  font-size: 2.1rem;
   font-weight: 800;
   line-height: 1.3;
 }
 
 .en-heading {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 600;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* The note under the band: a soft letter card, the same width as the
+   prediction card below it, with a row of colored cross stitches on top. */
+.thanks-body {
+  box-sizing: border-box;
+  width: calc(100% - 2.5rem);
+  max-width: 31.5rem;
+  margin: 1.75rem auto 0;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: center;
+}
+
+.thanks-body::before {
+  content: '';
+  display: block;
+  height: 8px;
+  margin-bottom: 1.25rem;
+  background: url('/stitch-row.svg') center / auto 8px no-repeat;
 }
 
 .bilingual {
@@ -916,15 +1071,27 @@ input[type='range'] {
 }
 
 .bilingual .kn {
-  margin-top: 0.25rem;
   color: var(--leaf);
   font-weight: 500;
   line-height: 1.6;
 }
 
+.bilingual .en {
+  margin-top: 0.25rem;
+}
+
 .closest {
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+.save-card-box {
+  margin: -0.5rem 0 1.5rem;
+}
+
+.save-card-box .save-status {
+  margin: 0.5rem 0 0;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------- printing */

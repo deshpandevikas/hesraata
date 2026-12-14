@@ -1,8 +1,8 @@
 // Database rules for slice 1. Privacy comes first: entries are blind, so a
 // visitor must never read anything back.
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { visitor, loggedIn, uniqueSender, submitEntry, savedEntry } from './helpers'
+import { visitor, loggedIn, uniqueSender, submitEntry, savedEntry , cleanUp } from './helpers'
 
 let admin: SupabaseClient
 let stranger: SupabaseClient
@@ -12,6 +12,9 @@ beforeAll(async () => {
   admin = await loggedIn(`admin-${run}@example.test`, true)
   stranger = await loggedIn(`stranger-${run}@example.test`, false)
 })
+
+// Leave nothing behind in the local database.
+afterAll(cleanUp)
 
 describe('privacy', () => {
   it('a visitor cannot read any entries or names, even right after sending one', async () => {

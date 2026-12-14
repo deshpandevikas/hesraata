@@ -1,4 +1,4 @@
-// The thank-you note: ಭಾಳ ಧನ್ಯವಾದ, one line picked at random, and a fixed
+// The thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, one line picked at random, and a fixed
 // line, each in English and North Karnataka Kannada. The Kannada was written
 // and checked by the parents; change it only with them.
 import { h } from '../dom'
@@ -28,26 +28,39 @@ export const FIXED_LINE: BilingualLine = {
 
 // Shown under the prediction card.
 export const CLOSEST_LINE: BilingualLine = {
-  en: 'We will tell you who guessed closest when the baby arrives. Take a screenshot to remember yours.',
-  kn: 'ಕೂಸು ಬಂದ ಮ್ಯಾಲೆ ಯಾರ ಊಹೆ ಹತ್ರ ಇತ್ತು ಅಂತ ಹೇಳ್ತೇವಿ. ನಿಮ್ದು ನೆನಪಿರಲಿ ಅಂತ ಒಂದು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತಗೊಳ್ರಿ.',
+  en: 'We will tell you who guessed closest when the baby arrives. Save your card or take a screenshot to remember yours.',
+  kn: 'ಕೂಸು ಬಂದ ಮ್ಯಾಲೆ ಯಾರ ಊಹೆ ಹತ್ರ ಇತ್ತು ಅಂತ ಹೇಳ್ತೇವಿ. ನಿಮ್ದು ನೆನಪಿರಲಿ ಅಂತ ಸೇವ್ ಆರ ಮಾಡ್ಕೊಳ್ರಿ, ಇಲ್ಲಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಆರ ತಗೊಳ್ರಿ.',
 }
 
 export function bilingual(line: BilingualLine, className = ''): HTMLElement {
+  // Kannada first, like the heading and the saying on the form.
   return h('div', { class: `bilingual ${className}`.trim() },
-    h('p', { class: 'en', text: line.en }),
     h('p', { class: 'kn', lang: 'kn', text: line.kn }),
+    h('p', { class: 'en', text: line.en }),
   )
 }
 
 // `random` is there so tests can choose which line appears.
 export function renderThanksNote(firstName: string, random: () => number = Math.random): HTMLElement {
   const index = Math.min(ROTATING_LINES.length - 1, Math.floor(random() * ROTATING_LINES.length))
-  return h('section', { class: 'card thanks-note' },
-    h('h1', {},
-      h('span', { class: 'kn-heading', lang: 'kn', text: `ಭಾಳ ಧನ್ಯವಾದ, ${firstName}!` }),
-      h('span', { class: 'en-heading', text: `Thank you, ${firstName}!` }),
+  // The greeting sits in the same red band as the form's heading, so the two
+  // screens feel like one page; the note itself stays light below it.
+  return h('section', { class: 'thanks-note' },
+    h('header', { class: 'band' },
+      h('div', { class: 'band-inner' },
+        // The two motifs beside ಹೆಸರಾಟ are drawn by the stylesheet here.
+        h('div', { class: 'topbar motifs' },
+          h('span', { class: 'tag', lang: 'kn', text: 'ಹೆಸರಾಟ' }),
+        ),
+        h('h1', {},
+          h('span', { class: 'kn-heading', lang: 'kn', text: `ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, ${firstName}!` }),
+          h('span', { class: 'en-heading', text: `Thank you, ${firstName}!` }),
+        ),
+      ),
     ),
-    bilingual(ROTATING_LINES[index]),
-    bilingual(FIXED_LINE),
+    h('div', { class: 'thanks-body' },
+      bilingual(ROTATING_LINES[index]),
+      bilingual(FIXED_LINE),
+    ),
   )
 }

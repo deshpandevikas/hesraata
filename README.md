@@ -10,9 +10,12 @@ make a few fun guesses, plus a private page where the parents read what came in.
 **Public page**, shared as one link on WhatsApp:
 - A short intro, a countdown to the last day to send, and a short form: up to
   three boy and three girl names, "no idea" for either, a meaning, and a name to avoid.
-- A "just for fun" guessing card: boy or girl, birth date, weight, who the baby
-  will look like, the stricter parent, and one piece of advice.
-- A thank-you with a personal "prediction card" to screenshot.
+- A "just for fun" guessing game, open from the start, with a counter that goes
+  up as you play: boy or girl, first word (Amma or Appa), who the baby will look
+  like, the stricter parent, who will spoil the baby more, day or night birth,
+  hair, weight, birth date, and one piece of advice.
+- A thank-you note in English and North Karnataka Kannada, and a personal
+  "prediction card" to screenshot.
 - Blind by design: nobody can see anyone else's entry.
 - Closes itself at the deadline, the same moment in India and the US.
 
@@ -23,6 +26,15 @@ make a few fun guesses, plus a private page where the parents read what came in.
 - The "do not use" answers and the advice, each in one list.
 - Guess tallies, and date and weight guesses sorted, to see who was closest.
 - A print-ready keepsake page, and a full download as a backup.
+
+## Look
+
+The design comes from North Karnataka: Ilkal saree colors (a red band with a
+white temple-tooth border on top, green for everything you tap) and small Kasuti
+cross-stitch motifs. Red is otherwise kept for error messages. One round font,
+[Baloo Tamma 2](https://github.com/EkType/Baloo2), covers both English and
+Kannada. It is served from the site itself, so visitors' phones never contact a
+font service. Its license (SIL Open Font License) is in `public/fonts/OFL.txt`.
 
 ## How it is secured
 

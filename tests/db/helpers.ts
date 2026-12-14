@@ -22,11 +22,16 @@ export function superuser(): SupabaseClient {
   return createClient(status.API_URL, status.SERVICE_ROLE_KEY, noSession)
 }
 
+// Everything a test run creates, so cleanUp() can remove it afterwards.
+const createdSenders = new Set<string>()
+const createdUsers: { id: string; email: string }[] = []
+
 // A logged-in user. If isAdmin, their email is put in the admins table.
 export async function loggedIn(email: string, isAdmin: boolean): Promise<SupabaseClient> {
   const su = superuser()
   const password = 'test-password-123'
-  await su.auth.admin.createUser({ email, password, email_confirm: true })
+  const created = await su.auth.admin.createUser({ email, password, email_confirm: true })
+  if (created.data.user) createdUsers.push({ id: created.data.user.id, email })
   if (isAdmin) {
     const { error } = await su.from('admins').upsert({ email })
     if (error) throw new Error(`could not add admin: ${error.message}`)
@@ -39,7 +44,22 @@ export async function loggedIn(email: string, isAdmin: boolean): Promise<Supabas
 
 // A sender name unique to this test run, so runs never see each other's rows.
 export function uniqueSender(label: string): string {
-  return `${label} ${Math.random().toString(36).slice(2, 8)}`
+  const sender = `${label} ${Math.random().toString(36).slice(2, 8)}`
+  createdSenders.add(sender)
+  return sender
+}
+
+// Removes this run's entries (their names go with them), test logins and
+// admin rows, so the local database only holds what a person typed in.
+export async function cleanUp(): Promise<void> {
+  const su = superuser()
+  if (createdSenders.size) await su.from('submissions').delete().in('sender_name', [...createdSenders])
+  for (const user of createdUsers) {
+    await su.from('admins').delete().eq('email', user.email)
+    await su.auth.admin.deleteUser(user.id)
+  }
+  createdSenders.clear()
+  createdUsers.length = 0
 }
 
 export type Entry = {

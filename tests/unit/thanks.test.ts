@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { renderThanksNote, ROTATING_LINES, FIXED_LINE } from '../../src/public/thanks'
 
 describe('thank-you note', () => {
-  it('shows ಭಾಳ ಧನ್ಯವಾದ with the name, one rotating line and the fixed line, each in English and Kannada', () => {
+  it('shows ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ with the name, one rotating line and the fixed line, each in English and Kannada', () => {
     expect(ROTATING_LINES).toHaveLength(3)
 
     ROTATING_LINES.forEach((line, i) => {
@@ -12,7 +12,7 @@ describe('thank-you note', () => {
       const note = renderThanksNote('Asha', () => (i + 0.5) / ROTATING_LINES.length)
       const text = note.textContent ?? ''
 
-      expect(text).toContain('ಭಾಳ ಧನ್ಯವಾದ, Asha!')
+      expect(text).toContain('ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, Asha!')
       expect(text).toContain('Thank you, Asha!')
       expect(text).toContain(line.en)
       expect(text).toContain(line.kn)
@@ -23,5 +23,15 @@ describe('thank-you note', () => {
       const others = ROTATING_LINES.filter((_, j) => j !== i)
       for (const other of others) expect(text).not.toContain(other.en)
     })
+  })
+})
+
+describe('thank-you note safety', () => {
+  it('shows a name with hidden page code as plain text, so nothing runs', () => {
+    const attack = '<img src=x onerror="window.__hacked = true">'
+    const note = renderThanksNote(attack, () => 0)
+    document.body.appendChild(note)
+    expect(note.querySelector('img')).toBeNull()
+    expect(note.textContent).toContain(attack)
   })
 })

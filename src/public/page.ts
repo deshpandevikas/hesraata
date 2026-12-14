@@ -3,11 +3,13 @@ import { h, clear } from '../dom'
 import { DEADLINE, MAX_NAME_LENGTH, MAX_NAMES_PER_SIDE } from '../config'
 import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
 import { shiftCalendarDate } from '../lib/dates'
+import { guessProgress } from '../lib/guessProgress'
 import { predictionLines } from '../lib/predictionCard'
 import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
 import { bilingual, CLOSEST_LINE, renderThanksNote } from './thanks'
+import { cardContent, drawCard, saveCard } from './saveCard'
 
 // English letters, spaces, hyphens, apostrophes and dots.
 const NAME_PATTERN = "[A-Za-z][A-Za-z '.\\-]*"
@@ -34,16 +36,19 @@ function showPage(app: HTMLElement, view: HTMLElement): void {
   window.scrollTo({ top: 0 })
 }
 
-// The red band at the top, like the pallu of an Ilkal saree, with a Kasuti
-// cross-stitch motif and the heading. ಹೆಸರಾಟ means "the name game".
+// The red band at the top, like the pallu of an Ilkal saree: ಹೆಸರಾಟ ("the
+// name game") in the middle between two Kasuti cross-stitch motifs, then the
+// heading.
 function band(): HTMLElement {
   return h('header', { class: 'band' },
     h('div', { class: 'band-inner' },
       h('div', { class: 'topbar' },
+        h('img', { src: '/kasuti-band.svg', alt: '', width: 30, height: 30 }),
         h('span', { class: 'tag', lang: 'kn', text: 'ಹೆಸರಾಟ', title: 'The name game' }),
-        h('img', { src: '/kasuti-band.svg', alt: '', width: 36, height: 36 }),
+        h('img', { src: '/kasuti-band.svg', alt: '', width: 30, height: 30 }),
       ),
-      h('h1', {}, `Baby ${settings.familyName},`, h('br'), 'coming soon'),
+      // English for ಹೆಸರಾಟ, right under it. The intro already says a baby is coming.
+      h('h1', { text: 'The name game' }),
     ),
   )
 }
@@ -56,9 +61,7 @@ function intro(): HTMLElement {
       h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ!' }),
       h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born!" }),
     ),
-    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too." }),
-    h('p', { text: 'Send your favorite names. Even the funny ones!' }),
-    h('p', { text: 'Then play the guessing game at the end.' }),
+    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, even the funny ones, then play the guessing game at the end." }),
     h('p', { class: 'deadline' },
       h('span', { class: 'countdown', text: countdownText(new Date()) }),
       ` Last date: ${lastDayLabel()}. Takes two minutes.`,
@@ -86,7 +89,18 @@ function nameSide(side: Sex): NameSide {
       'aria-label': i === 0 ? undefined : `${word} name ${i + 1}`,
     }),
   )
-  const extras = inputs.slice(1).map((input) => h('div', { class: 'extra-name', hidden: true }, input))
+  // Extra boxes, each with an x to take it away again if added by mistake.
+  const extras = inputs.slice(1).map((input, i) => {
+    const remove = h('button', { type: 'button', class: 'remove-name', 'aria-label': `Remove ${word.toLowerCase()} name ${i + 2}`, text: '×' })
+    const row = h('div', { class: 'extra-name', hidden: true }, input, remove)
+    remove.addEventListener('click', () => {
+      input.value = ''
+      row.hidden = true
+      addButton.hidden = noIdea.checked
+      inputs[0].focus()
+    })
+    return row
+  })
 
   const addButton = h('button', { type: 'button', class: 'link-button', text: '+ add another' })
   addButton.addEventListener('click', () => {
@@ -190,8 +204,40 @@ function formView(app: HTMLElement): HTMLElement {
   const status = h('p', { class: 'form-status', role: 'status' })
   const send = h('button', { type: 'submit', class: 'send', text: 'Send my ideas' })
 
+  // The game card, with a counter that goes up as guesses are made.
+  const answers = () => [
+    sex.get(), firstWord.get(), looksLike.get(), stricter.get(), spoils.get(),
+    birthTime.get(), hair.get(), weight.get(), date.value, advice.value,
+  ]
+  const counter = h('p', { class: 'game-count', role: 'status', text: guessProgress(answers()) })
+  const updateCounter = () => {
+    counter.textContent = guessProgress(answers())
+    counter.classList.toggle('done', counter.textContent.startsWith('All'))
+  }
+  const game = h('section', { class: 'game', 'aria-labelledby': 'game-title' },
+    h('div', { class: 'game-head' },
+      h('h2', { class: 'game-title', id: 'game-title', text: 'Guessing game' }),
+      h('p', { class: 'game-sub', text: 'Just for fun. Tap your guesses!' }),
+    ),
+    counter,
+    h('div', { class: 'quick-grid' },
+      sex.element,
+      firstWord.element,
+      looksLike.element,
+      stricter.element,
+      spoils.element,
+      birthTime.element,
+      hair.element,
+    ),
+    weight.element,
+    h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
+    h('div', { class: 'field' }, h('label', { for: 'advice', text: 'One piece of advice for us' }), advice),
+  )
+  for (const type of ['click', 'input', 'change']) game.addEventListener(type, updateCounter)
+
   const form = h('form', { class: 'card form', novalidate: false },
     h('div', { class: 'field' }, h('label', { for: 'sender', text: 'Your name' }), senderName),
+    babySays(),
     boys.element,
     girls.element,
     // Shown open, not folded away, so nobody misses them.
@@ -203,24 +249,7 @@ function formView(app: HTMLElement): HTMLElement {
     ),
     // The game is open from the start. One-tap guesses come first, packed two
     // to a row, so it looks quick; the slower ones come last.
-    h('section', { class: 'game', 'aria-labelledby': 'game-title' },
-      h('div', { class: 'game-head' },
-        h('h2', { class: 'game-title', id: 'game-title', text: 'Guessing game' }),
-        h('p', { class: 'game-sub', text: 'Just for fun. Tap your guesses!' }),
-      ),
-      h('div', { class: 'quick-grid' },
-        sex.element,
-        firstWord.element,
-        looksLike.element,
-        stricter.element,
-        spoils.element,
-        birthTime.element,
-        hair.element,
-      ),
-      weight.element,
-      h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
-      h('div', { class: 'field' }, h('label', { for: 'advice', text: 'One piece of advice for us' }), advice),
-    ),
+    game,
     h('div', { class: 'honeypot', 'aria-hidden': 'true' }, h('label', { text: 'Leave this empty' }, honeypot)),
     send,
     status,
@@ -269,6 +298,18 @@ function formView(app: HTMLElement): HTMLElement {
   return h('div', {}, band(), h('div', { class: 'page' }, intro(), form))
 }
 
+// The baby, in a small speech bubble under "Your name": the baby jokes about
+// itself, never about the reader. Wording checked by the parents.
+function babySays(): HTMLElement {
+  return h('div', { class: 'baby-says' },
+    h('img', { src: '/baby-face.svg', alt: '', width: 44, height: 44 }),
+    h('div', { class: 'bubble' },
+      h('p', { lang: 'kn', text: 'ಹೆಸ್ರಿನ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಮಾತಾಡ್ಲಿಕ್ಕೆ ಇನ್ನೂ ಬರಂಗಿಲ್ಲ ಅಲಾ, ಅದಕ್ಕ! 😝' }),
+      h('p', { class: 'bubble-en', text: "Naming is your job, crying is mine. I can't even talk yet, that's why! 😝" }),
+    ),
+  )
+}
+
 function petals(): HTMLElement {
   const box = h('div', { class: 'petals', 'aria-hidden': 'true' })
   for (let i = 0; i < 18; i++) {
@@ -284,16 +325,42 @@ function petals(): HTMLElement {
 function thanksView(values: FormValues): HTMLElement {
   const firstName = values.senderName.trim().split(/\s+/)[0]
   const lines = predictionLines(values, parentLabels)
-  return h('div', { class: 'page thanks' },
+  return h('div', { class: 'thanks' },
     petals(),
     renderThanksNote(firstName),
+    h('div', { class: 'page thanks-rest' },
     lines.length > 0 &&
       h('section', { class: 'card prediction' },
         h('h2', { class: 'prediction-title', text: `${firstName}'s ${lines[0].label.endsWith('names') ? 'ideas' : 'predictions'}` }),
         h('dl', {}, ...lines.map((l) => h('div', { class: 'prediction-line' }, h('dt', { text: l.label }), h('dd', { text: l.value })))),
       ),
+    lines.length > 0 && saveButton(values),
     bilingual(CLOSEST_LINE, 'closest'),
+    ),
   )
+}
+
+// Saves the prediction card as a picture: the share sheet on phones, a
+// download on laptops.
+function saveButton(values: FormValues): HTMLElement {
+  const button = h('button', { type: 'button', class: 'send save-card', text: 'Save my card' })
+  const status = h('p', { class: 'small save-status', role: 'status' })
+  button.addEventListener('click', async () => {
+    button.disabled = true
+    status.textContent = ''
+    try {
+      const content = cardContent(values, parentLabels, settings.familyName)
+      const blob = await drawCard(content)
+      const firstName = values.senderName.trim().split(/\s+/)[0].toLowerCase()
+      const result = await saveCard(blob, `${firstName}-predictions.png`)
+      if (result === 'downloaded') status.textContent = 'Saved to your downloads.'
+    } catch {
+      status.textContent = 'Could not save it. A screenshot works too!'
+    } finally {
+      button.disabled = false
+    }
+  })
+  return h('div', { class: 'save-card-box' }, button, status)
 }
 
 function closedView(): HTMLElement {

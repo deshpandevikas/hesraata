@@ -5,9 +5,8 @@ A phone-first page where about 20 friends and family suggest baby names and make
 Built to production standard in a public repo with no personal details: family names, dates and the admin path come from settings; admin emails are added by hand in Supabase.
 
 ## Pieces
-- Public page: intro, countdown, form (names, meaning, "do not use", fun guesses), thank-you with their name and a "prediction card" of their own guesses to screenshot, plus "we will tell you who guessed closest when the baby arrives", closed message after the deadline. Thank-you opens with ಧನ್ಯವಾದ, one rotating line and a fixed keepsake line.
-- Private page: at a path set in settings (not in the repo), behind a Supabase login, which is the real lock. Submissions newest first, grouped by sender. Star per name, notes per submission, both saved in the database.
-- Private views: starred only, names suggested by 2+ people, all "do not use", all advice, guess tallies and sorted date and weight guesses, a print page for the keepsake (no stars or notes, so it can be shared).
+- Public page: intro, countdown, form (names, meaning, "do not use", fun guesses), thank-you with their name and a "prediction card" of their own guesses to screenshot, plus "we will tell you who guessed closest when the baby arrives", closed message after the deadline. Thank-you opens with ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, one rotating line and a fixed keepsake line.
+- Private page: at a path set in settings (not in the repo), behind a Supabase login, which is the real lock. Submissions newest first, grouped by sender. Star per name, notes per submission, both saved in the database. Views: starred only, names suggested by 2+ people, all "do not use", all advice, guess tallies and sorted date and weight guesses, a print page for the keepsake (no stars or notes, so it can be shared).
 
 ## Look
 - Ilkal saree colors: a red band on top with a white temple-tooth border, green for everything you tap, red otherwise only for errors. Kasuti cross-stitch motifs and dashed stitch lines. One round font (Baloo Tamma 2) for English and Kannada, served from our own site. Short petal shower on submit, off when the phone asks for less motion.
@@ -26,8 +25,7 @@ Built to production standard in a public repo with no personal details: family n
 - Free Supabase pauses after about a week idle and keeps no backups: a weekly GitHub job pings it, and the private page has a download-everything button.
 
 ## Dates
-- Deadline: end of Jan 15, US Pacific time (Jan 16, 1:30 pm in India). One constant in one config file; change it and push. Only the page checks it, on load and again on submit, using the server's clock, not the phone's.
-- Countdown: one quiet line, "N days left to send yours in.", whole days, no ticking clock.
+- Deadline: end of Jan 15, US Pacific time (Jan 16, 1:30 pm in India). One constant in one config file; change it and push. Only the page checks it, on load and again on submit, using the server's clock, not the phone's. Countdown: "N days left to send yours in." in whole days, no ticking clock, in one green box with the last date.
 
 ## Stack
 - TypeScript, Vite (build tool) and Supabase's library. Vitest for tests, against a local Supabase run in OrbStack. Hosted on Vercel, deployed from GitHub. GitHub Actions runs all tests on each push.
@@ -38,14 +36,17 @@ Built to production standard in a public repo with no personal details: family n
 3. Private page: login, list, stars, notes, starred filter, download everything.
 4. Private views: repeats, "do not use", advice, guesses.
 5. Print keepsake page.
-6. Thank-you note: ಧನ್ಯವಾದ, rotating first line, fixed keepsake line.
+6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, rotating first line, fixed keepsake line.
 7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
-8. Design polish: a private preview page with 2 directions to open on the phone, then apply the one picked.
+8. Design polish: a private preview page with design directions to open on the phone (four made, C picked: Ilkal and Kasuti), then apply it.
 9. More guesses: first word (Amma or Appa), hair, day or night birth, who will spoil the baby more (changes existing code).
 
 ## Questions for check-in
 1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right? Confirmed.
 2. I assume a submission with "no idea" for both names is fine, because the guessing game should be open to everyone. Is that right? Confirmed.
+
+## What I'd do next
+- A test that fills in the public form and checks all 10 guesses and the optional fields reach the save call; a real-phone check after deploy (date picker, keyboard, petals, thank-you screen).
 
 ## Decisions
 - Admin login method | Supabase Auth, two hand-made accounts, signup off, reads limited to two emails | No password in page code and no server code to write; the database itself refuses reads | Gave up a single shared password. AI default, confirmed at check-in.
@@ -73,14 +74,17 @@ Built to production standard in a public repo with no personal details: family n
 - Design colors | Keep the playful layout and font, swap to Ilkal saree colors and Kasuti cross-stitch motifs | The cream, coral and sticker look reads as an AI template to people in tech; this one is ours and family will recognize it | The built and tested sticker colors, and one more preview round.
 - Extra guesses | Add first word (Amma or Appa), hair (lots or hardly any), day or night birth, and who will spoil the baby more; skip "who will cry more" | Each is one tap, fun for the family, and none of them teases one parent at the other's expense | A longer game, so a few people may stop before the end.
 - Game layout | Keep all 10 guesses, show the game open with the one-tap ones two to a row and date, weight and advice last; show meaning and names to avoid open too, marked optional | We want people to play, and a folded section or a long column hides how quick it is; some relatives would never tap to open a folded part | A shorter form on first sight.
+- Game feel | ಹೆಸರಾಟ centered between two Kasuti motifs, a guess counter that sticks while playing and cheers at 10, a small pop on each tap | It should feel like a game so people play to the end, which is the point of the guessing section | A calmer, plainer form.
+- Save the card | A "Save my card" button that draws the prediction card as a picture with our own code; phones open the share sheet, laptops download it | Not everyone knows how to screenshot, and sharing straight to the family WhatsApp group is part of the fun | A simpler thank-you screen and about 150 lines less code.
 - Font source | Store the font files in the repo and serve them with the site | Relatives' phones should not contact Google just to open a private family page | A slightly bigger repo and a font to update by hand.
 - Keepsake contents | Leave out stars and notes | The keepsake may be shown to family, so our private reactions stay out | Our reactions are only kept in the full download.
 - Quote theme | Well-known, witty Kannada proverbs to enjoy and learn from, not only about babies | Family should have fun reading them; baby-only lines felt narrow and preachy | Gave up the tight children-and-family theme from the brief.
 - Bottom card | Rotate uncommon Kannada words and a tap-to-reveal proverb game; no naming facts | Readers are adult, mostly native speakers, so it must teach them something new or be a small game; naming rules would confuse people we are asking a favor of | Gave up a plain quote line and the naming facts.
 - Nakshatra in the intro | Leave it out; mention only the expected dates | Those who follow it can work it out themselves, and it won't look odd to those who don't believe in it | People who would hold back a name over its first letter get no reassurance.
 - Due date wording | "late February or early March" instead of one date | A window is closer to the truth and matches the birth-date guess range | Slightly less precise.
-- Thank-you note | ಧನ್ಯವಾದ, one random line (village, Shakespeare, many hands), then a fixed line: one day we will tell this baby who helped | Warm and about the sender, not a lesson; shared screenshots differ a little, which is fun | Gave up the bottom card of quotes, words and proverbs, which risked sounding preachy.
+- Thank-you note | ಧನ್ಯವಾದ, one random line (village, Shakespeare, many hands), then a fixed line: one day we will tell this baby who helped | Warm and about the sender, not a lesson; shared screenshots differ a little, which is fun | Gave up the bottom card of quotes, words and proverbs, which risked sounding preachy. (Heading later changed to ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ.)
 - Thank-you languages | English and Kannada shown together, Kannada under each line | Everyone reads the note in the language they are most at home in, and screenshots carry both | A taller note above the prediction card.
 - Kannada style | North Karnataka Kannada in the thank-you note | It should sound like us, not like a website | Readers from other regions may find it a little less smooth.
 - Time budget | No fixed time box | This is a personal project, so the 90-minute and 45-minute limits don't apply | Gave up the time box that forces a cut line.
 - Test focus | Skip money test cases; put first what matters most here | Nothing here involves money; the biggest risks are privacy (nobody reads others' entries) and the deadline across time zones | Gave up the standard money-first test list.
+- Baby bubble | A small baby face with a speech bubble under "Your name"; no voice | Fun and quick to read; the phone robot voice sounded bad and the big bubble looked awkward | Gave up a voice: a real one needs a recording, which we did not want.

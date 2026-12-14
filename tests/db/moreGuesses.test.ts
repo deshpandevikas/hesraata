@@ -1,14 +1,17 @@
 // Slice 9: the four extra guesses (first word, hair, day or night, who will
 // spoil the baby more) are saved, and only the offered answers are accepted.
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { visitor, loggedIn, uniqueSender, savedEntry } from './helpers'
+import { visitor, loggedIn, uniqueSender, savedEntry , cleanUp } from './helpers'
 
 let admin: SupabaseClient
 
 beforeAll(async () => {
   admin = await loggedIn(`admin-more-${Math.random().toString(36).slice(2, 8)}@example.test`, true)
 })
+
+// Leave nothing behind in the local database.
+afterAll(cleanUp)
 
 // The same call the public page makes, with the four new answers.
 function send(sender: string, extra: Record<string, string | null>) {

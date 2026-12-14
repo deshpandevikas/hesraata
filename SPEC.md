@@ -1,4 +1,4 @@
-# Naamakarana
+# Hesraata
 
 ## Goal
 A phone-first page where about 20 friends and family suggest baby names and make fun guesses, plus a private page where the two parents read them.

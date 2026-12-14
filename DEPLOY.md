@@ -1,4 +1,4 @@
-# Deploying Naamakarana
+# Deploying Hesraata
 
 About 30 minutes, start to finish. You need accounts on GitHub, Supabase and
 Vercel (all free). Do the steps in order: each one gives you something the next
@@ -6,7 +6,7 @@ one needs.
 
 Keep a private note open as you go. You will copy five things into it:
 the Supabase project URL, the Supabase public key, the Supabase project ref,
-your two admin emails, and the admin page path you choose.
+your two login names, and the admin page path you choose.
 
 ---
 
@@ -14,7 +14,7 @@ your two admin emails, and the admin page path you choose.
 
 1. Go to https://supabase.com and sign in.
 2. Click **New project**.
-   - Name: `naamakarana`
+   - Name: `hesraata`
    - Database password: click **Generate a password** and save it in your password manager. You will rarely need it.
    - Region: **South Asia (Mumbai)**, closest to most of the family.
    - Click **Create new project** and wait a minute or two.
@@ -28,7 +28,7 @@ your two admin emails, and the admin page path you choose.
    ```
    `login` opens a browser to approve. `link` asks for the database password.
    `db push` runs every file in `supabase/migrations`, in order. It should say it
-   applied two migrations.
+   applied three migrations.
 5. Turn off public signup, so nobody else can make an account:
    **Authentication > Sign In / Providers**. Turn **Allow new users to sign up** off. Click **Save**.
 6. Make your two logins: **Authentication > Users > Add user > Create new user**.
@@ -54,13 +54,13 @@ your two admin emails, and the admin page path you choose.
 ## 2. GitHub: the code
 
 1. Go to https://github.com/new.
-   - Name: `naamakarana`
+   - Name: `hesraata`
    - **Private** (switch to public after the news is out: Settings > General > Danger Zone > Change visibility).
    - Do not add a README or .gitignore; the project has them.
    - Click **Create repository**.
 2. In the project folder on your laptop:
    ```
-   git remote add origin https://github.com/<your-username>/naamakarana.git
+   git remote add origin https://github.com/<your-username>/hesraata.git
    git push -u origin main
    ```
 3. Open the repo's **Actions** tab. The **Tests** job should go green in a few minutes.
@@ -74,7 +74,7 @@ your two admin emails, and the admin page path you choose.
 ## 3. Vercel: the website
 
 1. Go to https://vercel.com and **Continue with GitHub**.
-2. **Add New... > Project**, find `naamakarana`, click **Import**.
+2. **Add New... > Project**, find `hesraata`, click **Import**.
    Vercel will need permission to see the repo; allow it for that one repo.
 3. Framework preset should say **Vite**. Leave build settings as they are.
 4. Open **Environment Variables** and add each of these (name on the left, value on the right):

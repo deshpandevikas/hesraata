@@ -47,7 +47,7 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
 
   return h('div', { class: 'keepsake' },
     h('header', { class: 'ks-head' },
-      h('p', { class: 'game-kicker', text: 'Naamakarana' }),
+      h('p', { class: 'game-kicker', text: 'Hesraata' }),
       h('h1', { text: 'Names from the people who love you' }),
       h('p', { class: 'muted', text: `${all.length} entries, sent before you were born.` }),
     ),

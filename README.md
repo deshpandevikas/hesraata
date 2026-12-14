@@ -1,9 +1,9 @@
-# Naamakarana
+# Hesraata
 
 A small, phone-first website where friends and family suggest baby names and
 make a few fun guesses, plus a private page where the parents read what came in.
 
-*Naamakarana* (ನಾಮಕರಣ) is the naming ceremony in Kannada.
+*Hesraata* (ಹೆಸರಾಟ) is "the name game" in North Karnataka Kannada.
 
 ## What it does
 

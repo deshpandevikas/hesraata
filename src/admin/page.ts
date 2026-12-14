@@ -166,7 +166,7 @@ function flash(toast: HTMLElement, message: string): void {
 function downloadAll(entries: SavedEntry[]): void {
   const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
-  const a = h('a', { href: url, download: `naamakarana-${new Date().toISOString().slice(0, 10)}.json` })
+  const a = h('a', { href: url, download: `hesraata-${new Date().toISOString().slice(0, 10)}.json` })
   document.body.append(a)
   a.click()
   a.remove()

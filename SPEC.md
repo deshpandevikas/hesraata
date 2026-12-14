@@ -10,7 +10,7 @@ Built to production standard in a public repo with no personal details: family n
 - Private views: starred only, names suggested by 2+ people, all "do not use", all advice, guess tallies and sorted date and weight guesses, a print page for the keepsake (no stars or notes, so it can be shared).
 
 ## Look
-- Cream paper, marigold and deep leaf green, a soft rounded serif for headings. Kannada uses the phone's own Kannada font. Guessing section is a separate "game card". A short marigold petal shower on submit, off when the phone asks for less motion.
+- Ilkal saree colors: a red band on top with a white temple-tooth border, green for everything you tap, red otherwise only for errors. Kasuti cross-stitch motifs and dashed stitch lines. One round font (Baloo Tamma 2) for English and Kannada, served from our own site. Short petal shower on submit, off when the phone asks for less motion.
 
 ## Data
 - Visitors save through one database function that writes the entry and its names together, all or nothing; they cannot write to the tables directly.
@@ -20,11 +20,10 @@ Built to production standard in a public repo with no personal details: family n
 ## Security
 - Admin login uses Supabase Auth (email and password). Two accounts made by hand, public signup turned off. No password in page code.
 - Row level security (database rules on who sees which rows): visitors can add a submission and nothing else. Reading needs a logged-in user whose email is in an admins table, filled by hand in Supabase, so a stray signup still sees nothing.
-- Only the public "anon" key goes in the page. It is safe by design; the rules above protect the data. The secret "service role" key is never used in the app.
+- Only the public "anon" key goes in the page. It is safe by design; the rules above protect the data. The secret "service role" key is never used in the app. Keys live in environment variables (.env locally, Vercel settings live). .env is never committed.
 - Honeypot: a hidden field; if filled, show the thank-you but save nothing. Visitors cannot update or delete anything; admins can change only stars and notes. Every text field has a length limit; a suggested name is at most 20 letters.
 - Submitted text is always shown as plain text, never as page code, so a "name" with a hidden script can't run on the private page.
 - Free Supabase pauses after about a week idle and keeps no backups: a weekly GitHub job pings it, and the private page has a download-everything button.
-- Keys live in environment variables (.env locally, Vercel settings live). .env is never committed.
 
 ## Dates
 - Deadline: end of Jan 15, US Pacific time (Jan 16, 1:30 pm in India). One constant in one config file; change it and push. Only the page checks it, on load and again on submit, using the server's clock, not the phone's.
@@ -39,9 +38,10 @@ Built to production standard in a public repo with no personal details: family n
 3. Private page: login, list, stars, notes, starred filter, download everything.
 4. Private views: repeats, "do not use", advice, guesses.
 5. Print keepsake page.
-6. Thank-you note: ಧನ್ಯವಾದ, rotating first line, fixed keepsake line (Kannada version pending).
+6. Thank-you note: ಧನ್ಯವಾದ, rotating first line, fixed keepsake line.
 7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
 8. Design polish: a private preview page with 2 directions to open on the phone, then apply the one picked.
+9. More guesses: first word (Amma or Appa), hair, day or night birth, who will spoil the baby more (changes existing code).
 
 ## Questions for check-in
 1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right? Confirmed.
@@ -61,7 +61,7 @@ Built to production standard in a public repo with no personal details: family n
 - Name storage | Two tables, one row per name | Do it the right way even for a small project; it also makes counting repeats and starring names simple | Gave up the simpler one-table setup.
 - Repeated names | Group names that sound alike | Merging two different names is unlikely, and the exact spellings stay visible anyway | Some risk of grouping two names that aren't the same; more logic to write and test.
 - Both names "no idea" | Allowed | Nobody can be forced to suggest a name, and they can still join the guessing game | Some submissions will have no names.
-- Look and feel | Cream, marigold and leaf green, game card for guesses, petal shower on submit | Warm and local without baby clipart; the fun stays in small touches so the form still feels short | Gave up a plain neutral look. AI default, confirmed at check-in.
+- Look and feel | Cream, marigold and leaf green, game card for guesses, petal shower on submit | Warm and local without baby clipart; the fun stays in small touches so the form still feels short | Gave up a plain neutral look. AI default, confirmed at check-in. (Replaced by Design look and Design colors.)
 - Repo visibility | Public repo with no personal details | Shows the work on my GitHub without sharing family details | A few more setup steps: names, dates and the admin path go in settings, admin emails in a Supabase table.
 - Repo timing | Private until the news is out, then public | The repo must not tell anyone about the baby before we do | Can't show it to anyone until then.
 - Language | TypeScript | Reads as more professional and catches type mistakes before the code runs | One more dev package and a bit more code.
@@ -69,6 +69,10 @@ Built to production standard in a public repo with no personal details: family n
 - Thank-you screen | Prediction card of their own guesses, no "Nth person" count | A count looks sad if few people send; the card is fun and shows nothing about anyone else | Gave up the count and its database function.
 - Saving entries | One database function saves the entry and its names together | A dropped connection never leaves a half-saved entry, and visitors get no direct access to the tables | A bit more SQL.
 - Design polish | Preview 2 directions on the phone before changing code | The first look was plain; picking from real options on the phone is cheaper than reworking code twice | One extra round before the polish.
+- Design look | B refined: playful stickers with the ನಾಮಕರಣ tag and sun on top, one round font (Baloo Tamma 2) for English and Kannada, hard shadows only on Send and the prediction card, mango green, marigold and coral | More fun than A, and calmer than plain B, so the content stays easy to read | The elegant invitation look (A) and the mango-leaf garland header.
+- Design colors | Keep the playful layout and font, swap to Ilkal saree colors and Kasuti cross-stitch motifs | The cream, coral and sticker look reads as an AI template to people in tech; this one is ours and family will recognize it | The built and tested sticker colors, and one more preview round.
+- Extra guesses | Add first word (Amma or Appa), hair (lots or hardly any), day or night birth, and who will spoil the baby more; skip "who will cry more" | Each is one tap, fun for the family, and none of them teases one parent at the other's expense | A longer game, so a few people may stop before the end.
+- Font source | Store the font files in the repo and serve them with the site | Relatives' phones should not contact Google just to open a private family page | A slightly bigger repo and a font to update by hand.
 - Keepsake contents | Leave out stars and notes | The keepsake may be shown to family, so our private reactions stay out | Our reactions are only kept in the full download.
 - Quote theme | Well-known, witty Kannada proverbs to enjoy and learn from, not only about babies | Family should have fun reading them; baby-only lines felt narrow and preachy | Gave up the tight children-and-family theme from the brief.
 - Bottom card | Rotate uncommon Kannada words and a tap-to-reveal proverb game; no naming facts | Readers are adult, mostly native speakers, so it must teach them something new or be a small game; naming rules would confuse people we are asking a favor of | Gave up a plain quote line and the naming facts.

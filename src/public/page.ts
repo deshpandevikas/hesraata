@@ -34,18 +34,35 @@ function showPage(app: HTMLElement, view: HTMLElement): void {
   window.scrollTo({ top: 0 })
 }
 
-function heading(): HTMLElement {
-  return h('h1', {}, `Baby ${settings.familyName},`, h('br'), h('span', { class: 'accent', text: 'coming soon' }))
+// The red band at the top, like the pallu of an Ilkal saree, with a Kasuti
+// cross-stitch motif and the heading.
+function band(): HTMLElement {
+  return h('header', { class: 'band' },
+    h('div', { class: 'band-inner' },
+      h('div', { class: 'topbar' },
+        h('span', { class: 'tag', lang: 'kn', text: 'ನಾಮಕರಣ' }),
+        h('img', { src: '/kasuti-band.svg', alt: '', width: 36, height: 36 }),
+      ),
+      h('h1', {}, `Baby ${settings.familyName},`, h('br'), 'coming soon'),
+    ),
+  )
 }
 
 function intro(): HTMLElement {
   return h('section', { class: 'intro' },
-    h('p', { class: 'lead', text: `We are expecting our first baby in ${settings.dueWindow}. We would love your help picking a name.` }),
-    h('p', { text: 'We do not know yet if it is a boy or a girl, so we are collecting both. A name that works for either is also welcome.' }),
-    h('p', { text: 'Nothing is decided. We will see what fits once the baby is here. So these are ideas, not a shortlist. We will keep the final choice to ourselves until the day.' }),
-    h('p', { text: 'There is also a small guessing section at the end, just for fun.' }),
-    h('p', { class: 'small', text: `Takes two minutes. Last date to send: ${lastDayLabel()}.` }),
-    h('p', { class: 'countdown', text: countdownText(new Date()) }),
+    h('p', { class: 'lead', text: `We are expecting our first baby in ${settings.dueWindow}. Help us pick a name!` }),
+    // A saying the parents chose, laughing at themselves for starting early.
+    h('p', { class: 'saying' },
+      h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ!' }),
+      h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born!" }),
+    ),
+    h('p', { text: "Boy or girl? We don't know yet, so send both. A name that works for either is great too." }),
+    h('p', { text: 'Send your favorite names. Even the funny ones!' }),
+    h('p', { text: 'Then play the guessing game at the end.' }),
+    h('p', { class: 'deadline' },
+      h('span', { class: 'countdown', text: countdownText(new Date()) }),
+      ` Last date: ${lastDayLabel()}. Takes two minutes.`,
+    ),
   )
 }
 
@@ -54,7 +71,7 @@ function intro(): HTMLElement {
 type NameSide = { inputs: HTMLInputElement[]; noIdea: HTMLInputElement; element: HTMLElement }
 
 function nameSide(side: Sex): NameSide {
-  const label = side === 'boy' ? 'Boy name' : 'Girl name'
+  const word = side === 'boy' ? 'Boy' : 'Girl'
   const inputs = Array.from({ length: MAX_NAMES_PER_SIDE }, (_, i) =>
     h('input', {
       type: 'text',
@@ -66,7 +83,7 @@ function nameSide(side: Sex): NameSide {
       autocomplete: 'off',
       autocapitalize: 'words',
       required: i === 0,
-      'aria-label': i === 0 ? undefined : `${label} ${i + 1}`,
+      'aria-label': i === 0 ? undefined : `${word} name ${i + 1}`,
     }),
   )
   const extras = inputs.slice(1).map((input) => h('div', { class: 'extra-name', hidden: true }, input))
@@ -91,12 +108,12 @@ function nameSide(side: Sex): NameSide {
   })
 
   const element = h('div', { class: 'field name-side' },
-    h('label', { for: `${side}-0`, text: label }),
+    h('label', { for: `${side}-0`, text: `${word} names` }),
     inputs[0],
     ...extras,
     h('div', { class: 'name-side-foot' },
       addButton,
-      h('label', { class: 'check' }, noIdea, h('span', { text: 'No idea' })),
+      h('label', { class: 'check' }, noIdea, h('span', { text: 'No idea yet' })),
     ),
   )
   return { inputs, noIdea, element }
@@ -143,11 +160,11 @@ function formView(app: HTMLElement): HTMLElement {
   const boys = nameSide('boy')
   const girls = nameSide('girl')
   const meaning = h('textarea', { id: 'meaning', rows: 3, maxlength: 500 })
-  const doNotUse = h('input', { type: 'text', id: 'do-not-use', maxlength: 60 })
+  const doNotUse = h('input', { type: 'text', id: 'do-not-use', maxlength: 60, 'aria-describedby': 'do-not-use-hint' })
 
   const parents: { value: Parent; label: string }[] = [
-    { value: 'dad', label: settings.dadName },
     { value: 'mom', label: settings.momName },
+    { value: 'dad', label: settings.dadName },
   ]
   const sex = choice<Sex>('Boy or girl?', [{ value: 'boy', label: 'Boy' }, { value: 'girl', label: 'Girl' }])
   const date = h('input', {
@@ -174,14 +191,15 @@ function formView(app: HTMLElement): HTMLElement {
     h('details', { class: 'extras' },
       h('summary', { text: 'Add a meaning, or a name to avoid' }),
       h('div', { class: 'field' }, h('label', { for: 'meaning', text: 'What does it mean?' }), meaning),
-      h('div', { class: 'field' }, h('label', { for: 'do-not-use', text: 'Any name you do NOT want us to use?' }), doNotUse),
+      h('div', { class: 'field' }, h('label', { for: 'do-not-use', text: 'Any name you do NOT want us to use?' }), doNotUse,
+        h('p', { class: 'small hint', id: 'do-not-use-hint', text: 'More than one is fine. Put commas between them.' }),
+      ),
     ),
     h('details', { class: 'game' },
       h('summary', {},
-        h('span', { class: 'game-kicker', text: 'Just for fun' }),
-        h('span', { class: 'game-title', text: 'Make your guesses' }),
+        h('span', { class: 'game-title', text: 'Guessing game' }),
+        h('span', { class: 'game-sub', text: 'Just for fun, all optional.' }),
       ),
-      h('p', { class: 'small', text: 'All optional. We will tell you who guessed closest.' }),
       sex.element,
       h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
       weight.element,
@@ -230,7 +248,7 @@ function formView(app: HTMLElement): HTMLElement {
     status.textContent = 'Sorry, that did not go through. Please check your internet and try again.'
   })
 
-  return h('div', { class: 'page' }, heading(), intro(), form)
+  return h('div', {}, band(), h('div', { class: 'page' }, intro(), form))
 }
 
 function petals(): HTMLElement {
@@ -253,21 +271,22 @@ function thanksView(values: FormValues): HTMLElement {
     renderThanksNote(firstName),
     lines.length > 0 &&
       h('section', { class: 'card prediction' },
-        h('p', { class: 'game-kicker', text: lines[0].label.endsWith('names') ? 'Your ideas' : 'Your predictions' }),
+        h('h2', { class: 'prediction-title', text: `${firstName}'s ${lines[0].label.endsWith('names') ? 'ideas' : 'predictions'}` }),
         h('dl', {}, ...lines.map((l) => h('div', { class: 'prediction-line' }, h('dt', { text: l.label }), h('dd', { text: l.value })))),
-        h('p', { class: 'signature', text: `from ${values.senderName.trim()}` }),
       ),
     bilingual(CLOSEST_LINE, 'closest'),
   )
 }
 
 function closedView(): HTMLElement {
-  return h('div', { class: 'page closed' },
-    heading(),
+  return h('div', {},
+    band(),
+    h('div', { class: 'page closed' },
     h('section', { class: 'card' },
       h('p', { class: 'lead', text: 'Submissions are closed.' }),
       h('p', { text: 'Thank you to everyone who sent a name or a guess. We loved reading them.' }),
       h('p', { text: 'We will share the news when the baby arrives.' }),
+      ),
     ),
   )
 }

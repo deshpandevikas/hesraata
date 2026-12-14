@@ -8,6 +8,6 @@ describe('login name', () => {
     expect(loginEmail('dad')).toBe('dad@names.local')
     expect(loginEmail('  Dad ')).toBe('dad@names.local')
     expect(loginEmail('Admin@Local.Test')).toBe('admin@local.test')
-    expect(loginEmail('Dad D')).toBe('dadd@names.local')
+    expect(loginEmail('Big Aunt')).toBe('bigaunt@names.local')
   })
 })

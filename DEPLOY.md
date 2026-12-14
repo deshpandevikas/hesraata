@@ -24,10 +24,10 @@ your two login names, and the admin page path you choose.
    ```
    npx supabase login
    npx supabase link --project-ref <your project ref>
-   npx supabase db push
+   npx supabase db push --remote
    ```
-   `login` opens a browser to approve. `link` asks for the database password.
-   `db push` runs every file in `supabase/migrations`, in order. It should say it
+   `login` opens a browser to approve. `link` may ask for the database password.
+   `db push --remote` runs every file in `supabase/migrations`, in order. It should say it
    applied three migrations.
 5. Turn off public signup, so nobody else can make an account:
    **Authentication > Sign In / Providers**. Turn **Allow new users to sign up** off. Click **Save**.
@@ -35,11 +35,11 @@ your two login names, and the admin page path you choose.
    You log in with a short name, so the email is that name plus `@names.local`
    (a made-up address that only exists as a login), like `dad@names.local`.
    Enter it and a strong password, tick **Auto Confirm User**, click **Create user**.
-   Do it again for Mom. A forgotten password is reset here too, not by email.
+   Do it again for the other parent. A forgotten password is reset here too, not by email.
 7. Allow those two logins to read entries: **SQL Editor > New query**, paste this
-   with your names in lowercase, and click **Run**:
+   with your two login names in lowercase, and click **Run**:
    ```sql
-   insert into public.admins (email) values ('yourname@names.local'), ('mom@names.local');
+   insert into public.admins (email) values ('mom@names.local'), ('dad@names.local');
    ```
 8. Copy the keys: **Project Settings > API Keys** (or **Data API**).
    - **Project URL**, like `https://abcd1234.supabase.co`.
@@ -84,8 +84,8 @@ your two login names, and the admin page path you choose.
    | `VITE_SUPABASE_URL` | Project URL from your note |
    | `VITE_SUPABASE_ANON_KEY` | publishable key from your note |
    | `VITE_FAMILY_NAME` | your surname, as it should appear in "Baby ___, coming soon" |
-   | `VITE_MOM_NAME` | Mom's name as it should appear on the buttons |
-   | `VITE_DAD_NAME` | your name as it should appear on the buttons |
+   | `VITE_MOM_NAME` | mom's name as it should appear on the buttons |
+   | `VITE_DAD_NAME` | dad's name as it should appear on the buttons |
    | `VITE_DUE_WINDOW` | when the baby is expected, in words: `late February or early March` |
    | `VITE_DUE_DATE` | due date as `2027-03-01` (only limits the birth-date guesses) |
    | `VITE_ADMIN_PATH` | your private page address, starting with `/`, like `/mango-tree-quiet-river`. Make up a few random words. Put it in your note. |

@@ -1,0 +1,22 @@
+# Free Supabase projects pause after about a week with no activity.
+# This calls the harmless ping() function every Monday to keep it awake.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_ANON_KEY (the public key).
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call ping()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then echo "SUPABASE_URL not set, skipping"; exit 0; fi
+          curl --fail --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Content-Type: application/json" -d '{}'

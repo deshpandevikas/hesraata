@@ -14,6 +14,7 @@ Built to production standard in a public repo with no personal details: family n
 - Guessing section is a separate "game card". A short marigold petal shower on submit, off when the phone asks for less motion.
 
 ## Data
+- Visitors save through one database function that writes the entry and its names together, all or nothing; they cannot write to the tables directly.
 - Two tables: submissions (one row per sender: meaning, do-not-use, guesses, advice, notes) and names (one row per name: boy or girl, name as typed, star).
 - Repeats view groups names that sound alike ("Aarav", "Arav") and shows each person's exact spelling. Names are always saved exactly as typed. Ticking "no idea" for both boy and girl is allowed, so someone can just play the guessing game. Same sender means the same name, ignoring capitals and extra spaces.
 
@@ -21,7 +22,7 @@ Built to production standard in a public repo with no personal details: family n
 - Admin login uses Supabase Auth (email and password). Two accounts made by hand, public signup turned off. No password in page code.
 - Row level security (database rules on who sees which rows): visitors can add a submission and nothing else. Reading needs a logged-in user whose email is in an admins table, filled by hand in Supabase, so a stray signup still sees nothing.
 - Only the public "anon" key goes in the page. It is safe by design; the rules above protect the data. The secret "service role" key is never used in the app.
-- Honeypot: a hidden field; if filled, show the thank-you but save nothing. Visitors cannot update or delete anything; admins can change only stars and notes. Every text field has a length limit.
+- Honeypot: a hidden field; if filled, show the thank-you but save nothing. Visitors cannot update or delete anything; admins can change only stars and notes. Every text field has a length limit; a suggested name is at most 20 letters.
 - Submitted text is always shown as plain text, never as page code, so a "name" with a hidden script can't run on the private page.
 - Free Supabase pauses after about a week idle and keeps no backups: a weekly GitHub job pings it, and the private page has a download-everything button.
 - Keys live in environment variables (.env locally, Vercel settings live). .env is never committed.
@@ -66,5 +67,6 @@ Built to production standard in a public repo with no personal details: family n
 - Language | TypeScript | Reads as more professional and catches type mistakes before the code runs | One more dev package and a bit more code.
 - Tests on GitHub | GitHub Actions runs all tests on each push | Production standard: a broken change is caught before it goes live, and it is free for public repos | One config file to maintain.
 - Thank-you screen | Prediction card of their own guesses, no "Nth person" count | A count looks sad if few people send; the card is fun and shows nothing about anyone else | Gave up the count and its database function.
+- Saving entries | One database function saves the entry and its names together | A dropped connection never leaves a half-saved entry, and visitors get no direct access to the tables | A bit more SQL.
 - Time budget | No fixed time box | This is a personal project, so the 90-minute and 45-minute limits don't apply | Gave up the time box that forces a cut line.
 - Test focus | Skip money test cases; put first what matters most here | Nothing here involves money; the biggest risks are privacy (nobody reads others' entries) and the deadline across time zones | Gave up the standard money-first test list.

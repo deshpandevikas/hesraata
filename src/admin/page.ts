@@ -3,15 +3,15 @@ import { h, clear } from '../dom'
 import { parentLabels } from '../settings'
 import { supabase } from '../supabase'
 import { loginEmail } from '../lib/loginEmail'
-import { groupBySender, onlyStarred, type SavedEntry } from './group'
+import { groupBySender, type SavedEntry } from './group'
 import { renderSender, type EntryActions } from './render'
 import { renderGuesses, renderNotes } from './summary'
-import { onlyRepeated, repeatCounts } from './views'
+import { count, repeatCounts, shortlist } from './views'
 
-type Tab = 'names' | 'guesses' | 'notes'
+type Tab = 'people' | 'guesses' | 'notes'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'names', label: 'Names' },
+  { id: 'people', label: 'People' },
   { id: 'guesses', label: 'Guesses' },
   { id: 'notes', label: 'Notes' },
 ]
@@ -69,15 +69,27 @@ async function showEntries(app: HTMLElement): Promise<void> {
   }
   const entries = (data ?? []) as SavedEntry[]
 
-  let starredOnly = false
-  let repeatsOnly = false
-  let tab: Tab = 'names'
+  let tab: Tab = 'people'
   const list = h('div', { class: 'entry-list' })
   const toast = h('p', { class: 'toast', role: 'status' })
+  const shortlistBox = h('div', { class: 'shortlist' })
+
+  // The starred names, in one row at the top of People.
+  const drawShortlist = () => {
+    clear(shortlistBox)
+    const names = shortlist(entries)
+    shortlistBox.append(
+      h('h2', { text: 'Our shortlist' }),
+      names.length
+        ? h('ul', { class: 'chips' }, ...names.map((n) => h('li', { class: `chip chip-${n.gender}`, text: n.name })))
+        : h('p', { class: 'muted', text: 'Tap the star on any name below to add it here.' }),
+    )
+  }
 
   const actions: EntryActions = {
     onStar: async (name, starred) => {
       name.starred = starred
+      drawShortlist()
       const { error } = await supabase.from('names').update({ starred }).eq('id', name.id)
       if (error) flash(toast, 'Could not save that star. Try again.')
     },
@@ -91,38 +103,15 @@ async function showEntries(app: HTMLElement): Promise<void> {
 
   const draw = () => {
     clear(list)
-    filter.hidden = tab !== 'names'
-    repeatsFilter.hidden = tab !== 'names'
-    list.classList.toggle('entry-grid', tab === 'names')
+    shortlistBox.hidden = tab !== 'people' || entries.length === 0
+    list.classList.toggle('entry-grid', tab === 'people')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
     if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
-    if (tab === 'notes') return void list.append(renderNotes(entries, parentLabels))
-    let shown = starredOnly ? onlyStarred(entries) : entries
-    if (repeatsOnly) shown = onlyRepeated(shown)
-    if (shown.length === 0) {
-      const why = repeatsOnly ? 'No name has come from two different people yet.' : starredOnly ? 'No starred names yet.' : 'No entries yet.'
-      list.append(h('p', { class: 'muted', text: why }))
-      return
-    }
-    for (const group of groupBySender(shown)) list.append(renderSender(group, parentLabels, actions))
+    if (tab === 'notes') return void list.append(renderNotes(entries, parentLabels, () => downloadAll(entries)))
+    if (entries.length === 0) return void list.append(h('p', { class: 'muted', text: 'No entries yet.' }))
+    drawShortlist()
+    for (const group of groupBySender(entries)) list.append(renderSender(group, parentLabels, actions))
   }
-
-  const filter = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: '★ Starred only' })
-  filter.addEventListener('click', () => {
-    starredOnly = !starredOnly
-    filter.setAttribute('aria-pressed', String(starredOnly))
-    draw()
-  })
-
-  const repeatsFilter = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: '×2 Suggested twice' })
-  repeatsFilter.addEventListener('click', () => {
-    repeatsOnly = !repeatsOnly
-    repeatsFilter.setAttribute('aria-pressed', String(repeatsOnly))
-    draw()
-  })
-
-  const download = h('button', { type: 'button', class: 'pill', text: 'Download all' })
-  download.addEventListener('click', () => downloadAll(entries))
 
   const tabButtons = TABS.map((t) => {
     const b = h('button', { type: 'button', class: 'tab', text: t.label })
@@ -140,11 +129,12 @@ async function showEntries(app: HTMLElement): Promise<void> {
     h('header', { class: 'admin-head no-print' },
       h('div', { class: 'admin-title' },
         h('h1', { text: 'Our name ideas' }),
-        h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
+        h('p', { class: 'muted', text: `${count(senders, 'person', 'people')}, ${count(entries.length, 'entry', 'entries')}` }),
       ),
       h('nav', { class: 'tabbar', 'aria-label': 'Views' }, ...tabButtons),
-      h('div', { class: 'admin-tools' }, filter, repeatsFilter, download, signOutButton(app)),
+      h('div', { class: 'admin-tools' }, signOutButton(app)),
     ),
+    shortlistBox,
     list,
     toast,
   )

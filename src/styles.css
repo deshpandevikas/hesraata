@@ -888,13 +888,6 @@ input[type='range'] {
   overflow-wrap: anywhere;
 }
 
-.guess-line {
-  margin: 0.3rem 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
 .add-note {
   margin-top: 0.3rem;
   font-size: 0.85rem;
@@ -1140,55 +1133,52 @@ input[type='range'] {
   background: transparent;
 }
 
-/* Dates and weights as dots on a line. */
-.strip {
-  position: relative;
-  height: 2.4rem;
-  margin: 0.6rem 0.9rem 0;
-  border-bottom: 2px solid var(--ink);
-}
-
-.strip-dot {
-  position: absolute;
-  bottom: -0.75rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-left: -0.75rem;
-  padding: 0;
-  border: 2px solid var(--card);
-  border-radius: 50%;
-  background: var(--leaf);
-  color: #fff;
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.strip-due {
-  position: absolute;
-  bottom: 0;
-  width: 0;
-  height: 2.2rem;
-  border-left: 2px dashed var(--red);
-}
-
-.strip-ends {
+/* Birth date and weight as one plain line each, under the tug rows. */
+.middle-line {
   display: flex;
-  justify-content: space-between;
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: 0.78rem;
+  flex-direction: column;
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
 }
 
-.strip-due-label {
-  color: var(--red);
-  font-weight: 600;
+/* Starred names in one row at the top of People. */
+.shortlist {
+  margin: 0 0 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border: 2px dashed var(--leaf);
+  border-radius: var(--radius);
+  background: var(--leaf-soft);
 }
 
-.strip-who {
-  margin: 0.4rem 0 0;
-  font-size: 0.85rem;
+.shortlist h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.shortlist p {
+  margin: 0;
+}
+
+.notes-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.notes-buttons .pill {
+  flex: none;
+  padding: 0.7rem 1.25rem;
+}
+
+.notes-buttons .send {
+  width: auto;
+  padding-inline: 1.5rem;
+}
+
+/* The keepsake is only for paper. */
+.print-only {
+  display: none;
 }
 
 /* Who guessed closest. */
@@ -1207,28 +1197,6 @@ input[type='range'] {
 
 .ranking li {
   font-size: 0.92rem;
-}
-
-@media (min-width: 900px) {
-  .guesses {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 0.9rem;
-    max-width: 60rem;
-  }
-  .guesses .verdict,
-  .guesses .closest {
-    grid-column: 1 / -1;
-  }
-  .guesses .tugs {
-    grid-row: span 2;
-  }
-  .tug-side {
-    flex-basis: 7rem;
-  }
-  .admin .entry-list:has(.guesses) {
-    max-width: 60rem;
-  }
 }
 
 .count-badge {
@@ -1402,6 +1370,9 @@ input[type='range'] {
 /* ---------------------------------------------------------------- printing */
 
 @media print {
+  .print-only {
+    display: block;
+  }
   body {
     background: #fff;
     font-size: 12pt;

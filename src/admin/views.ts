@@ -1,8 +1,8 @@
-// Summary views for the private page: repeated names, the funny lists, and
+// Summary views for the private page: repeated names, the lists, and
 // the guesses.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import type { ParentLabels } from '../settings'
-import { senderKey, type SavedEntry } from './group'
+import { senderKey, type SavedEntry, type SavedName } from './group'
 
 // ---------------------------------------------------------------- repeats
 
@@ -181,10 +181,40 @@ export function repeatCounts(entries: SavedEntry[]): Map<string, number> {
   return counts
 }
 
-// Every entry cut down to its names that someone else also suggested.
-export function onlyRepeated(entries: SavedEntry[]): SavedEntry[] {
-  const counts = repeatCounts(entries)
-  return entries
-    .map((e) => ({ ...e, names: e.names.filter((x) => counts.has(soundKey(x.name))) }))
-    .filter((e) => e.names.length > 0)
+// Every starred name once (ignoring capitals), oldest suggestion first.
+export function shortlist(entries: SavedEntry[]): SavedName[] {
+  const seen = new Set<string>()
+  const out: SavedName[] = []
+  for (const e of [...entries].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+    for (const n of e.names) {
+      const key = n.name.trim().toLowerCase()
+      if (n.starred && !seen.has(key)) {
+        seen.add(key)
+        out.push(n)
+      }
+    }
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- date and weight in one line
+
+export type Spread<T> = { middle: T; first: T; last: T } | null
+
+function spread<T>(sorted: T[]): Spread<T> {
+  if (sorted.length === 0) return null
+  return { middle: sorted[Math.floor((sorted.length - 1) / 2)], first: sorted[0], last: sorted[sorted.length - 1] }
+}
+
+// The middle guess and the range, for birth date and weight.
+export function middleGuesses(entries: SavedEntry[]): { date: Spread<string>; weight: Spread<number> } {
+  return {
+    date: spread(dateGuesses(entries).map((d) => d.date)),
+    weight: spread(weightGuesses(entries).map((w) => w.kg)),
+  }
+}
+
+// "1 entry", "2 entries".
+export function count(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
 }

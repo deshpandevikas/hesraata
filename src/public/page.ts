@@ -61,7 +61,7 @@ function intro(): HTMLElement {
       h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ!' }),
       h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born!" }),
     ),
-    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, even the funny ones, then play the guessing game at the end." }),
+    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, then play the guessing game at the end." }),
     h('p', { class: 'deadline' },
       h('span', { class: 'countdown', text: countdownText(new Date()) }),
       ` Last date: ${lastDayLabel()}. Takes two minutes.`,

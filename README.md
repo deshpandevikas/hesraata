@@ -22,17 +22,16 @@ make a few fun guesses, plus a private page where the parents read what came in.
 - Closes itself at the deadline, the same moment in India and the US.
 
 **Private page**, behind a login with a short name and password:
-- Every entry, newest first. Someone who sent more than once gets one box with
-  each send inside. Tap a name to star it, and keep notes on any send.
-- Cards run three across on a laptop and one per row on a phone.
-- Names suggested by more than one person get a "x2" badge, with a filter to
-  show just those (similar spellings count together, like Aarav and Arav).
+- People: one card per person with everything they sent (names, meaning,
+  guesses). Someone who sent more than once gets one card with each send
+  inside. Tap a star to add a name to the shortlist at the top; keep a note on
+  any send. A "x2" badge marks a name more than one person suggested.
 - Guesses: the family's verdict in one sentence, each this-or-that question as
-  a one-line tug of war, and birth dates and weights as dots on a line.
+  a one-line tug of war, and the middle birth date and weight guess.
 - "The baby is here!": enter the real answers to rank who guessed closest, with
   a top-3 card to share. The answers stay on that device.
-- Notes: the "do not use" answers, the advice, a print-ready keepsake page, and
-  a full download as a backup.
+- Notes: the "do not use" answers and the advice, a print-ready keepsake, and a
+  full download as a backup.
 
 ## Look
 

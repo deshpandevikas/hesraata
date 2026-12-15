@@ -4,7 +4,7 @@ import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { adviceList, doNotUseList, guessTallies } from './views'
+import { adviceList, count, doNotUseList, guessTallies } from './views'
 
 function oldestFirst(entries: SavedEntry[]): SavedEntry[] {
   return [...entries].sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -49,7 +49,7 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
     h('header', { class: 'ks-head' },
       h('p', { class: 'game-kicker', text: 'Hesraata' }),
       h('h1', { text: 'Names from the people who love you' }),
-      h('p', { class: 'muted', text: `${all.length} entries, sent before you were born.` }),
+      h('p', { class: 'muted', text: `${count(all.length, 'entry', 'entries')}, sent before you were born.` }),
     ),
     h('section', { class: 'ks-entries' }, ...all.map((e) => keepsakeEntry(e, parents))),
     avoid.length > 0 &&

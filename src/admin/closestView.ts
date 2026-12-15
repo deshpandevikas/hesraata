@@ -70,7 +70,7 @@ export function renderClosest(entries: SavedEntry[], parents: ParentLabels): HTM
     box.append(h('h3', { text: 'The baby is here!' }))
     if (editing || !result) {
       if (!result) {
-        box.append(h('p', { class: 'muted', text: 'Once the baby arrives, enter what you know and see who guessed closest. Leave the rest as "not known yet" and fill it in later. Kept on this device only.' }))
+        box.append(h('p', { class: 'muted', text: 'Once the baby arrives, enter what you know to see who guessed closest.' }))
         const start = h('button', { type: 'button', class: 'pill', text: 'Enter the real answers' })
         start.addEventListener('click', () => {
           start.remove()

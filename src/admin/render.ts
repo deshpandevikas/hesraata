@@ -96,8 +96,8 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
       detail('Meaning', entry.meaning),
       detail('Do not use', entry.do_not_use),
       detail('Advice', entry.advice),
+      detail('Guesses', guesses),
     ),
-    guesses && h('p', { class: 'guess-line', text: guesses }),
     addNote,
     notes,
   )

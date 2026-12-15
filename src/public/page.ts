@@ -56,10 +56,15 @@ function band(): HTMLElement {
 function intro(): HTMLElement {
   return h('section', { class: 'intro' },
     h('p', { class: 'lead', text: `We are expecting our first baby in ${settings.dueWindow}. Help us pick a name!` }),
-    // A saying the parents chose, laughing at themselves for starting early.
-    h('p', { class: 'saying' },
-      h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ! ಅಂದ್ರೂ 🤌' }),
-      h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born! But still 🤌" }),
+    // A little chat: the parents laugh at themselves for starting early, and
+    // the baby answers.
+    h('div', { class: 'chat-box' },
+      chatLine(h('span', { class: 'chat-face', 'aria-hidden': 'true', text: '🤰👨' }),
+        'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ! ಅಂದ್ರೂ 🤌',
+        "Yes, we know. Stitching the baby's cap before the baby is born! But still 🤌"),
+      chatLine(h('img', { class: 'chat-face', src: '/baby-face.svg', alt: '', width: 44, height: 44 }),
+        'ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಇಲ್ಲೇ ಹೆಸ್ರು ಇಲ್ಲಂದ್ರ ದವಾಖಾನಿಯವ್ರು ನನ್ನ ಮನಿಗೆ ಕಳಸಂಗಿಲ್ಲಂತ! 👶',
+        "Naming me is your job, crying is mine. The hospital won't send me home without a name! 👶"),
     ),
     h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, then play the guessing game at the end." }),
     h('p', { class: 'deadline' },
@@ -237,7 +242,6 @@ function formView(app: HTMLElement): HTMLElement {
 
   const form = h('form', { class: 'card form', novalidate: false },
     h('div', { class: 'field' }, h('label', { for: 'sender', text: 'Your name' }), senderName),
-    babySays(),
     boys.element,
     girls.element,
     // Shown open, not folded away, so nobody misses them.
@@ -302,12 +306,13 @@ function formView(app: HTMLElement): HTMLElement {
 
 // The baby, in a small speech bubble under "Your name": the baby jokes about
 // itself, never about the reader. Wording checked by the parents.
-function babySays(): HTMLElement {
-  return h('div', { class: 'baby-says' },
-    h('img', { src: '/baby-face.svg', alt: '', width: 44, height: 44 }),
+// One line of the chat: a face, then a speech bubble in Kannada and English.
+function chatLine(face: HTMLElement, kn: string, en: string): HTMLElement {
+  return h('div', { class: 'chat' },
+    h('span', { class: 'chat-who' }, face),
     h('div', { class: 'bubble' },
-      h('p', { lang: 'kn', text: 'ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಇಲ್ಲೇ ಹೆಸ್ರು ಇಲ್ಲಂದ್ರ ದವಾಖಾನಿಯವ್ರು ನನ್ನ ಮನಿಗೆ ಕಳಸಂಗಿಲ್ಲಂತ! 😝' }),
-      h('p', { class: 'bubble-en', text: "Naming me is your job, crying is mine. The hospital won't send me home without a name! 😝" }),
+      h('p', { lang: 'kn', text: kn }),
+      h('p', { class: 'bubble-en', text: en }),
     ),
   )
 }

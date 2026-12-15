@@ -58,8 +58,8 @@ function intro(): HTMLElement {
     h('p', { class: 'lead', text: `We are expecting our first baby in ${settings.dueWindow}. Help us pick a name!` }),
     // A saying the parents chose, laughing at themselves for starting early.
     h('p', { class: 'saying' },
-      h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ!' }),
-      h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born!" }),
+      h('span', { lang: 'kn', text: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ! ಅಂದ್ರೂ 🤌' }),
+      h('span', { class: 'saying-en', text: "Yes, we know. Stitching the baby's cap before the baby is born! But still 🤌" }),
     ),
     h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, then play the guessing game at the end." }),
     h('p', { class: 'deadline' },
@@ -306,8 +306,8 @@ function babySays(): HTMLElement {
   return h('div', { class: 'baby-says' },
     h('img', { src: '/baby-face.svg', alt: '', width: 44, height: 44 }),
     h('div', { class: 'bubble' },
-      h('p', { lang: 'kn', text: 'ಹೆಸ್ರಿನ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಮಾತಾಡ್ಲಿಕ್ಕೆ ಇನ್ನೂ ಬರಂಗಿಲ್ಲ ಅಲಾ, ಅದಕ್ಕ! 😝' }),
-      h('p', { class: 'bubble-en', text: "Naming is your job, crying is mine. I can't even talk yet, that's why! 😝" }),
+      h('p', { lang: 'kn', text: 'ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಇಲ್ಲೇ ಹೆಸ್ರು ಇಲ್ಲಂದ್ರ ದವಾಖಾನಿಯವ್ರು ನನ್ನ ಮನಿಗೆ ಕಳಸಂಗಿಲ್ಲಂತ! 😝' }),
+      h('p', { class: 'bubble-en', text: "Naming me is your job, crying is mine. The hospital won't send me home without a name! 😝" }),
     ),
   )
 }

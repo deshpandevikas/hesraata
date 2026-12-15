@@ -195,7 +195,7 @@ function formView(app: HTMLElement): HTMLElement {
   const spoils = choice<Parent>('Spoils the baby more?', parents)
   const firstWord = choice<FirstWord>("Baby's first word?", [{ value: 'amma', label: 'Amma' }, { value: 'appa', label: 'Appa' }])
   const birthTime = choice<BirthTime>('Born in the day or night?', [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }])
-  const hair = choice<Hair>('Hair at birth?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }], true)
+  const hair = choice<Hair>('Hair at birth?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }])
   const advice = h('input', { type: 'text', id: 'advice', maxlength: 200 })
 
   // Hidden from people, tempting to bots.

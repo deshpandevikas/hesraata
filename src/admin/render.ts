@@ -3,10 +3,13 @@ import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry, SavedName, SenderGroup } from './group'
+import { soundKey } from './views'
 
 export type EntryActions = {
   onStar: (name: SavedName, starred: boolean) => void
   onNotes: (entry: SavedEntry, notes: string) => void
+  // How many people suggested each name, by sound-alike key (2 or more only).
+  repeats?: Map<string, number>
 }
 
 function sentAt(iso: string): string {
@@ -29,6 +32,8 @@ function nameChip(name: SavedName, actions: EntryActions): HTMLElement {
     'aria-label': `Star ${name.name} (${name.gender})`,
     title: name.gender === 'boy' ? 'Boy name' : 'Girl name',
   }, mark, h('span', { text: name.name }))
+  const people = actions.repeats?.get(soundKey(name.name))
+  if (people) chip.append(h('span', { class: 'chip-count', title: `Suggested by ${people} people`, text: `×${people}` }))
   chip.addEventListener('click', () => {
     const next = chip.getAttribute('aria-pressed') !== 'true'
     chip.setAttribute('aria-pressed', String(next))

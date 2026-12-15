@@ -5,17 +5,15 @@ import { supabase } from '../supabase'
 import { loginEmail } from '../lib/loginEmail'
 import { groupBySender, onlyStarred, type SavedEntry } from './group'
 import { renderSender, type EntryActions } from './render'
-import { renderGuesses, renderLists, renderRepeats } from './summary'
-import { renderKeepsake } from './keepsake'
+import { renderGuesses, renderNotes } from './summary'
+import { onlyRepeated, repeatCounts } from './views'
 
-type Tab = 'names' | 'repeats' | 'guesses' | 'lists' | 'keepsake'
+type Tab = 'names' | 'guesses' | 'notes'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'names', label: 'Names' },
-  { id: 'repeats', label: 'Repeats' },
   { id: 'guesses', label: 'Guesses' },
-  { id: 'lists', label: 'Lists' },
-  { id: 'keepsake', label: 'Keepsake' },
+  { id: 'notes', label: 'Notes' },
 ]
 
 export async function renderAdminPage(app: HTMLElement): Promise<void> {
@@ -72,6 +70,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
   const entries = (data ?? []) as SavedEntry[]
 
   let starredOnly = false
+  let repeatsOnly = false
   let tab: Tab = 'names'
   const list = h('div', { class: 'entry-list' })
   const toast = h('p', { class: 'toast', role: 'status' })
@@ -82,6 +81,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
       const { error } = await supabase.from('names').update({ starred }).eq('id', name.id)
       if (error) flash(toast, 'Could not save that star. Try again.')
     },
+    repeats: repeatCounts(entries),
     onNotes: async (entry, notes) => {
       entry.notes = notes
       const { error } = await supabase.from('submissions').update({ notes }).eq('id', entry.id)
@@ -92,19 +92,16 @@ async function showEntries(app: HTMLElement): Promise<void> {
   const draw = () => {
     clear(list)
     filter.hidden = tab !== 'names'
+    repeatsFilter.hidden = tab !== 'names'
     list.classList.toggle('entry-grid', tab === 'names')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
-    if (tab === 'repeats') return void list.append(renderRepeats(entries))
     if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
-    if (tab === 'lists') return void list.append(renderLists(entries))
-    if (tab === 'keepsake') {
-      const print = h('button', { type: 'button', class: 'send no-print', text: 'Print or save as PDF' })
-      print.addEventListener('click', () => window.print())
-      return void list.append(print, renderKeepsake(entries, parentLabels))
-    }
-    const shown = starredOnly ? onlyStarred(entries) : entries
+    if (tab === 'notes') return void list.append(renderNotes(entries, parentLabels))
+    let shown = starredOnly ? onlyStarred(entries) : entries
+    if (repeatsOnly) shown = onlyRepeated(shown)
     if (shown.length === 0) {
-      list.append(h('p', { class: 'muted', text: starredOnly ? 'No starred names yet.' : 'No entries yet.' }))
+      const why = repeatsOnly ? 'No name has come from two different people yet.' : starredOnly ? 'No starred names yet.' : 'No entries yet.'
+      list.append(h('p', { class: 'muted', text: why }))
       return
     }
     for (const group of groupBySender(shown)) list.append(renderSender(group, parentLabels, actions))
@@ -114,6 +111,13 @@ async function showEntries(app: HTMLElement): Promise<void> {
   filter.addEventListener('click', () => {
     starredOnly = !starredOnly
     filter.setAttribute('aria-pressed', String(starredOnly))
+    draw()
+  })
+
+  const repeatsFilter = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: '×2 Suggested twice' })
+  repeatsFilter.addEventListener('click', () => {
+    repeatsOnly = !repeatsOnly
+    repeatsFilter.setAttribute('aria-pressed', String(repeatsOnly))
     draw()
   })
 
@@ -139,7 +143,7 @@ async function showEntries(app: HTMLElement): Promise<void> {
         h('p', { class: 'muted', text: `${entries.length} entries from ${senders} people` }),
       ),
       h('nav', { class: 'tabbar', 'aria-label': 'Views' }, ...tabButtons),
-      h('div', { class: 'admin-tools' }, filter, download, signOutButton(app)),
+      h('div', { class: 'admin-tools' }, filter, repeatsFilter, download, signOutButton(app)),
     ),
     list,
     toast,

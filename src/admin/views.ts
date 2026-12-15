@@ -1,6 +1,7 @@
 // Summary views for the private page: repeated names, the funny lists, and
 // the guesses.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
+import type { ParentLabels } from '../settings'
 import { senderKey, type SavedEntry } from './group'
 
 // ---------------------------------------------------------------- repeats
@@ -118,4 +119,72 @@ export function weightGuesses(entries: SavedEntry[]): { sender: string; kg: numb
     .filter((e) => e.guess_weight_kg !== null)
     .map((e) => ({ sender: e.sender_name.trim(), kg: Number(e.guess_weight_kg) }))
     .sort((a, b) => a.kg - b.kg)
+}
+
+// ---------------------------------------------------------------- family verdict
+
+export type Verdict = { sentence: string; tooClose: string[]; guessers: number }
+
+function hasGuess(e: SavedEntry): boolean {
+  return Boolean(
+    e.guess_sex || e.guess_date || e.guess_weight_kg !== null || e.guess_looks_like || e.guess_stricter ||
+      e.guess_first_word || e.guess_hair || e.guess_birth_time || e.guess_spoils,
+  )
+}
+
+// The winning side of a this-or-that question, or 'tie', or null if nobody answered.
+function winner<K extends string>(counts: Record<K, number>): K | 'tie' | null {
+  const [a, b] = Object.keys(counts) as K[]
+  if (counts[a] === 0 && counts[b] === 0) return null
+  if (counts[a] === counts[b]) return 'tie'
+  return counts[a] > counts[b] ? a : b
+}
+
+// The most popular answers as one playful sentence. Ties are left out of the
+// sentence and listed as too close to call.
+export function familyVerdict(entries: SavedEntry[], parents: ParentLabels): Verdict {
+  const t = guessTallies(entries)
+  const tooClose: string[] = []
+  const pick = <K extends string>(label: string, counts: Record<K, number>): K | null => {
+    const w = winner(counts)
+    if (w === 'tie') tooClose.push(label)
+    return w === 'tie' ? null : w
+  }
+  const sex = pick('boy or girl', t.sex)
+  const looks = pick('looks like', t.looksLike)
+  const time = pick('day or night', t.birthTime)
+  const hair = pick('hair', t.hair)
+  const word = pick('first word', t.firstWord)
+  const strict = pick('stricter parent', t.stricter)
+  const spoils = pick('who spoils', t.spoils)
+
+  const baby = [
+    (sex ? `a ${sex}` : 'a baby') + (looks ? ` who looks like ${parents[looks]}` : ''),
+    time && (time === 'day' ? 'born in the day' : 'born at night'),
+    hair && (hair === 'lots' ? 'with lots of hair' : 'with hardly any hair'),
+  ].filter(Boolean).join(', ')
+  const rest = [
+    word && `First word: ${word === 'amma' ? 'Amma' : 'Appa'}.`,
+    strict && `${parents[strict]} is the strict one.`,
+    spoils && `${parents[spoils]} will do the spoiling.`,
+  ].filter(Boolean).join(' ')
+  return { sentence: `The family says: ${baby}. ${rest}`.trim(), tooClose, guessers: entries.filter(hasGuess).length }
+}
+
+// ---------------------------------------------------------------- repeats on the Names tab
+
+// How many different people suggested each name, keyed by its sound-alike key.
+// Only names from two or more people are included.
+export function repeatCounts(entries: SavedEntry[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const r of repeatedNames(entries)) counts.set(soundKey(r.name), r.suggestions.length)
+  return counts
+}
+
+// Every entry cut down to its names that someone else also suggested.
+export function onlyRepeated(entries: SavedEntry[]): SavedEntry[] {
+  const counts = repeatCounts(entries)
+  return entries
+    .map((e) => ({ ...e, names: e.names.filter((x) => counts.has(soundKey(x.name))) }))
+    .filter((e) => e.names.length > 0)
 }

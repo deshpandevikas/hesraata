@@ -25,11 +25,14 @@ make a few fun guesses, plus a private page where the parents read what came in.
 - Every entry, newest first. Someone who sent more than once gets one box with
   each send inside. Tap a name to star it, and keep notes on any send.
 - Cards run three across on a laptop and one per row on a phone.
-- Repeats: names more than one person thought of, with similar spellings grouped
-  (Aarav and Arav).
-- The "do not use" answers and the advice, each in one list.
-- Guess tallies, and date and weight guesses sorted, to see who was closest.
-- A print-ready keepsake page, and a full download as a backup.
+- Names suggested by more than one person get a "x2" badge, with a filter to
+  show just those (similar spellings count together, like Aarav and Arav).
+- Guesses: the family's verdict in one sentence, each this-or-that question as
+  a one-line tug of war, and birth dates and weights as dots on a line.
+- "The baby is here!": enter the real answers to rank who guessed closest, with
+  a top-3 card to share. The answers stay on that device.
+- Notes: the "do not use" answers, the advice, a print-ready keepsake page, and
+  a full download as a backup.
 
 ## Look
 

@@ -322,6 +322,7 @@ input:disabled {
   color: var(--ink);
   font-size: 0.8rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 /* The guessing section: a pale green card with a running-stitch edge and a

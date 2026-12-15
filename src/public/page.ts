@@ -216,7 +216,7 @@ function formView(app: HTMLElement): HTMLElement {
   }
   const game = h('section', { class: 'game', 'aria-labelledby': 'game-title' },
     h('div', { class: 'game-head' },
-      h('p', { class: 'game-optional', text: 'Optional · skip any you like' }),
+      h('p', { class: 'game-optional', text: 'Optional, but more fun if you guess!' }),
       h('h2', { class: 'game-title', id: 'game-title', text: 'Guessing game' }),
       h('p', { class: 'game-sub', text: "Guess what our baby will be like. When the baby arrives, we'll see who guessed closest." }),
     ),

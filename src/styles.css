@@ -312,6 +312,18 @@ input:disabled {
   color: var(--muted);
 }
 
+/* A clear tag above the game title, so nobody thinks the game is required. */
+.game-optional {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 /* The guessing section: a pale green card with a running-stitch edge and a
    Kasuti motif beside the title. Always open. */
 .game {

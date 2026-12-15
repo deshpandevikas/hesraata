@@ -11,10 +11,10 @@ make a few fun guesses, plus a private page where the parents read what came in.
 - A short intro, a countdown to the last day to send, and a short form: up to
   three boy and three girl names, "no idea" for either, a meaning, and a name to avoid.
   A little baby in a speech bubble cracks a joke in Kannada along the way.
-- A "just for fun" guessing game, open from the start, with a counter that goes
+- A guessing game about the baby, open from the start, with a counter that goes
   up as you play: boy or girl, first word (Amma or Appa), who the baby will look
   like, the stricter parent, who will spoil the baby more, day or night birth,
-  hair, weight, birth date, and one piece of advice.
+  hair, weight and birth date. Then one piece of advice for us, outside the game.
 - A thank-you note in English and North Karnataka Kannada, and a personal
   "prediction card" with a Save my card button: on a phone it opens the share
   sheet with a picture of the card, elsewhere it downloads it.

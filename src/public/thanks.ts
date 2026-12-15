@@ -1,19 +1,21 @@
-// The thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, one line picked at random, and a fixed
-// line, each in English and North Karnataka Kannada. The Kannada was written
-// and checked by the parents; change it only with them.
+// The thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, the Shakespeare line, one line picked at
+// random, and a fixed line, each in English and North Karnataka Kannada. The
+// Kannada was written and checked by the parents; change it only with them.
 import { h } from '../dom'
 
 export type BilingualLine = { en: string; kn: string }
+
+// Shown to everyone, first.
+export const SHAKESPEARE_LINE: BilingualLine = {
+  en: "Shakespeare asked what's in a name. Quite a lot, it turns out.",
+  kn: 'ಹೆಸರಾಗ ಏನದ ಅಂತ ಶೇಕ್ಸ್‌ಪಿಯರ್ ಕೇಳ್ತಿದ್ರು. ಭಾಳ ಅದ ಅಂತ ಈಗ ನಮಗ ಗೊತ್ತಾತು.',
+}
 
 // One of these is shown per person, so shared screenshots differ a little.
 export const ROTATING_LINES: BilingualLine[] = [
   {
     en: 'They say it takes a village to raise a child. Ours started early.',
     kn: 'ಒಂದು ಕೂಸನ್ನ ಬೆಳಸ್ಲಿಕ್ಕೆ ಇಡೀ ಊರ ಬೇಕು ಅಂತಾರ. ನಮ್ಮೂರು ಈಗಲೇ ಕೆಲಸಕ್ಕ ಹತ್ತೇದ.',
-  },
-  {
-    en: "Shakespeare asked what's in a name. Quite a lot, it turns out.",
-    kn: 'ಹೆಸರಾಗ ಏನದ ಅಂತ ಶೇಕ್ಸ್‌ಪಿಯರ್ ಕೇಳಿದ್ದ. ಭಾಳ ಅದ ಅಂತ ಈಗ ನಮಗ ಗೊತ್ತಾತು.',
   },
   {
     en: 'Many hands make light work, even when the work is picking a name.',
@@ -59,6 +61,7 @@ export function renderThanksNote(firstName: string, random: () => number = Math.
       ),
     ),
     h('div', { class: 'thanks-body' },
+      bilingual(SHAKESPEARE_LINE),
       bilingual(ROTATING_LINES[index]),
       bilingual(FIXED_LINE),
     ),

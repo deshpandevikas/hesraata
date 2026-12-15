@@ -190,12 +190,12 @@ function formView(app: HTMLElement): HTMLElement {
   })
   const weight = weightSlider()
   // Short questions so the one-tap guesses fit two to a row on a phone.
-  const looksLike = choice<Parent>('Looks like?', parents)
+  const looksLike = choice<Parent>('Baby looks like?', parents)
   const stricter = choice<Parent>('Stricter parent?', parents)
   const spoils = choice<Parent>('Spoils the baby more?', parents)
-  const firstWord = choice<FirstWord>('First word?', [{ value: 'amma', label: 'Amma' }, { value: 'appa', label: 'Appa' }])
+  const firstWord = choice<FirstWord>("Baby's first word?", [{ value: 'amma', label: 'Amma' }, { value: 'appa', label: 'Appa' }])
   const birthTime = choice<BirthTime>('Born in the day or night?', [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }])
-  const hair = choice<Hair>('Hair?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }], true)
+  const hair = choice<Hair>('Hair at birth?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }], true)
   const advice = h('input', { type: 'text', id: 'advice', maxlength: 200 })
 
   // Hidden from people, tempting to bots.
@@ -207,7 +207,7 @@ function formView(app: HTMLElement): HTMLElement {
   // The game card, with a counter that goes up as guesses are made.
   const answers = () => [
     sex.get(), firstWord.get(), looksLike.get(), stricter.get(), spoils.get(),
-    birthTime.get(), hair.get(), weight.get(), date.value, advice.value,
+    birthTime.get(), hair.get(), weight.get(), date.value,
   ]
   const counter = h('p', { class: 'game-count', role: 'status', text: guessProgress(answers()) })
   const updateCounter = () => {
@@ -217,7 +217,7 @@ function formView(app: HTMLElement): HTMLElement {
   const game = h('section', { class: 'game', 'aria-labelledby': 'game-title' },
     h('div', { class: 'game-head' },
       h('h2', { class: 'game-title', id: 'game-title', text: 'Guessing game' }),
-      h('p', { class: 'game-sub', text: 'Just for fun. Tap your guesses!' }),
+      h('p', { class: 'game-sub', text: "Guess what our baby will be like. When the baby arrives, we'll see who guessed closest." }),
     ),
     counter,
     h('div', { class: 'quick-grid' },
@@ -231,7 +231,6 @@ function formView(app: HTMLElement): HTMLElement {
     ),
     weight.element,
     h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date),
-    h('div', { class: 'field' }, h('label', { for: 'advice', text: 'One piece of advice for us' }), advice),
   )
   for (const type of ['click', 'input', 'change']) game.addEventListener(type, updateCounter)
 
@@ -250,6 +249,8 @@ function formView(app: HTMLElement): HTMLElement {
     // The game is open from the start. One-tap guesses come first, packed two
     // to a row, so it looks quick; the slower ones come last.
     game,
+    // Advice is not a guess, so it sits outside the game.
+    h('div', { class: 'field' }, h('label', { for: 'advice' }, 'One piece of advice for us ', h('span', { class: 'optional', text: '(optional)' })), advice),
     h('div', { class: 'honeypot', 'aria-hidden': 'true' }, h('label', { text: 'Leave this empty' }, honeypot)),
     send,
     status,

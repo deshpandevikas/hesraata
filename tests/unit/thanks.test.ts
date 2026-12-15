@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 // The thank-you note shown after someone presses Send.
 import { describe, it, expect } from 'vitest'
-import { renderThanksNote, ROTATING_LINES, FIXED_LINE } from '../../src/public/thanks'
+import { renderThanksNote, ROTATING_LINES, FIXED_LINE, SHAKESPEARE_LINE } from '../../src/public/thanks'
 
 describe('thank-you note', () => {
-  it('shows ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ with the name, one rotating line and the fixed line, each in English and Kannada', () => {
-    expect(ROTATING_LINES).toHaveLength(3)
+  it('shows ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ with the name, the Shakespeare line, one rotating line and the fixed line, each in English and Kannada', () => {
+    expect(ROTATING_LINES).toHaveLength(2)
 
     ROTATING_LINES.forEach((line, i) => {
       // Pick each rotating line in turn by controlling the random number.
@@ -14,6 +14,8 @@ describe('thank-you note', () => {
 
       expect(text).toContain('ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, Asha!')
       expect(text).toContain('Thank you, Asha!')
+      expect(text).toContain(SHAKESPEARE_LINE.en)
+      expect(text).toContain(SHAKESPEARE_LINE.kn)
       expect(text).toContain(line.en)
       expect(text).toContain(line.kn)
       expect(text).toContain(FIXED_LINE.en)

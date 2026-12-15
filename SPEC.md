@@ -36,7 +36,7 @@ Built to production standard in a public repo with no personal details: family n
 3. Private page: login, list, stars, notes, starred filter, download everything. Later made compact: names as tap-to-star chips, notes behind "+ note", cards in columns on a laptop, one box per person who sent more than once, log in with a short name (changes existing code).
 4. Private views: repeats, "do not use", advice, guesses. Later: 3 tabs (People, one card per person with names and guesses and a shortlist; Guesses with a verdict and "who guessed closest"; Notes) (changes existing code).
 5. Print keepsake page.
-6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, rotating first line, fixed keepsake line.
+6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, the Shakespeare line, one rotating line, fixed keepsake line.
 7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
 8. Design polish: a private preview page with design directions to open on the phone (four made, C picked: Ilkal and Kasuti), then apply it.
 9. More guesses: first word (Amma or Appa), hair, day or night birth, who will spoil the baby more (changes existing code).
@@ -94,3 +94,5 @@ Built to production standard in a public repo with no personal details: family n
 - Private page tabs | Three tabs: Names (repeats shown as badges plus a filter), Guesses, Notes (do not use, advice, keepsake) | Fewer places to look, and a repeat is seen right next to the name | Gave up a separate Repeats screen that lists who suggested each repeated name.
 - Who guessed closest | A "The baby is here!" form on the Guesses tab ranks everyone and makes a top-3 card; the real answers stay on the device | Keeps the thank-you screen's promise without tedious hand counting, and needs no database change | Gave up working it out by hand; real answers entered on one phone are not seen on the other.
 - Simpler private page | People tab with one card per person (names and guesses together) and a starred shortlist on top; no filter buttons; date and weight as one plain line each; keepsake only in print | A person's names and guesses belong together, and fewer controls is easier to use | Gave up the starred and repeat filters, the date and weight dots, and the on-screen keepsake (replaces the filter part of "Private page tabs")
+- Shakespeare line | Always shown, plus one of the other two at random | We like that quote and want everyone to see it | Gave up a shorter note (three lines instead of two)
+- Clearer guessing game | Subtitle says the guesses are about the baby, "baby" added to three short labels, advice moved out of the game to above Send | Family said the questions were unclear; short labels keep the game quick | Gave up full-sentence questions

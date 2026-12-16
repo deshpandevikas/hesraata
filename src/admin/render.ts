@@ -5,6 +5,7 @@ import type { ParentLabels } from '../settings'
 import type { SavedEntry, SavedName, SenderGroup } from './group'
 import { soundKey } from './views'
 import { PROMISES, RELATIONS } from '../lib/babyHost'
+import { weightText } from '../lib/weight'
 
 export type EntryActions = {
   onStar: (name: SavedName, starred: boolean) => void
@@ -68,7 +69,7 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
   const guesses = [
     entry.guess_sex && (entry.guess_sex === 'boy' ? 'Boy' : 'Girl'),
     entry.guess_date && longCalendarDate(entry.guess_date),
-    entry.guess_weight_kg !== null && `${Number(entry.guess_weight_kg).toFixed(1)} kg`,
+    entry.guess_weight && weightText(entry.guess_weight),
     entry.guess_looks_like && `looks like ${parents[entry.guess_looks_like]}`,
     entry.guess_stricter && `${parents[entry.guess_stricter]} is stricter`,
     entry.guess_first_word && `first word ${entry.guess_first_word === 'amma' ? 'Amma' : 'Appa'}`,
@@ -95,7 +96,6 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
       : h('p', { class: 'muted', text: 'No names, just guesses.' }),
     h('dl', { class: 'details' },
       detail('Baby calls them', RELATIONS.find((r) => r.value === entry.relation)?.en),
-      detail('Side', entry.side && (entry.side === 'both' ? 'Both sides' : `${parents[entry.side]}'s side`)),
       detail('Meaning', entry.meaning),
       detail('Do not use', entry.do_not_use),
       detail('Advice', entry.advice),

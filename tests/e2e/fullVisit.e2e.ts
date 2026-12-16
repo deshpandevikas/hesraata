@@ -25,15 +25,14 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   // Kannada first; the switch shows English and back.
   const babyIntro = page.locator('.chat .bubble p').nth(1)
   await expect(babyIntro).toContainText('ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ')
-  await page.getByRole('button', { name: 'Show in English' }).click()
+  await page.getByRole('button', { name: 'English' }).click()
   await expect(babyIntro).toContainText('Naming me is your job')
-  await page.getByRole('button', { name: 'Show in Kannada' }).click()
+  await page.getByRole('button', { name: 'ಕನ್ನಡ' }).click()
 
   // Who they are.
   await page.locator('#sender').fill(sender)
   await tap(page, 'What will I call you?', 'Ajji')
   await expect(page.locator('.baby-hello')).toHaveText('ಹಾಯ್ ಅಜ್ಜಿ!')
-  await tap(page, 'Whose side are you from?', 'Both')
 
   // Names, one typed in Kannada.
   await page.locator('#boy-0').fill('Aarav')
@@ -52,7 +51,7 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   await expect(counter).toHaveText("Now I'm smiling! 5 of 9")
   await tap(page, 'Born in the day or night?', 'Night')
   await tap(page, 'Hair at birth?', 'Hardly any')
-  await page.locator('#weight').fill('3.8')
+  await tap(page, "Baby's weight in kg?", 'Over 3.5')
   await expect(page.getByText('Heavy? Blame the laddoos.')).toBeVisible()
   await page.locator('#birth-date').fill('2027-03-05')
   await expect(page.getByText("Late? I'm on Indian Standard Time.")).toBeVisible()
@@ -69,7 +68,7 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   await expect(page.locator('.prediction-title')).toHaveText("Ajji's predictions")
   await expect(page.locator('.prediction-tags')).toContainText('Team Girl · Night Owl')
   await expect(page.locator('.prediction')).toContainText('My promise to the baby')
-  await page.getByRole('button', { name: 'Show in English' }).click()
+  await page.getByRole('button', { name: 'English' }).click()
   await expect(heading).toHaveText('Thank you, Ajji!')
   await expect(page.getByText("Shakespeare asked what's in a name.")).toBeVisible()
 
@@ -85,7 +84,6 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   // Each detail is a label and a value; the colon between them is drawn by styling.
   const detail = (label: string) => card.locator('.detail').filter({ hasText: label })
   await expect(detail('Baby calls them')).toContainText('Ajji')
-  await expect(detail('Side')).toContainText('Both sides')
   await expect(detail('Promise')).toContainText('tell you a story')
   await expect(card).toContainText('ದಿಯಾ')
   await expect(card).toContainText('Sleep when the baby sleeps')

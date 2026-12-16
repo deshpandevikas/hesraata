@@ -23,8 +23,6 @@ export const RELATIONS: { value: Relation; en: string; kn: string }[] = [
   { value: 'aunty', en: 'Aunty', kn: 'ಆಂಟಿ' },
 ]
 
-export type Side = 'mom' | 'dad' | 'both'
-
 export type BabyPromise = 'lullaby' | 'story' | 'piggyback' | 'mischief'
 
 // chip: the button. text: after "When we meet, I will...", for the private

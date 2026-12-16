@@ -5,9 +5,10 @@ import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
 import { shiftCalendarDate } from '../lib/dates'
 import { babyMood, guessesDone, guessProgress, type Mood } from '../lib/guessProgress'
 import { cardTitle, predictionLines } from '../lib/predictionCard'
-import { callName, greeting, PROMISES, RELATIONS, type BabyPromise, type Relation, type Side } from '../lib/babyHost'
+import { callName, greeting, PROMISES, RELATIONS, type BabyPromise, type Relation } from '../lib/babyHost'
 import { babyReply, DEFAULT_REPLY, type Question } from '../lib/babyReplies'
 import { langSwitch, liveText, type BilingualLine } from '../lib/language'
+import { WEIGHT_RANGES, type WeightRange } from '../lib/weight'
 import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
@@ -43,10 +44,8 @@ function showPage(app: HTMLElement, view: HTMLElement): void {
 // name game") in the middle between two Kasuti cross-stitch motifs, then the
 // heading. The closed page has no two-language lines, so no switch there.
 function band(withSwitch = true): HTMLElement {
-  return h('header', { class: 'band' },
+  const header = h('header', { class: 'band' },
     h('div', { class: 'band-inner' },
-      // Kannada or English for the baby's lines and our quotes.
-      withSwitch && langSwitch(),
       h('div', { class: 'topbar' },
         h('img', { src: '/kasuti-band.svg', alt: '', width: 30, height: 30 }),
         h('span', { class: 'tag', lang: 'kn', text: 'ಹೆಸರಾಟ', title: 'The name game' }),
@@ -56,6 +55,8 @@ function band(withSwitch = true): HTMLElement {
       h('h1', { text: 'The name game' }),
     ),
   )
+  // Kannada or English for our quotes and the baby's lines, right under the band.
+  return withSwitch ? h('div', {}, header, langSwitch()) : header
 }
 
 function intro(): HTMLElement {
@@ -71,7 +72,6 @@ function intro(): HTMLElement {
         { kn: 'ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಇಲ್ಲೇ ಹೆಸ್ರು ಇಲ್ಲಂದ್ರ ದವಾಖಾನಿಯವ್ರು ನನ್ನ ಮನಿಗೆ ಕಳಸಂಗಿಲ್ಲಂತ! 👶',
           en: "Naming me is your job, crying is mine. The hospital won't send me home without a name! 👶" }),
     ),
-    h('p', { text: "Boy or girl? Nobody knows till the baby arrives, so send both! A name that works for either is great too. Send your favorite names, then play the guessing game at the end." }),
     h('p', { class: 'deadline' },
       h('span', { class: 'countdown', text: countdownText(new Date()) }),
       ` Last date: ${lastDayLabel()}. Takes two minutes.`,
@@ -176,7 +176,7 @@ function choice<T extends string>(
   return { element, get: () => value, onChange: (f: () => void) => onChange.push(f) }
 }
 
-// The baby's line under the weight slider or the date: nothing until they
+// The baby's line under the date: nothing until they
 // guess, then a reply to the guess.
 function babySays(get: () => string | number | null, question: Question) {
   const el = h('p', { class: 'baby-says', hidden: true })
@@ -206,22 +206,6 @@ function babyFace(): { el: HTMLImageElement; show: (mood: Mood) => void } {
   return { el, show }
 }
 
-function weightSlider() {
-  let touched = false
-  const slider = h('input', { type: 'range', id: 'weight', min: 2, max: 4.5, step: 0.1, value: 3.2 })
-  const shown = h('output', { for: 'weight', class: 'weight-value', text: 'Slide to guess' })
-  slider.addEventListener('input', () => {
-    touched = true
-    shown.textContent = `${Number(slider.value).toFixed(1)} kg`
-  })
-  const element = h('div', { class: 'field' },
-    h('div', { class: 'field-row' }, h('label', { for: 'weight', text: 'Weight' }), shown),
-    slider,
-    h('div', { class: 'range-ends' }, h('span', { text: '2 kg' }), h('span', { text: '4.5 kg' })),
-  )
-  return { element, get: () => (touched ? Math.round(Number(slider.value) * 10) / 10 : null) }
-}
-
 // ---------------------------------------------------------------- views
 
 function formView(app: HTMLElement): HTMLElement {
@@ -245,7 +229,6 @@ function formView(app: HTMLElement): HTMLElement {
   const hello = h('p', { class: 'baby-hello', hidden: true })
   const updateHello = liveText(hello, () => greeting(relation.get()))
   relation.onChange(updateHello)
-  const side = choice<Side>('Whose side are you from?', [...parents, { value: 'both', label: 'Both' }], { className: 'field side' })
 
   const sex = choice<Sex>('Boy or girl?', [{ value: 'boy', label: 'Boy' }, { value: 'girl', label: 'Girl' }], replyTo('sex'))
   const date = h('input', {
@@ -254,7 +237,6 @@ function formView(app: HTMLElement): HTMLElement {
     min: shiftCalendarDate(settings.dueDate, -19),
     max: shiftCalendarDate(settings.dueDate, 19),
   })
-  const weight = weightSlider()
   // Short questions so the one-tap guesses fit two to a row on a phone.
   const looksLike = choice<Parent>('Baby looks like?', parents, replyTo('looksLike'))
   const stricter = choice<Parent>('Stricter parent?', parents, replyTo('stricter'))
@@ -262,7 +244,11 @@ function formView(app: HTMLElement): HTMLElement {
   const firstWord = choice<FirstWord>("Baby's first word?", [{ value: 'amma', label: 'Amma' }, { value: 'appa', label: 'Appa' }], replyTo('firstWord'))
   const birthTime = choice<BirthTime>('Born in the day or night?', [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }], replyTo('birthTime'))
   const hair = choice<Hair>('Hair at birth?', [{ value: 'lots', label: 'Lots of hair' }, { value: 'little', label: 'Hardly any' }], replyTo('hair'))
-  const weightSays = babySays(weight.get, 'weight')
+  // Three ranges, so nobody has to work out a slider.
+  const weight = choice<WeightRange>("Baby's weight in kg?", WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label })), {
+    className: 'field weight3',
+    ...replyTo('weight'),
+  })
   const dateSays = babySays(() => date.value, 'date')
 
   // A promise to the baby, and the baby's answer.
@@ -293,7 +279,6 @@ function formView(app: HTMLElement): HTMLElement {
     // The counter's color changes with the baby's mood.
     counter.dataset.mood = mood
     face.show(mood)
-    weightSays.update()
     dateSays.update()
   }
   const game = h('section', { class: 'game', 'aria-labelledby': 'game-title' },
@@ -315,14 +300,14 @@ function formView(app: HTMLElement): HTMLElement {
     weight.element,
     h('div', { class: 'field' }, h('label', { for: 'birth-date', text: 'Birth date' }), date, dateSays.el),
   )
-  weight.element.append(weightSays.el)
   for (const type of ['click', 'input', 'change']) game.addEventListener(type, updateCounter)
 
   const form = h('form', { class: 'card form', novalidate: false },
     h('div', { class: 'field' }, h('label', { for: 'sender', text: 'Your name' }), senderName),
     relation.element,
     hello,
-    side.element,
+    // Right above the name boxes, where it is needed.
+    h('p', { class: 'names-hint', text: "We don't know yet if it's a boy or girl, so send one of each if you can." }),
     boys.element,
     girls.element,
     // Shown open, not folded away, so nobody misses them.
@@ -356,7 +341,7 @@ function formView(app: HTMLElement): HTMLElement {
       doNotUse: doNotUse.value,
       guessSex: sex.get(),
       guessDate: date.value || null,
-      guessWeightKg: weight.get(),
+      guessWeight: weight.get(),
       guessLooksLike: looksLike.get(),
       guessStricter: stricter.get(),
       guessFirstWord: firstWord.get(),
@@ -364,7 +349,6 @@ function formView(app: HTMLElement): HTMLElement {
       guessBirthTime: birthTime.get(),
       guessSpoils: spoils.get(),
       relation: relation.get(),
-      side: side.get(),
       promise: promise.get(),
       advice: advice.value,
       honeypot: honeypot.value,

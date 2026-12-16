@@ -5,13 +5,13 @@
 import { describe, it, expect } from 'vitest'
 import { callName, greeting } from '../../src/lib/babyHost'
 import { ALL_ANSWERS, babyReply } from '../../src/lib/babyReplies'
+import { weightRange } from '../../src/lib/weight'
 import { babyMood } from '../../src/lib/guessProgress'
 import { cardTitle, predictionLines } from '../../src/lib/predictionCard'
 import { cardContent } from '../../src/public/saveCard'
 import { renderThanksNote } from '../../src/public/thanks'
 import type { FormValues } from '../../src/lib/submit'
 import type { SavedEntry } from '../../src/admin/group'
-import { sideComparison, sideCounts } from '../../src/admin/closest'
 import { promisesList, soundKey } from '../../src/admin/views'
 import { renderGuesses } from '../../src/admin/summary'
 
@@ -20,7 +20,7 @@ const due = '2027-03-01'
 
 const form = (overrides: Partial<FormValues> = {}): FormValues => ({
   senderName: 'Asha Rao', boyNames: ['Aarav'], boyNoIdea: false, girlNames: [], girlNoIdea: false,
-  meaning: '', doNotUse: '', guessSex: null, guessDate: null, guessWeightKg: null,
+  meaning: '', doNotUse: '', guessSex: null, guessDate: null, guessWeight: null,
   guessLooksLike: null, guessStricter: null, advice: '', honeypot: '', ...overrides,
 })
 
@@ -29,7 +29,7 @@ function entry(overrides: Partial<SavedEntry>): SavedEntry {
   n += 1
   return {
     id: `e${n}`, created_at: `2026-12-${String(10 + (n % 15)).padStart(2, '0')}T10:00:00Z`, sender_name: `Person ${n}`,
-    meaning: null, do_not_use: null, guess_sex: null, guess_date: null, guess_weight_kg: null,
+    meaning: null, do_not_use: null, guess_sex: null, guess_date: null, guess_weight: null,
     guess_looks_like: null, guess_stricter: null, advice: null, notes: '', names: [], ...overrides,
   }
 }
@@ -50,31 +50,6 @@ describe('what the baby will call you', () => {
   })
 })
 
-describe('whose side', () => {
-  it('counts each person once by their latest send, and compares the sides only when each has two or more people', () => {
-    const result = { sex: 'girl' as const }
-    const entries = [
-      entry({ sender_name: 'A', side: 'mom', guess_sex: 'girl' }),
-      entry({ sender_name: 'B', side: 'mom', guess_sex: 'girl' }),
-      entry({ sender_name: 'C', side: 'dad', guess_sex: 'boy' }),
-      entry({ sender_name: 'D', side: 'dad', guess_sex: 'girl' }),
-      entry({ sender_name: 'E', side: 'both', guess_sex: 'girl' }),
-      entry({ sender_name: 'F', guess_sex: 'girl' }),
-      // C's newer send moves them to mom's side.
-      entry({ sender_name: 'c', side: 'mom', created_at: '2026-12-31T10:00:00Z', guess_sex: 'boy' }),
-    ]
-    expect(sideCounts(entries)).toEqual({ mom: 3, dad: 1, both: 1, none: 1 })
-    // Dad's side has only one person now, so no comparison.
-    expect(sideComparison(entries, result, parents)).toBeNull()
-
-    const fair = entries.slice(0, 6)
-    expect(sideComparison(fair, result, parents)).toBe("Mom's side guessed better: 1 point each, against 0.5 for Dad's side.")
-
-    const tie = [entries[0], entries[1], entries[3], entry({ sender_name: 'G', side: 'dad', guess_sex: 'girl' })]
-    expect(sideComparison(tie, result, parents)).toBe('Both sides guessed equally well: 1 point each.')
-  })
-})
-
 describe('the baby answers every guess', () => {
   it('has an English line for every question and answer, so the reply is never blank', () => {
     expect(ALL_ANSWERS.length).toBeGreaterThan(15)
@@ -84,12 +59,11 @@ describe('the baby answers every guess', () => {
     }
   })
 
-  it('picks the weight and date lines at their edges', () => {
-    const say = (q: 'weight' | 'date', a: number | string) => babyReply(q, a, due).en
-    expect(say('weight', 2.7)).toBe(say('weight', 2.0))
-    expect(say('weight', 2.8)).not.toBe(say('weight', 2.7))
-    expect(say('weight', 3.5)).toBe(say('weight', 2.8))
-    expect(say('weight', 3.6)).not.toBe(say('weight', 3.5))
+  it('picks the weight and date lines, and puts a real weight in the right range', () => {
+    const say = (q: 'weight' | 'date', a: string) => babyReply(q, a, due).en
+    // A real weight lands in a range: 2.8 and 3.5 kg are both in the middle.
+    expect([2.79, 2.8, 3.5, 3.51].map(weightRange)).toEqual(['under', 'middle', 'middle', 'over'])
+    expect(new Set(['under', 'middle', 'over'].map((r) => say('weight', r))).size).toBe(3)
     expect(say('date', '2027-02-28')).toContain('Early')
     expect(say('date', '2027-03-01')).toContain('on time')
     expect(say('date', '2027-03-02')).toContain('Late')
@@ -132,7 +106,7 @@ describe('the promise and the card title', () => {
     expect(cardTitle(form(), parents)).toBeNull()
     expect(cardTitle(form({ guessSex: 'girl' }), parents)).toBe('Team Girl')
     expect(cardTitle(form({ guessSex: 'boy', guessBirthTime: 'night', guessSpoils: 'dad' }), parents)).toBe("Team Boy · Night Owl · Dad's Spoiler Squad")
-    expect(cardTitle(form({ guessHair: 'little', guessFirstWord: 'appa', guessWeightKg: 3.8, guessBirthTime: 'day', guessSex: 'girl' }), parents))
+    expect(cardTitle(form({ guessHair: 'little', guessFirstWord: 'appa', guessWeight: 'over', guessBirthTime: 'day', guessSex: 'girl' }), parents))
       .toBe('Team Girl · Early Bird · Team Appa')
   })
 })

@@ -18,7 +18,7 @@ describe('keepsake', () => {
         do_not_use: 'Bob',
         guess_sex: 'girl',
         guess_date: '2027-03-01',
-        guess_weight_kg: 3.2,
+        guess_weight: 'middle',
         guess_looks_like: 'mom',
         guess_stricter: 'dad',
         advice: 'Sleep now',
@@ -36,7 +36,7 @@ describe('keepsake', () => {
         do_not_use: null,
         guess_sex: null,
         guess_date: null,
-        guess_weight_kg: null,
+        guess_weight: null,
         guess_looks_like: null,
         guess_stricter: null,
         advice: null,
@@ -49,7 +49,7 @@ describe('keepsake', () => {
     document.body.appendChild(page)
     const text = page.textContent ?? ''
 
-    for (const expected of ['Asha', 'Aarav', 'Diya', 'Aarav means peaceful', 'Bob', 'Sleep now', 'Girl', 'March 1st', '3.2 kg', 'Mom', 'Dad']) {
+    for (const expected of ['Asha', 'Aarav', 'Diya', 'Aarav means peaceful', 'Bob', 'Sleep now', 'Girl', 'March 1st', '2.8 to 3.5 kg', 'Mom', 'Dad']) {
       expect(text).toContain(expected)
     }
     expect(text).not.toContain('our private note')

@@ -7,6 +7,7 @@ import type { SavedEntry } from './group'
 import { adviceList, count, doNotUseList, guessTallies, promisesList } from './views'
 import { latestGuesses } from './closest'
 import { RELATIONS } from '../lib/babyHost'
+import { WEIGHT_RANGES, weightText } from '../lib/weight'
 
 function oldestFirst(entries: SavedEntry[]): SavedEntry[] {
   return [...entries].sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -16,7 +17,7 @@ function guessLine(e: SavedEntry, parents: ParentLabels): string {
   return [
     e.guess_sex && (e.guess_sex === 'boy' ? 'Boy' : 'Girl'),
     e.guess_date && longCalendarDate(e.guess_date),
-    e.guess_weight_kg !== null && `${Number(e.guess_weight_kg).toFixed(1)} kg`,
+    e.guess_weight && weightText(e.guess_weight),
     e.guess_looks_like && `looks like ${parents[e.guess_looks_like]}`,
     e.guess_stricter && `${parents[e.guess_stricter]} is stricter`,
     e.guess_first_word && `first word ${e.guess_first_word === 'amma' ? 'Amma' : 'Appa'}`,
@@ -81,6 +82,7 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
       h('p', { text: `Hair: Lots ${t.hair.lots}, Hardly any ${t.hair.little}` }),
       h('p', { text: `Born: Day ${t.birthTime.day}, Night ${t.birthTime.night}` }),
       h('p', { text: `Spoils the baby more: ${parents.mom} ${t.spoils.mom}, ${parents.dad} ${t.spoils.dad}` }),
+      h('p', { text: `Weight: ${WEIGHT_RANGES.map((r) => `${r.text} ${t.weight[r.value]}`).join(', ')}` }),
     ),
   )
 }

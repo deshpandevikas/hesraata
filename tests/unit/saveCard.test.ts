@@ -17,7 +17,7 @@ const form: FormValues = {
   doNotUse: '',
   guessSex: 'girl',
   guessDate: null,
-  guessWeightKg: 3.2,
+  guessWeight: 'middle',
   guessLooksLike: 'mom',
   guessStricter: null,
   advice: '',
@@ -30,9 +30,9 @@ describe('save my card', () => {
     expect(c.title).toBe("Asha's predictions")
     expect(c.footer).toBe('Baby Family, coming soon')
     const text = c.lines.map((l) => `${l.label}: ${l.value}`)
-    expect(text).toEqual(['Boy names: Aarav', 'Girl names: Diya', 'Boy or girl: Girl', 'Weight: 3.2 kg', 'Looks like: Mom'])
+    expect(text).toEqual(['Boy names: Aarav', 'Girl names: Diya', 'Boy or girl: Girl', 'Weight: 2.8 to 3.5 kg', 'Looks like: Mom'])
 
-    const namesOnly = cardContent({ ...form, guessSex: null, guessWeightKg: null, guessLooksLike: null }, labels, 'Family')
+    const namesOnly = cardContent({ ...form, guessSex: null, guessWeight: null, guessLooksLike: null }, labels, 'Family')
     expect(namesOnly.title).toBe("Asha's ideas")
     expect(namesOnly.lines.map((l) => l.label)).toEqual(['Boy names', 'Girl names'])
   })

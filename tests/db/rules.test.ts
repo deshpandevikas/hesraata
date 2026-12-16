@@ -72,7 +72,7 @@ describe('saving entries', () => {
       do_not_use: 'Rumpelstiltskin',
       guess_sex: 'girl',
       guess_date: '2027-03-01',
-      guess_weight_kg: 3.2,
+      guess_weight: 'middle',
       guess_looks_like: 'mom',
       guess_stricter: 'dad',
       advice: 'Sleep now',
@@ -83,7 +83,7 @@ describe('saving entries', () => {
     expect(error).toBeNull()
     expect(data).toHaveLength(1)
     const entry = data![0]
-    expect(entry.guess_weight_kg).toBe(3.2)
+    expect(entry.guess_weight).toBe('middle')
     expect(entry.do_not_use).toBe('Rumpelstiltskin')
     const boys = entry.names.filter((n: { gender: string }) => n.gender === 'boy').map((n: { name: string }) => n.name)
     const girls = entry.names.filter((n: { gender: string }) => n.gender === 'girl').map((n: { name: string }) => n.name)

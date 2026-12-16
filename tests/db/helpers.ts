@@ -70,7 +70,7 @@ export type Entry = {
   do_not_use?: string | null
   guess_sex?: string | null
   guess_date?: string | null
-  guess_weight_kg?: number | null
+  guess_weight?: string | null
   guess_looks_like?: string | null
   guess_stricter?: string | null
   advice?: string | null
@@ -86,7 +86,7 @@ export function submitEntry(client: SupabaseClient, entry: Entry) {
     do_not_use: entry.do_not_use ?? null,
     guess_sex: entry.guess_sex ?? null,
     guess_date: entry.guess_date ?? null,
-    guess_weight_kg: entry.guess_weight_kg ?? null,
+    guess_weight: entry.guess_weight ?? null,
     guess_looks_like: entry.guess_looks_like ?? null,
     guess_stricter: entry.guess_stricter ?? null,
     advice: entry.advice ?? null,

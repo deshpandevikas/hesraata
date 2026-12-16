@@ -57,7 +57,7 @@ test('changing your mind: un-picking hides the hello and the promise reply, and 
 test('English picked on the form carries to the thank-you; a double tap on Send saves once', async ({ page }) => {
   const sender = uniqueSender('E2E Edge')
   await page.goto('/')
-  await page.getByRole('button', { name: 'Show in English' }).click()
+  await page.getByRole('button', { name: 'English' }).click()
   await page.locator('#sender').fill(sender)
   await page.locator('#boy-0').fill('ಆರವ್')
   await page.locator('#girl-no-idea').check()
@@ -87,4 +87,15 @@ test('on a small 320 px phone nothing spills sideways', async ({ page }) => {
   await tap(page, 'What will I call you?', 'Muttajji')
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(320)
+})
+
+test('weight is three ranges: picking one counts and the baby replies, un-picking takes it back', async ({ page }) => {
+  await page.goto('/')
+  await tap(page, "Baby's weight in kg?", 'Under 2.8')
+  await expect(page.locator('.game-count')).toHaveText('One eye open. 1 of 9')
+  await expect(question(page, "Baby's weight in kg?")).toContainText('Small, but my cry will be full size.')
+  await tap(page, "Baby's weight in kg?", 'Over 3.5')
+  await expect(question(page, "Baby's weight in kg?")).toContainText('Heavy? Blame the laddoos.')
+  await tap(page, "Baby's weight in kg?", 'Over 3.5')
+  await expect(page.locator('.game-count')).toHaveText('Zzz... 0 of 9')
 })

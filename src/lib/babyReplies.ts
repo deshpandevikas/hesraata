@@ -16,11 +16,11 @@ export const ALL_ANSWERS: [Question, string | number][] = [
   ['spoils', 'mom'], ['spoils', 'dad'],
   ['birthTime', 'day'], ['birthTime', 'night'],
   ['hair', 'lots'], ['hair', 'little'],
-  ['weight', 2.5], ['weight', 3.2], ['weight', 4],
+  ['weight', 'under'], ['weight', 'middle'], ['weight', 'over'],
   ['date', '2027-02-20'], ['date', '2027-03-01'], ['date', '2027-03-10'],
 ]
 
-// `due` is the due date as YYYY-MM-DD. Weights are compared in whole grams.
+// `due` is the due date as YYYY-MM-DD.
 // The baby calls the parents Amma and Appa, never by name.
 export function babyReply(question: Question, answer: string | number, due: string): BilingualLine {
   const parent = answer === 'mom' ? 'Amma' : 'Appa'
@@ -39,12 +39,10 @@ export function babyReply(question: Question, answer: string | number, due: stri
       return answer === 'day' ? { en: "Daytime. I'm not waking anyone up. Yet." } : { en: 'Night, obviously. Sleep is for grown-ups.' }
     case 'hair':
       return answer === 'lots' ? { en: 'Lots of hair? Get the coconut oil ready.' } : { en: 'Bald and proud. Very low maintenance.' }
-    case 'weight': {
-      const grams = Math.round(Number(answer) * 1000)
-      if (grams < 2800) return { en: 'Small, but my cry will be full size.' }
-      if (grams <= 3500) return { en: 'Just right. Easy to pass around at every function.' }
+    case 'weight':
+      if (answer === 'under') return { en: 'Small, but my cry will be full size.' }
+      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.' }
       return { en: 'Heavy? Blame the laddoos.' }
-    }
     case 'date': {
       const day = String(answer)
       if (day < due) return { en: "Early? I don't want to miss the party." }

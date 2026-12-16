@@ -4,6 +4,7 @@ import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import type { ParentLabels } from '../settings'
 import { groupBySender, senderKey, type SavedEntry, type SavedName } from './group'
 import { PROMISES } from '../lib/babyHost'
+import type { WeightRange } from '../lib/weight'
 
 // ---------------------------------------------------------------- repeats
 
@@ -117,6 +118,7 @@ export type Tallies = {
   hair: Record<Hair, number>
   birthTime: Record<BirthTime, number>
   spoils: Record<Parent, number>
+  weight: Record<WeightRange, number>
 }
 
 export function guessTallies(entries: SavedEntry[]): Tallies {
@@ -128,6 +130,7 @@ export function guessTallies(entries: SavedEntry[]): Tallies {
     hair: { lots: 0, little: 0 },
     birthTime: { day: 0, night: 0 },
     spoils: { mom: 0, dad: 0 },
+    weight: { under: 0, middle: 0, over: 0 },
   }
   for (const e of entries) {
     if (e.guess_sex) t.sex[e.guess_sex] += 1
@@ -137,6 +140,7 @@ export function guessTallies(entries: SavedEntry[]): Tallies {
     if (e.guess_hair) t.hair[e.guess_hair] += 1
     if (e.guess_birth_time) t.birthTime[e.guess_birth_time] += 1
     if (e.guess_spoils) t.spoils[e.guess_spoils] += 1
+    if (e.guess_weight) t.weight[e.guess_weight] += 1
   }
   return t
 }
@@ -148,20 +152,13 @@ export function dateGuesses(entries: SavedEntry[]): { sender: string; date: stri
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-export function weightGuesses(entries: SavedEntry[]): { sender: string; kg: number }[] {
-  return entries
-    .filter((e) => e.guess_weight_kg !== null)
-    .map((e) => ({ sender: e.sender_name.trim(), kg: Number(e.guess_weight_kg) }))
-    .sort((a, b) => a.kg - b.kg)
-}
-
 // ---------------------------------------------------------------- family verdict
 
 export type Verdict = { sentence: string; tooClose: string[]; guessers: number }
 
 function hasGuess(e: SavedEntry): boolean {
   return Boolean(
-    e.guess_sex || e.guess_date || e.guess_weight_kg !== null || e.guess_looks_like || e.guess_stricter ||
+    e.guess_sex || e.guess_date || e.guess_weight || e.guess_looks_like || e.guess_stricter ||
       e.guess_first_word || e.guess_hair || e.guess_birth_time || e.guess_spoils,
   )
 }
@@ -240,12 +237,9 @@ function spread<T>(sorted: T[]): Spread<T> {
   return { middle: sorted[Math.floor((sorted.length - 1) / 2)], first: sorted[0], last: sorted[sorted.length - 1] }
 }
 
-// The middle guess and the range, for birth date and weight.
-export function middleGuesses(entries: SavedEntry[]): { date: Spread<string>; weight: Spread<number> } {
-  return {
-    date: spread(dateGuesses(entries).map((d) => d.date)),
-    weight: spread(weightGuesses(entries).map((w) => w.kg)),
-  }
+// The middle guess and the range, for the birth date.
+export function middleGuesses(entries: SavedEntry[]): { date: Spread<string> } {
+  return { date: spread(dateGuesses(entries).map((d) => d.date)) }
 }
 
 // "1 entry", "2 entries".

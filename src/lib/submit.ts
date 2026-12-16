@@ -2,7 +2,8 @@
 // whether to send it at all.
 import { DEADLINE } from '../config'
 import { isOpen } from './deadline'
-import type { BabyPromise, Relation, Side } from './babyHost'
+import type { BabyPromise, Relation } from './babyHost'
+import type { WeightRange } from './weight'
 
 export type Parent = 'mom' | 'dad'
 export type Sex = 'boy' | 'girl'
@@ -21,7 +22,7 @@ export type FormValues = {
   guessSex: Sex | null
   guessDate: string | null
   // null when the slider was never touched.
-  guessWeightKg: number | null
+  guessWeight: WeightRange | null
   guessLooksLike: Parent | null
   guessStricter: Parent | null
   // Added in slice 9; missing means not picked.
@@ -31,7 +32,6 @@ export type FormValues = {
   guessSpoils?: Parent | null
   // Added in slice 10; missing means not picked.
   relation?: Relation | null
-  side?: Side | null
   promise?: BabyPromise | null
   advice: string
   // The hidden field. People never see it; spam bots fill it in.
@@ -47,7 +47,7 @@ export type Entry = {
   do_not_use: string | null
   guess_sex: Sex | null
   guess_date: string | null
-  guess_weight_kg: number | null
+  guess_weight: WeightRange | null
   guess_looks_like: Parent | null
   guess_stricter: Parent | null
   advice: string | null
@@ -56,7 +56,6 @@ export type Entry = {
   guess_birth_time: BirthTime | null
   guess_spoils: Parent | null
   relation: Relation | null
-  side: Side | null
   promise: BabyPromise | null
 }
 
@@ -87,7 +86,7 @@ export function buildEntry(form: FormValues): Entry {
     do_not_use: textOrNull(form.doNotUse),
     guess_sex: form.guessSex,
     guess_date: form.guessDate || null,
-    guess_weight_kg: form.guessWeightKg,
+    guess_weight: form.guessWeight,
     guess_looks_like: form.guessLooksLike,
     guess_stricter: form.guessStricter,
     advice: textOrNull(form.advice),
@@ -96,7 +95,6 @@ export function buildEntry(form: FormValues): Entry {
     guess_birth_time: form.guessBirthTime ?? null,
     guess_spoils: form.guessSpoils ?? null,
     relation: form.relation ?? null,
-    side: form.side ?? null,
     promise: form.promise ?? null,
   }
 }

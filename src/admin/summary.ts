@@ -4,11 +4,10 @@ import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
 import { renderClosest } from './closestView'
-import { latestGuesses, sideCounts } from './closest'
+import { latestGuesses } from './closest'
+import { WEIGHT_RANGES } from '../lib/weight'
 import { renderKeepsake } from './keepsake'
 import { adviceList, doNotUseList, familyVerdict, guessTallies, middleGuesses, promisesList, type Answer } from './views'
-
-const kg = (n: number) => `${Number(n.toFixed(2))} kg`
 
 function empty(text: string): HTMLElement {
   return h('p', { class: 'muted', text })
@@ -44,7 +43,6 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
   if (v.guessers === 0) return h('div', {}, empty('No guesses yet.'), renderClosest(entries, parents))
   const t = guessTallies(latest)
   const m = middleGuesses(latest)
-  const sides = sideCounts(entries)
   return h('div', { class: 'guesses' },
     h('section', { class: 'verdict' },
       h('p', { class: 'verdict-kicker', text: `${v.guessers} ${v.guessers === 1 ? 'person has' : 'people have'} guessed` }),
@@ -59,10 +57,12 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
       tug('First word', 'Amma', t.firstWord.amma, 'Appa', t.firstWord.appa),
       tug('Stricter', parents.mom, t.stricter.mom, parents.dad, t.stricter.dad),
       tug('Spoils the baby', parents.mom, t.spoils.mom, parents.dad, t.spoils.dad),
-      // People, not guesses: which side of the family has sent in.
-      tug(`People from each side${sides.both ? ` (${sides.both} from both)` : ''}`, `${parents.mom}'s`, sides.mom, `${parents.dad}'s`, sides.dad),
       m.date && middleLine('Birth date, middle guess', longCalendarDate(m.date.middle), longCalendarDate(m.date.first), longCalendarDate(m.date.last)),
-      m.weight && middleLine('Weight, middle guess', kg(m.weight.middle), kg(m.weight.first), kg(m.weight.last)),
+      // Three ranges, so a plain line instead of a tug of war.
+      h('p', { class: 'middle-line' },
+        h('span', { class: 'tug-q', text: 'Weight' }),
+        h('span', { text: WEIGHT_RANGES.map((r) => `${r.text}: ${t.weight[r.value]}`).join(' · ') }),
+      ),
     ),
     renderClosest(entries, parents),
   )

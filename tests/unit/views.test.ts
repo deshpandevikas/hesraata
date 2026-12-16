@@ -1,7 +1,7 @@
 // The private page's summary views: repeats, lists and guesses.
 import { describe, it, expect } from 'vitest'
 import type { SavedEntry, SavedName } from '../../src/admin/group'
-import { repeatedNames, doNotUseList, adviceList, guessTallies, dateGuesses, weightGuesses } from '../../src/admin/views'
+import { repeatedNames, doNotUseList, adviceList, guessTallies, dateGuesses } from '../../src/admin/views'
 
 let nextId = 0
 function entry(overrides: Partial<SavedEntry>): SavedEntry {
@@ -14,7 +14,7 @@ function entry(overrides: Partial<SavedEntry>): SavedEntry {
     do_not_use: null,
     guess_sex: null,
     guess_date: null,
-    guess_weight_kg: null,
+    guess_weight: null,
     guess_looks_like: null,
     guess_stricter: null,
     advice: null,
@@ -85,14 +85,14 @@ describe('guesses', () => {
     expect(tallies.stricter).toEqual({ mom: 0, dad: 1 })
   })
 
-  it('sorts date guesses by date and weight guesses by weight, with who guessed', () => {
+  it('sorts date guesses by date, with who guessed, and counts the weight ranges', () => {
     const entries = [
-      entry({ sender_name: 'Asha', guess_date: '2027-03-05', guess_weight_kg: 3.4 }),
-      entry({ sender_name: 'Ravi', guess_date: '2027-02-25', guess_weight_kg: 2.9 }),
-      entry({ sender_name: 'Meena', guess_date: null, guess_weight_kg: 3.1 }),
+      entry({ sender_name: 'Asha', guess_date: '2027-03-05', guess_weight: 'middle' }),
+      entry({ sender_name: 'Ravi', guess_date: '2027-02-25', guess_weight: 'under' }),
+      entry({ sender_name: 'Meena', guess_date: null, guess_weight: 'middle' }),
     ]
 
     expect(dateGuesses(entries).map((g) => `${g.sender} ${g.date}`)).toEqual(['Ravi 2027-02-25', 'Asha 2027-03-05'])
-    expect(weightGuesses(entries).map((g) => `${g.sender} ${g.kg}`)).toEqual(['Ravi 2.9', 'Meena 3.1', 'Asha 3.4'])
+    expect(guessTallies(entries).weight).toEqual({ under: 1, middle: 2, over: 0 })
   })
 })

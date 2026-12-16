@@ -15,7 +15,7 @@ function form(overrides: Partial<FormValues> = {}): FormValues {
     doNotUse: '',
     guessSex: null,
     guessDate: null,
-    guessWeightKg: null,
+    guessWeight: null,
     guessLooksLike: null,
     guessStricter: null,
     advice: '',
@@ -53,12 +53,12 @@ describe('sending an entry', () => {
         boyNames: ['Aarav', '  ', ''],
         girlNames: ['Diya'],
         girlNoIdea: true,
-        guessWeightKg: null,
+        guessWeight: null,
       }),
     )
 
     expect(entry.boy_names).toEqual(['Aarav'])
     expect(entry.girl_names).toEqual([])
-    expect(entry.guess_weight_kg).toBeNull()
+    expect(entry.guess_weight).toBeNull()
   })
 })

@@ -15,7 +15,7 @@ const base: FormValues = {
   doNotUse: '',
   guessSex: null,
   guessDate: null,
-  guessWeightKg: null,
+  guessWeight: null,
   guessLooksLike: null,
   guessStricter: null,
   advice: '',
@@ -25,12 +25,12 @@ const base: FormValues = {
 describe('prediction card', () => {
   it('shows their guesses, or their names if they skipped every guess', () => {
     const withGuesses = predictionLines(
-      { ...base, guessSex: 'girl', guessWeightKg: 3.2, guessLooksLike: 'mom' },
+      { ...base, guessSex: 'girl', guessWeight: 'middle', guessLooksLike: 'mom' },
       labels,
     )
     const text = withGuesses.map((l) => `${l.label}: ${l.value}`).join('\n')
     expect(text).toContain('Girl')
-    expect(text).toContain('3.2 kg')
+    expect(text).toContain('2.8 to 3.5 kg')
     expect(text).toContain('Mom')
 
     const noGuesses = predictionLines(base, labels)

@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('the whole public form', () => {
-  it('sends every answer, including what the baby calls them, their side and their promise', async () => {
+  it('sends every answer, including what the baby calls them and their promise', async () => {
     const app = document.getElementById('app')!
     renderPublicPage(app)
 
@@ -49,7 +49,6 @@ describe('the whole public form', () => {
     type('meaning', 'Peaceful')
     type('do-not-use', 'Bob')
     tap('What will I call you?', 'Ajji')
-    tap('Whose side are you from?', 2)
     tap('Boy or girl?', 'Girl')
     tap("Baby's first word?", 'Amma')
     tap('Baby looks like?', 1)
@@ -57,9 +56,7 @@ describe('the whole public form', () => {
     tap('Spoils the baby more?', 1)
     tap('Born in the day or night?', 'Night')
     tap('Hair at birth?', 'Lots of hair')
-    // 3.2 kg: the test browser does its 0.1 kg step check with rounding
-    // errors, and 3.2 is the only value from 2 to 4.5 it gets right.
-    type('weight', '3.2')
+    tap("Baby's weight in kg?", 'Over 3.5')
     type('birth-date', '2027-03-02')
     tap('When we meet, I will...', 'Tell you a story')
     type('advice', 'Sleep when the baby sleeps')
@@ -75,7 +72,7 @@ describe('the whole public form', () => {
       do_not_use: 'Bob',
       guess_sex: 'girl',
       guess_date: '2027-03-02',
-      guess_weight_kg: 3.2,
+      guess_weight: 'over',
       guess_looks_like: 'dad',
       guess_stricter: 'mom',
       advice: 'Sleep when the baby sleeps',
@@ -84,7 +81,6 @@ describe('the whole public form', () => {
       guess_birth_time: 'night',
       guess_spoils: 'dad',
       relation: 'ajji',
-      side: 'both',
       promise: 'story',
     })
   })

@@ -1,6 +1,6 @@
-// Slice 10: three new optional answers (what the baby will call them, whose
-// side they are from, a promise to the baby) are saved, only the offered
-// values are accepted, and a long name typed in Kannada fits.
+// Slice 10: two new optional answers (what the baby will call them, and a
+// promise to the baby) are saved, only the offered values are accepted, and a
+// long name typed in Kannada fits.
 import { describe, it, expect, afterAll } from 'vitest'
 import { visitor, uniqueSender, savedEntry, cleanUp } from './helpers'
 
@@ -13,19 +13,17 @@ function send(sender: string, extra: Record<string, unknown>) {
     boy_names: ['Aarav'],
     girl_names: [],
     relation: null,
-    side: null,
     promise: null,
     ...extra,
   })
 }
 
 const RELATIONS = ['ajja', 'ajji', 'muttajja', 'muttajji', 'kaka', 'kaku', 'maushi', 'mama', 'mami', 'atya', 'anna', 'akka', 'uncle', 'aunty']
-const SIDES = ['mom', 'dad', 'both']
 const PROMISES = ['lullaby', 'story', 'piggyback', 'mischief']
 
 describe('the baby hosts the page: new answers', () => {
-  it('accepts every offered relation, side and promise, refuses anything else, and saves an entry with none of them', async () => {
-    for (const [field, values] of [['relation', RELATIONS], ['side', SIDES], ['promise', PROMISES]] as const) {
+  it('accepts every offered relation, promise and weight range, refuses anything else, and saves an entry with none of them', async () => {
+    for (const [field, values] of [['relation', RELATIONS], ['promise', PROMISES], ['guess_weight', ['under', 'middle', 'over']]] as const) {
       for (const value of values) {
         const sender = uniqueSender(`Ok ${field}`)
         const sent = await send(sender, { [field]: value })
@@ -40,7 +38,7 @@ describe('the baby hosts the page: new answers', () => {
     const plain = uniqueSender('None')
     expect((await send(plain, {})).error).toBeNull()
     const saved = (await savedEntry(plain))![0]
-    expect([saved.relation, saved.side, saved.promise]).toEqual([null, null, null])
+    expect([saved.relation, saved.promise]).toEqual([null, null])
   })
 
   it('saves a long name typed in Kannada, whose vowel signs count as extra characters', async () => {

@@ -11,7 +11,7 @@ function entry(overrides: Partial<SavedEntry>): SavedEntry {
   n += 1
   return {
     id: `e${n}`, created_at: `2026-12-${String(10 + n).padStart(2, '0')}T10:00:00Z`, sender_name: 'Aunt',
-    meaning: null, do_not_use: null, guess_sex: null, guess_date: null, guess_weight_kg: null,
+    meaning: null, do_not_use: null, guess_sex: null, guess_date: null, guess_weight: null,
     guess_looks_like: null, guess_stricter: null, advice: null, notes: '', names: [], ...overrides,
   }
 }
@@ -36,16 +36,18 @@ describe('guessing game, private side', () => {
 
   it('ranks each person by their latest guesses against the real answers, ignoring answers not known yet', () => {
     const ranked = rankGuesses([
-      entry({ sender_name: 'Aunt', created_at: '2026-12-01T10:00:00Z', guess_sex: 'girl', guess_date: '2027-03-01', guess_weight_kg: 3.2, guess_birth_time: 'night' }),
-      entry({ sender_name: 'aunt ', created_at: '2026-12-20T10:00:00Z', guess_sex: 'girl', guess_date: '2027-03-02', guess_weight_kg: 3.1, guess_birth_time: 'night', guess_stricter: 'dad' }),
-      entry({ sender_name: 'Uncle', created_at: '2026-12-05T10:00:00Z', guess_sex: 'boy', guess_date: '2027-02-25', guess_weight_kg: 3.6 }),
+      entry({ sender_name: 'Aunt', created_at: '2026-12-01T10:00:00Z', guess_sex: 'girl', guess_date: '2027-03-01', guess_weight: 'middle', guess_birth_time: 'night' }),
+      entry({ sender_name: 'aunt ', created_at: '2026-12-20T10:00:00Z', guess_sex: 'girl', guess_date: '2027-03-02', guess_weight: 'middle', guess_birth_time: 'night', guess_stricter: 'dad' }),
+      entry({ sender_name: 'Uncle', created_at: '2026-12-05T10:00:00Z', guess_sex: 'boy', guess_date: '2027-02-25', guess_weight: 'over' }),
       entry({ sender_name: 'Cousin', names: [name('girl', 'Diya')] }),
     ], { sex: 'girl', date: '2027-03-01', weightKg: 3.2, birthTime: 'night' })
 
-    // Latest send only: 1 (girl) + 2 (one day off) + 3 (0.1 kg off) + 1 (night) = 7.
-    expect(ranked.map((r) => [r.rank, r.sender, r.points])).toEqual([[1, 'aunt', 7], [2, 'Uncle', 2]])
+    // Latest send only: 1 (girl) + 2 (one day off) + 3 (right weight range) + 1 (night) = 7.
+    // Uncle: 1 (four days off); 3.2 kg is not over 3.5, so nothing for weight.
+    expect(ranked.map((r) => [r.rank, r.sender, r.points])).toEqual([[1, 'aunt', 7], [2, 'Uncle', 1]])
     expect(ranked[0].notes).toContain('1 day off')
-    expect(ranked[1].notes).toContain('0.4 kg off')
+    expect(ranked[0].notes).toContain('weight')
+    expect(ranked[1].notes).not.toContain('weight')
   })
 
   it('counts names more than one person suggested', () => {
@@ -66,16 +68,15 @@ describe('guessing game, private side', () => {
     expect(list.map((x) => x.name)).toEqual(['Diya', 'Aarav'])
   })
 
-  it('gives the middle, earliest and latest date and weight guesses', () => {
+  it('gives the middle, earliest and latest date guesses', () => {
     const m = middleGuesses([
-      entry({ guess_date: '2027-03-08', guess_weight_kg: 3.3 }),
-      entry({ guess_date: '2027-02-24', guess_weight_kg: 3.6 }),
-      entry({ guess_date: '2027-03-02', guess_weight_kg: 2.9 }),
+      entry({ guess_date: '2027-03-08' }),
+      entry({ guess_date: '2027-02-24' }),
+      entry({ guess_date: '2027-03-02' }),
       entry({}),
     ])
     expect(m.date).toEqual({ middle: '2027-03-02', first: '2027-02-24', last: '2027-03-08' })
-    expect(m.weight).toEqual({ middle: 3.3, first: 2.9, last: 3.6 })
-    expect(middleGuesses([entry({})])).toEqual({ date: null, weight: null })
+    expect(middleGuesses([entry({})])).toEqual({ date: null })
   })
 
   it('says 1 entry and 1 person, but 2 entries and 2 people', () => {

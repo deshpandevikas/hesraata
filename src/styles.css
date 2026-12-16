@@ -495,20 +495,22 @@ input:disabled {
   align-items: baseline;
 }
 
-.weight-value {
-  font-weight: 800;
+/* Weight: the question on top, three ranges in one row under it. */
+.game > .weight3 .field-label {
+  margin: 0;
 }
 
-input[type='range'] {
-  width: 100%;
-  height: 2.75rem;
-  accent-color: var(--leaf);
+.game > .weight3 .pills {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
 }
 
-.range-ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
+.game > .weight3 .pill {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem;
   font-size: 0.85rem;
 }
 
@@ -1425,25 +1427,36 @@ span.chat-face {
 
 /* ---------------------------------------------------------------- the baby hosts the page */
 
-/* The Kannada or English switch, top right of the red band. */
-.band-inner {
-  position: relative;
+/* The Kannada or English switch, centered under the red band: both choices
+   always visible, the one in use filled in. */
+.lang-row {
+  display: flex;
+  justify-content: center;
+  padding: 0.9rem 1rem 0;
 }
 
 .lang-switch {
-  position: absolute;
-  top: max(0.6rem, env(safe-area-inset-top));
-  right: 0.6rem;
-  min-height: 2.75rem;
-  padding: 0 0.8rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  display: inline-flex;
+  border: 2px solid var(--leaf);
   border-radius: 999px;
-  background: transparent;
-  color: #fff;
+  overflow: hidden;
+}
+
+.lang-choice {
+  min-width: 6.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: none;
+  background: var(--card);
+  color: var(--leaf);
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+}
+
+.lang-choice[aria-pressed='true'] {
+  background: var(--leaf);
+  color: #fff;
 }
 
 /* What the baby will call you: many small buttons that wrap. */
@@ -1459,10 +1472,6 @@ span.chat-face {
   font-size: 0.85rem;
 }
 
-.side .pill {
-  flex: 1 1 0;
-  min-width: 0;
-}
 
 /* The baby's hello once a relation is picked. */
 .baby-hello {
@@ -1553,7 +1562,14 @@ span.chat-face {
   font-weight: 800;
 }
 
-.side-result {
-  font-weight: 700;
-  color: var(--leaf);
+
+/* The one-line hint above the name boxes. */
+.names-hint {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--marigold-soft);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
 }

@@ -29,7 +29,7 @@ function refresh(): void {
   }
   for (const ref of switches) {
     const button = ref.deref()
-    if (button) labelSwitch(button)
+    if (button) markSwitch(button)
     else switches.delete(ref)
   }
 }
@@ -61,18 +61,21 @@ export function line(tag: 'p' | 'span', attrs: Record<string, string>, text: Bil
   return el
 }
 
-function labelSwitch(button: HTMLButtonElement): void {
-  // The button names the language you switch to.
-  button.textContent = lang === 'kn' ? 'English' : 'ಕನ್ನಡ'
-  button.lang = lang === 'kn' ? 'en' : 'kn'
-  button.setAttribute('aria-label', lang === 'kn' ? 'Show in English' : 'Show in Kannada')
+// The switch under the red band: both languages always shown, the one in use
+// filled in, so nobody misses that they can change it.
+export function langSwitch(): HTMLElement {
+  const choices: [Lang, string][] = [['kn', 'ಕನ್ನಡ'], ['en', 'English']]
+  const buttons = choices.map(([value, label]) => {
+    const button = h('button', { type: 'button', class: 'lang-choice', lang: value, text: label })
+    button.dataset.lang = value
+    button.addEventListener('click', () => setLang(value))
+    switches.add(new WeakRef(button))
+    markSwitch(button)
+    return button
+  })
+  return h('div', { class: 'lang-row' }, h('div', { class: 'lang-switch', role: 'group', 'aria-label': 'Language' }, ...buttons))
 }
 
-// The small button in the top band.
-export function langSwitch(): HTMLElement {
-  const button = h('button', { type: 'button', class: 'lang-switch' })
-  labelSwitch(button)
-  button.addEventListener('click', () => setLang(lang === 'kn' ? 'en' : 'kn'))
-  switches.add(new WeakRef(button))
-  return button
+function markSwitch(button: HTMLButtonElement): void {
+  button.setAttribute('aria-pressed', String(button.dataset.lang === lang))
 }

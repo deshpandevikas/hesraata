@@ -3,6 +3,7 @@ import type { ParentLabels } from '../settings'
 import { longCalendarDate } from './dates'
 import type { FormValues } from './submit'
 import { PROMISES } from './babyHost'
+import { weightText } from './weight'
 
 export type CardLine = { label: string; value: string }
 
@@ -10,7 +11,7 @@ export function predictionLines(form: FormValues, parents: ParentLabels): CardLi
   const lines: CardLine[] = []
   if (form.guessSex) lines.push({ label: 'Boy or girl', value: form.guessSex === 'boy' ? 'Boy' : 'Girl' })
   if (form.guessDate) lines.push({ label: 'Birthday', value: longCalendarDate(form.guessDate) })
-  if (form.guessWeightKg !== null) lines.push({ label: 'Weight', value: `${form.guessWeightKg.toFixed(1)} kg` })
+  if (form.guessWeight) lines.push({ label: 'Weight', value: weightText(form.guessWeight) })
   if (form.guessLooksLike) lines.push({ label: 'Looks like', value: parents[form.guessLooksLike] })
   if (form.guessStricter) lines.push({ label: 'Stricter parent', value: parents[form.guessStricter] })
   if (form.guessFirstWord) lines.push({ label: 'First word', value: form.guessFirstWord === 'amma' ? 'Amma' : 'Appa' })
@@ -38,7 +39,7 @@ export function cardTitle(form: FormValues, parents: ParentLabels): string | nul
     form.guessSpoils && `${parents[form.guessSpoils]}'s Spoiler Squad`,
     form.guessFirstWord && (form.guessFirstWord === 'amma' ? 'Team Amma' : 'Team Appa'),
     form.guessHair && (form.guessHair === 'lots' ? 'Comb Carrier' : 'Shampoo Saver'),
-    form.guessWeightKg !== null && Math.round(form.guessWeightKg * 1000) > 3500 && 'Heavyweight Backer',
+    form.guessWeight === 'over' && 'Heavyweight Backer',
   ].filter((t): t is string => Boolean(t))
   return tags.length ? tags.slice(0, 3).join(' · ') : null
 }

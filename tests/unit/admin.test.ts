@@ -15,7 +15,7 @@ function entry(overrides: Partial<SavedEntry>): SavedEntry {
     do_not_use: null,
     guess_sex: null,
     guess_date: null,
-    guess_weight_kg: null,
+    guess_weight: null,
     guess_looks_like: null,
     guess_stricter: null,
     advice: null,

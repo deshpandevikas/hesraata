@@ -1,6 +1,7 @@
 // Shapes the saved entries for the private page.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
-import type { BabyPromise, Relation, Side } from '../lib/babyHost'
+import type { BabyPromise, Relation } from '../lib/babyHost'
+import type { WeightRange } from '../lib/weight'
 
 export type SavedName = { id: string; gender: Sex; name: string; starred: boolean }
 
@@ -12,7 +13,7 @@ export type SavedEntry = {
   do_not_use: string | null
   guess_sex: Sex | null
   guess_date: string | null
-  guess_weight_kg: number | null
+  guess_weight: WeightRange | null
   guess_looks_like: Parent | null
   guess_stricter: Parent | null
   // Added in slice 9; older rows and fixtures may not have them.
@@ -22,7 +23,6 @@ export type SavedEntry = {
   guess_spoils?: Parent | null
   // Added in slice 10.
   relation?: Relation | null
-  side?: Side | null
   promise?: BabyPromise | null
   advice: string | null
   notes: string

@@ -42,23 +42,28 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   // The game: the baby wakes on the first guess and answers each one.
   await tap(page, 'Boy or girl?', 'Girl')
   await expect(counter).toHaveText('One eye open. 1 of 9')
-  await expect(question(page, 'Boy or girl?')).toContainText('A girl? My lips are sealed.')
+  await expect(question(page, 'Boy or girl?')).toContainText('ಹುಡುಗಿ ಅಂತೀರಾ? ಇರಬಹುದು')
   await tap(page, "Baby's first word?", 'Amma')
   await tap(page, 'Baby looks like?', 1)
-  await expect(question(page, 'Baby looks like?')).toContainText("Appa's face?")
+  await expect(question(page, 'Baby looks like?')).toContainText('ಅಪ್ಪನ್ಹಂಗ ಕಾಣ್ತೀನಾ?')
   await tap(page, 'Stricter parent?', 0)
   await tap(page, 'Spoils the baby more?', 1)
   await expect(counter).toHaveText("Now I'm smiling! 5 of 9")
   await tap(page, 'Born in the day or night?', 'Night')
   await tap(page, 'Hair at birth?', 'Hardly any')
   await tap(page, "Baby's weight in kg?", 'Over 3.5')
-  await expect(page.getByText('Heavy? Blame the laddoos.')).toBeVisible()
+  await expect(page.getByText('ಭಾರ? ಎಲ್ಲಾ ಉಂಡಿ ತಿಂದದ್ದರ ಫಲ!')).toBeVisible()
   await page.locator('#birth-date').fill('2027-03-05')
-  await expect(page.getByText("Late? I'm on Indian Standard Time.")).toBeVisible()
+  await expect(page.getByText('ತಡ? ಮದುವಿಗೆ ಹೋದಂಗ, ತಡ ಮಾಡೇ ಬರತೀನಿ!')).toBeVisible()
   await expect(counter).toHaveText('All 9! Nice one.')
 
   await tap(page, 'When we meet, I will...', 'Tell you a story')
+  await expect(page.getByText('ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳಬೇಕು ನೋಡ್ರಿ!')).toBeVisible()
+  // The baby's replies follow the switch too.
+  await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByText('A story! With sound effects, please.')).toBeVisible()
+  await expect(question(page, 'Boy or girl?')).toContainText("A girl? Maybe... You'll find out when I arrive!")
+  await page.getByRole('button', { name: 'ಕನ್ನಡ' }).click()
   await page.locator('#advice').fill('Sleep when the baby sleeps')
 
   // Send, then the thank-you, in Kannada and then English.

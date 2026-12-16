@@ -1573,3 +1573,8 @@ span.chat-face {
   font-size: 0.95rem;
   line-height: 1.4;
 }
+
+/* Slanted Kannada is hard to read, so Kannada replies stay upright. */
+.baby-says:lang(kn) {
+  font-style: normal;
+}

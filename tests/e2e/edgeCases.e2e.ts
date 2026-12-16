@@ -47,11 +47,11 @@ test('changing your mind: un-picking hides the hello and the promise reply, and 
 
   await tap(page, 'Boy or girl?', 'Boy')
   await page.locator('#birth-date').fill('2027-03-01')
-  await expect(page.getByText('On the due date.')).toBeVisible()
+  await expect(page.getByText('ಸರಿಯಾದ ದಿನಕ್ಕ!')).toBeVisible()
   await page.locator('#birth-date').fill('')
   await tap(page, 'Boy or girl?', 'Boy')
   await expect(page.locator('.game-count')).toHaveText('Zzz... 0 of 9')
-  await expect(page.getByText('On the due date.')).toBeHidden()
+  await expect(page.getByText('ಸರಿಯಾದ ದಿನಕ್ಕ!')).toBeHidden()
 })
 
 test('English picked on the form carries to the thank-you; a double tap on Send saves once', async ({ page }) => {
@@ -93,9 +93,9 @@ test('weight is three ranges: picking one counts and the baby replies, un-pickin
   await page.goto('/')
   await tap(page, "Baby's weight in kg?", 'Under 2.8')
   await expect(page.locator('.game-count')).toHaveText('One eye open. 1 of 9')
-  await expect(question(page, "Baby's weight in kg?")).toContainText('Small, but my cry will be full size.')
+  await expect(question(page, "Baby's weight in kg?")).toContainText('ಸಣ್ಣ ಇದ್ರೂ, ನನ್ನ ಅಳು ಮಾತ್ರ ದೊಡ್ಡದು!')
   await tap(page, "Baby's weight in kg?", 'Over 3.5')
-  await expect(question(page, "Baby's weight in kg?")).toContainText('Heavy? Blame the laddoos.')
+  await expect(question(page, "Baby's weight in kg?")).toContainText('ಭಾರ? ಎಲ್ಲಾ ಉಂಡಿ ತಿಂದದ್ದರ ಫಲ!')
   await tap(page, "Baby's weight in kg?", 'Over 3.5')
   await expect(page.locator('.game-count')).toHaveText('Zzz... 0 of 9')
 })

@@ -3,8 +3,8 @@
 // every guess, wakes up as they play, and takes a promise. On the private
 // page, the two sides of the family are compared.
 import { describe, it, expect } from 'vitest'
-import { callName, greeting } from '../../src/lib/babyHost'
-import { ALL_ANSWERS, babyReply } from '../../src/lib/babyReplies'
+import { callName, greeting, PROMISES } from '../../src/lib/babyHost'
+import { ALL_ANSWERS, babyReply, DEFAULT_REPLY } from '../../src/lib/babyReplies'
 import { weightRange } from '../../src/lib/weight'
 import { babyMood } from '../../src/lib/guessProgress'
 import { cardTitle, predictionLines } from '../../src/lib/predictionCard'
@@ -51,12 +51,15 @@ describe('what the baby will call you', () => {
 })
 
 describe('the baby answers every guess', () => {
-  it('has an English line for every question and answer, so the reply is never blank', () => {
+  it('has an English and a Kannada line for every question and answer, and every promise', () => {
     expect(ALL_ANSWERS.length).toBeGreaterThan(15)
     for (const [question, answer] of ALL_ANSWERS) {
       const line = babyReply(question, answer, due)
       expect(line.en.trim(), `${question} = ${answer}`).not.toBe('')
+      expect(line.kn?.trim(), `${question} = ${answer}`).toMatch(/[\u0C80-\u0CFF]/)
     }
+    for (const p of PROMISES) expect(p.reply.kn, p.value).toMatch(/[\u0C80-\u0CFF]/)
+    expect(DEFAULT_REPLY.kn).toMatch(/[\u0C80-\u0CFF]/)
   })
 
   it('picks the weight and date lines, and puts a real weight in the right range', () => {

@@ -1,11 +1,15 @@
-// What the baby says after each guess, in English only (a parents' choice),
-// so it shows in English in Kannada mode too. The baby jokes about itself,
-// never about the reader, and the two parents get the same wording.
+// What the baby says after each guess, in North Karnataka Kannada and in
+// English. The Kannada was written with the parents and is not a word-for-word
+// translation; change it only with them. The baby jokes about itself, never
+// about the reader, and the two parents get the same wording.
 import type { BilingualLine } from './language'
 
 export type Question = 'sex' | 'firstWord' | 'looksLike' | 'stricter' | 'spoils' | 'birthTime' | 'hair' | 'weight' | 'date'
 
-export const DEFAULT_REPLY: BilingualLine = { en: "Go on, guess. I won't tell anyone. I can't talk yet." }
+export const DEFAULT_REPLY: BilingualLine = {
+  en: "Go on, guess. I won't tell anyone. I can't talk yet.",
+  kn: 'ಊಹಿಸ್ರಿ, ನಾ ಯಾರಿಗೂ ಹೇಳಂಗಿಲ್ಲ. ಇನ್ನೂ ಮಾತಾಡ್ಲಿಕ್ಕೆ ಬರಂಗಿಲ್ಲ!',
+}
 
 // Every question with every kind of answer, so a test can check each one.
 export const ALL_ANSWERS: [Question, string | number][] = [
@@ -20,34 +24,49 @@ export const ALL_ANSWERS: [Question, string | number][] = [
   ['date', '2027-02-20'], ['date', '2027-03-01'], ['date', '2027-03-10'],
 ]
 
-// `due` is the due date as YYYY-MM-DD.
-// The baby calls the parents Amma and Appa, never by name.
+// `due` is the due date as YYYY-MM-DD. The baby calls the parents Amma and
+// Appa, never by name.
 export function babyReply(question: Question, answer: string | number, due: string): BilingualLine {
-  const parent = answer === 'mom' ? 'Amma' : 'Appa'
+  const amma = answer === 'mom'
   switch (question) {
     case 'sex':
-      return { en: `A ${answer}? My lips are sealed. Mostly because I have no teeth.` }
+      return answer === 'boy'
+        ? { en: "A boy? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗ ಅಂತೀರಾ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
+        : { en: "A girl? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗಿ ಅಂತೀರಾ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
     case 'firstWord':
-      return answer === 'amma' ? { en: "Amma first. Appa, please don't cry." } : { en: "Appa first. Amma, please don't cry." }
+      return answer === 'amma'
+        ? { en: "Amma first. Appa, please don't cry.", kn: 'ಮೊದಲ ಶಬ್ದ "ಅಮ್ಮ". ಅಪ್ಪಾ, ಬ್ಯಾಸರ ಮಾಡ್ಕೋಬ್ಯಾಡ!' }
+        : { en: "Appa first. Amma, please don't cry.", kn: 'ಮೊದಲ ಶಬ್ದ "ಅಪ್ಪ". ಅಮ್ಮಾ, ಬ್ಯಾಸರ ಮಾಡ್ಕೋಬ್ಯಾಡ!' }
+    // Kannada verbs change for he and she, so each parent has a full line.
     case 'looksLike':
-      return { en: `${parent}'s face? Fine, but I'm keeping my own cheeks.` }
+      return amma
+        ? { en: "Amma's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಮ್ಮನ್ಹಂಗ ಕಾಣ್ತೀನಾ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದೇ!' }
+        : { en: "Appa's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಪ್ಪನ್ಹಂಗ ಕಾಣ್ತೀನಾ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದೇ!' }
     case 'stricter':
-      return { en: `${parent} is strict? Noted. I'll do my mischief at Ajji's house.` }
+      return amma
+        ? { en: "Amma is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಮ್ಮ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಾ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
+        : { en: "Appa is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಪ್ಪ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಾ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
     case 'spoils':
-      return { en: `${parent} spoils me? Perfect. I already have a list.` }
+      return amma
+        ? { en: 'Amma spoils me? Perfect. I already have a list.', kn: 'ಅಮ್ಮ ಮುದ್ದು ಮಾಡ್ತಾಳ? ಛಲೋ ಆತು, ನನ್ನ ಲಿಸ್ಟ್ ರೆಡಿ ಅದ!' }
+        : { en: 'Appa spoils me? Perfect. I already have a list.', kn: 'ಅಪ್ಪ ಮುದ್ದು ಮಾಡ್ತಾನ? ಛಲೋ ಆತು, ನನ್ನ ಲಿಸ್ಟ್ ರೆಡಿ ಅದ!' }
     case 'birthTime':
-      return answer === 'day' ? { en: "Daytime. I'm not waking anyone up. Yet." } : { en: 'Night, obviously. Sleep is for grown-ups.' }
+      return answer === 'day'
+        ? { en: "Daytime. I'm not waking anyone up. Yet.", kn: 'ಹಗಲೊತ್ತು. ಯಾರ ನಿದ್ದಿನೂ ಕೆಡಸಂಗಿಲ್ಲ... ಸದ್ಯಕ್ಕ!' }
+        : { en: 'Night, obviously. Sleep is for grown-ups.', kn: 'ರಾತ್ರಿ, ಮತ್ತೇನು! ನಿದ್ದಿ ದೊಡ್ಡವರಿಗೆ, ನನಗಲ್ಲ.' }
     case 'hair':
-      return answer === 'lots' ? { en: 'Lots of hair? Get the coconut oil ready.' } : { en: 'Bald and proud. Very low maintenance.' }
+      return answer === 'lots'
+        ? { en: 'Lots of hair? Get the coconut oil ready.', kn: 'ಭಾಳ ಕೂದಲ? ಕೊಬ್ಬರಿ ಎಣ್ಣಿ ರೆಡಿ ಇಡ್ರಿ!' }
+        : { en: 'Bald and proud. Very low maintenance.', kn: 'ಕೂದಲ ಇಲ್ಲ? ಬಾಚಣಿಕಿ ಖರ್ಚು ಉಳೀತು!' }
     case 'weight':
-      if (answer === 'under') return { en: 'Small, but my cry will be full size.' }
-      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.' }
-      return { en: 'Heavy? Blame the laddoos.' }
+      if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಇದ್ರೂ, ನನ್ನ ಅಳು ಮಾತ್ರ ದೊಡ್ಡದು!' }
+      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.', kn: 'ಸರಿಯಾಗಿ ಅದೀನಿ. ಎಲ್ಲಾರೂ ಎತ್ಕೊಳ್ಳಿಕ್ಕೆ ಹಗುರ!' }
+      return { en: 'Heavy? Blame the laddoos.', kn: 'ಭಾರ? ಎಲ್ಲಾ ಉಂಡಿ ತಿಂದದ್ದರ ಫಲ!' }
     case 'date': {
       const day = String(answer)
-      if (day < due) return { en: "Early? I don't want to miss the party." }
-      if (day === due) return { en: 'On the due date. The first one in this family to be on time.' }
-      return { en: "Late? I'm on Indian Standard Time." }
+      if (day < due) return { en: "Early? I don't want to miss the party.", kn: 'ಲಗೂನ? ಪಾರ್ಟಿ ತಪ್ಪಿಸ್ಕೊಳ್ಳಿಕ್ಕೆ ನನಗ ಮನಸಿಲ್ಲ!' }
+      if (day === due) return { en: 'On the due date. The first one in this family to be on time.', kn: 'ಸರಿಯಾದ ದಿನಕ್ಕ! ನಮ್ಮ ಮನಿತನದಾಗ ಟೈಮಿಗೆ ಬರೋದು ಇದ ಮೊದಲ ಸಲ!' }
+      return { en: "Late? I'm on Indian Standard Time.", kn: 'ತಡ? ಮದುವಿಗೆ ಹೋದಂಗ, ತಡ ಮಾಡೇ ಬರತೀನಿ!' }
     }
   }
 }

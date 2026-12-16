@@ -2,7 +2,8 @@
 // the guesses.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import type { ParentLabels } from '../settings'
-import { senderKey, type SavedEntry, type SavedName } from './group'
+import { groupBySender, senderKey, type SavedEntry, type SavedName } from './group'
+import { PROMISES } from '../lib/babyHost'
 
 // ---------------------------------------------------------------- repeats
 
@@ -10,7 +11,7 @@ import { senderKey, type SavedEntry, type SavedName } from './group'
 // Aarav and Arav, or Ishaan and Ishan, land together. Each rule folds two
 // common spellings of the same sound into one.
 export function soundKey(name: string): string {
-  return name
+  return toLatin(name.normalize('NFC'))
     .toLowerCase()
     .replace(/[^a-z]/g, '')
     .replace(/w/g, 'v') // Wihaan / Vihaan
@@ -20,6 +21,39 @@ export function soundKey(name: string): string {
     .replace(/sh/g, 's') // Ishaan / Isaan
     .replace(/(.)\1+/g, '$1') // Aarav / Arav, Anna / Ana
     .replace(/h$/g, '') // Rishabh / Rishab
+}
+
+// A rough spelling in English letters for a name typed in Kannada, so that
+// ದಿಯಾ (diyaa) and Diya land together once the rules above fold them.
+// Each consonant carries an "a" unless a vowel sign or the joining mark follows.
+const KN_VOWELS: Record<string, string> = {
+  'ಅ': 'a', 'ಆ': 'aa', 'ಇ': 'i', 'ಈ': 'ii', 'ಉ': 'u', 'ಊ': 'uu', 'ಋ': 'ru',
+  'ಎ': 'e', 'ಏ': 'e', 'ಐ': 'ai', 'ಒ': 'o', 'ಓ': 'o', 'ಔ': 'au',
+}
+const KN_SIGNS: Record<string, string> = {
+  'ಾ': 'aa', 'ಿ': 'i', 'ೀ': 'ii', 'ು': 'u', 'ೂ': 'uu', 'ೃ': 'ru',
+  'ೆ': 'e', 'ೇ': 'e', 'ೈ': 'ai', 'ೊ': 'o', 'ೋ': 'o', 'ೌ': 'au', '್': '',
+}
+const KN_CONSONANTS: Record<string, string> = {
+  'ಕ': 'k', 'ಖ': 'kh', 'ಗ': 'g', 'ಘ': 'gh', 'ಙ': 'n', 'ಚ': 'ch', 'ಛ': 'chh', 'ಜ': 'j', 'ಝ': 'jh', 'ಞ': 'n',
+  'ಟ': 't', 'ಠ': 'th', 'ಡ': 'd', 'ಢ': 'dh', 'ಣ': 'n', 'ತ': 't', 'ಥ': 'th', 'ದ': 'd', 'ಧ': 'dh', 'ನ': 'n',
+  'ಪ': 'p', 'ಫ': 'ph', 'ಬ': 'b', 'ಭ': 'bh', 'ಮ': 'm', 'ಯ': 'y', 'ರ': 'r', 'ಱ': 'r', 'ಲ': 'l', 'ವ': 'v',
+  'ಶ': 'sh', 'ಷ': 'sh', 'ಸ': 's', 'ಹ': 'h', 'ಳ': 'l', 'ೞ': 'l',
+}
+
+function toLatin(name: string): string {
+  const chars = [...name]
+  let out = ''
+  chars.forEach((c, i) => {
+    const next = chars[i + 1] ?? ''
+    if (c in KN_CONSONANTS) out += KN_CONSONANTS[c] + (next in KN_SIGNS ? '' : 'a')
+    else if (c in KN_SIGNS) out += KN_SIGNS[c]
+    else if (c in KN_VOWELS) out += KN_VOWELS[c]
+    // The nasal dot: "m" before p, ph, b, bh or m, otherwise "n" (Ananya, Shambhavi).
+    else if (c === 'ಂ') out += 'ಪಫಬಭಮ'.includes(next) && next ? 'm' : 'n'
+    else out += c
+  })
+  return out
 }
 
 export type Suggestion = { sender: string; spelling: string; gender: Sex }
@@ -217,4 +251,18 @@ export function middleGuesses(entries: SavedEntry[]): { date: Spread<string>; we
 // "1 entry", "2 entries".
 export function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
+}
+
+// ---------------------------------------------------------------- promises
+
+// "When we meet, I will...": each person's latest promise, skipping people who
+// never picked one.
+export function promisesList(entries: SavedEntry[]): Answer[] {
+  const out: Answer[] = []
+  for (const g of groupBySender(entries)) {
+    const latest = g.entries.find((e) => e.promise)
+    const promise = PROMISES.find((p) => p.value === latest?.promise)
+    if (promise && latest) out.push({ sender: g.displayName, text: promise.text, created_at: latest.created_at })
+  }
+  return out
 }

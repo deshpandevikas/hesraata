@@ -13,8 +13,7 @@ Built to production standard in a public repo with no personal details: family n
 
 ## Data
 - Visitors save through one database function that writes the entry and its names together, all or nothing; they cannot write to the tables directly.
-- Two tables: submissions (one row per sender: meaning, do-not-use, guesses, advice, notes) and names (one row per name: boy or girl, name as typed, star).
-- Repeats view groups names that sound alike ("Aarav", "Arav") and shows each person's exact spelling. Names are always saved exactly as typed. Ticking "no idea" for both boy and girl is allowed, so someone can just play the guessing game. Same sender means the same name, ignoring capitals and extra spaces.
+- Two tables: submissions (one row per sender: meaning, do-not-use, guesses, advice, notes) and names (one row per name: boy or girl, name as typed, star). Repeats view groups names that sound alike ("Aarav", "Arav") and shows each person's exact spelling. Names are always saved exactly as typed. Ticking "no idea" for both boy and girl is allowed, so someone can just play the guessing game. Same sender means the same name, ignoring capitals and extra spaces.
 
 ## Security
 - Admin login uses Supabase Auth (email and password). Two accounts made by hand, public signup turned off. No password in page code.
@@ -31,22 +30,24 @@ Built to production standard in a public repo with no personal details: family n
 - TypeScript, Vite (build tool) and Supabase's library. Vitest for tests, against a local Supabase run in OrbStack. Hosted on Vercel, deployed from GitHub. GitHub Actions runs all tests on each push.
 
 ## Slices
-1. Database: tables and rules, as one SQL file. Check that a visitor can insert but cannot read. Tests run on GitHub on each push, plus the weekly keep-alive job.
-2. Public form with countdown, closed state, thank-you and prediction card.
+1. Database: tables and rules, as one SQL file. Check that a visitor can insert but cannot read. Tests run on GitHub on each push, plus the weekly keep-alive job. 2. Public form with countdown, closed state, thank-you and prediction card.
 3. Private page: login, list, stars, notes, starred filter, download everything. Later made compact: names as tap-to-star chips, notes behind "+ note", cards in columns on a laptop, one box per person who sent more than once, log in with a short name (changes existing code).
 4. Private views: repeats, "do not use", advice, guesses. Later: 3 tabs (People, one card per person with names and guesses and a shortlist; Guesses with a verdict and "who guessed closest"; Notes) (changes existing code).
-5. Print keepsake page.
-6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, the Shakespeare line, one rotating line, fixed keepsake line.
-7. README (screenshots, how it is secured) and DEPLOY.md: step by step for Supabase and Vercel, where each key goes.
-8. Design polish: a private preview page with design directions to open on the phone (four made, C picked: Ilkal and Kasuti), then apply it.
-9. More guesses: first word (Amma or Appa), hair, day or night birth, who will spoil the baby more (changes existing code).
+5. Print keepsake page. 6. Thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, the Shakespeare line, one rotating line, fixed keepsake line. 7. README and DEPLOY.md (Supabase and Vercel step by step). 8. Design polish: Ilkal and Kasuti, picked from four previews on the phone. 9. More guesses: first word (Amma or Appa), hair, day or night birth, who will spoil the baby more (changes existing code).
+10. The baby hosts the page, all of slices 10 to 13 as one commit on the live site, cut back if too much. Three new optional one-tap answers saved through submit_entry: what the baby calls them (Ajja, Ajji, Muttajja, Muttajji, Kaka, Kaku, Maushi, Mama, Mami, Atya, Anna, Akka, Uncle, Aunty), whose side (mom, dad, Both) and a promise. A new send from the same person is its own card inside their box with its own answers; side counts and the side comparison use their latest send. Kannada names need a higher length limit, added in the same database change. The relation chips must fit three rows on a 360 px phone with 44 px taps, or the list is trimmed with us. The baby says "Hi, Ajji!"; the word replaces the first name in the thank-you heading and on the card. Private page: relation on each card, a count per side, and in "The baby is here!" which side guessed better, skipped if a side has fewer than two people (changes existing code).
+11. The baby replies to each guess in a line under that question (English only); four faces, asleep to laughing, wake up as guesses go up; "When we meet, I will..." promise (lullaby, story, piggyback ride, mischief) on the card, on the Notes tab and in the keepsake (changes existing code).
+12. Thank-you from the baby with a footprint, the Shakespeare line kept as ours, no first-photo promise; card title from guesses ("Team Girl · Night Owl"). A Kannada or English switch at the top: Kannada by default, covers every line that has both, shows English where Kannada is missing, carries from the form to the thank-you screen in the same visit, not remembered after a reload (changes existing code).
+13. Before sharing: names typed in Kannada are accepted, matched as repeats and drawn on the saved card; a test that fills in the whole form; fix the README's due date claim; a reminder to commit in early February so keep-alive keeps running.
+
+## Risks
+- Undoing the commit leaves the new columns: the old page still saves only because the new answers default to empty.
 
 ## Questions for check-in
 1. I assume sound-alike names should be grouped together in the repeats view, because spellings like "Aarav" and "Arav" are the same idea. Is that right? Confirmed.
 2. I assume a submission with "no idea" for both names is fine, because the guessing game should be open to everyone. Is that right? Confirmed.
 
 ## What I'd do next
-- A test that fills in the public form and checks all 10 guesses and the optional fields reach the save call; a real-phone check after deploy (date picker, keyboard, petals, thank-you screen).
+- A real-person test before sharing: hand a phone to the least technical relative and watch where they stop.
 
 ## Decisions
 - Admin login method | Supabase Auth, two hand-made accounts, signup off, reads limited to two emails | No password in page code and no server code to write; the database itself refuses reads | Gave up a single shared password. AI default, confirmed at check-in.
@@ -64,7 +65,7 @@ Built to production standard in a public repo with no personal details: family n
 - Both names "no idea" | Allowed | Nobody can be forced to suggest a name, and they can still join the guessing game | Some submissions will have no names.
 - Look and feel | Cream, marigold and leaf green, game card for guesses, petal shower on submit | Warm and local without baby clipart; the fun stays in small touches so the form still feels short | Gave up a plain neutral look. AI default, confirmed at check-in. (Replaced by Design look and Design colors.)
 - Repo visibility | Public repo with no personal details | Shows the work on my GitHub without sharing family details | A few more setup steps: names, dates and the admin path go in settings, admin emails in a Supabase table.
-- Repo timing | Private until the news is out, then public | The repo must not tell anyone about the baby before we do | Can't show it to anyone until then.
+- Repo timing | Private until the news is out, then public | The repo must not tell anyone about the baby before we do | Can't show it to anyone until then. (Made public before sharing the link: nobody visits the profile.)
 - Language | TypeScript | Reads as more professional and catches type mistakes before the code runs | One more dev package and a bit more code.
 - Tests on GitHub | GitHub Actions runs all tests on each push | Production standard: a broken change is caught before it goes live, and it is free for public repos | One config file to maintain.
 - Thank-you screen | Prediction card of their own guesses, no "Nth person" count | A count looks sad if few people send; the card is fun and shows nothing about anyone else | Gave up the count and its database function.
@@ -83,7 +84,7 @@ Built to production standard in a public repo with no personal details: family n
 - Nakshatra in the intro | Leave it out; mention only the expected dates | Those who follow it can work it out themselves, and it won't look odd to those who don't believe in it | People who would hold back a name over its first letter get no reassurance.
 - Due date wording | "late February or early March" instead of one date | A window is closer to the truth and matches the birth-date guess range | Slightly less precise.
 - Thank-you note | ಧನ್ಯವಾದ, one random line (village, Shakespeare, many hands), then a fixed line: one day we will tell this baby who helped | Warm and about the sender, not a lesson; shared screenshots differ a little, which is fun | Gave up the bottom card of quotes, words and proverbs, which risked sounding preachy. (Heading later changed to ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ.)
-- Thank-you languages | English and Kannada shown together, Kannada under each line | Everyone reads the note in the language they are most at home in, and screenshots carry both | A taller note above the prediction card.
+- Thank-you languages | English and Kannada shown together, Kannada under each line | Everyone reads the note in the language they are most at home in, and screenshots carry both | A taller note above the prediction card. (Replaced by Language switch.)
 - Kannada style | North Karnataka Kannada in the thank-you note | It should sound like us, not like a website | Readers from other regions may find it a little less smooth.
 - Time budget | No fixed time box | This is a personal project, so the 90-minute and 45-minute limits don't apply | Gave up the time box that forces a cut line.
 - Test focus | Skip money test cases; put first what matters most here | Nothing here involves money; the biggest risks are privacy (nobody reads others' entries) and the deadline across time zones | Gave up the standard money-first test list.
@@ -96,3 +97,14 @@ Built to production standard in a public repo with no personal details: family n
 - Simpler private page | People tab with one card per person (names and guesses together) and a starred shortlist on top; no filter buttons; date and weight as one plain line each; keepsake only in print | A person's names and guesses belong together, and fewer controls is easier to use | Gave up the starred and repeat filters, the date and weight dots, and the on-screen keepsake (replaces the filter part of "Private page tabs")
 - Shakespeare line | Always shown, plus one of the other two at random | We like that quote and want everyone to see it | Gave up a shorter note (three lines instead of two)
 - Clearer guessing game | Subtitle says the guesses are about the baby, "baby" added to three short labels, advice moved out of the game to above Send | Family said the questions were unclear; short labels keep the game quick | Gave up full-sentence questions
+- Baby host round | Build slices 10 to 13 together as one commit on the live site, try it, cut back what feels like too much | The link is not shared yet, so seeing it live is the quickest way to judge, and one commit is easy to undo | Gave up a preview link and building only the core first.
+- New questions | Three, optional, one tap each: what the baby calls them, whose side, a promise to the baby | Being called Ajji makes it personal, and the other two are fun | A longer form after feedback that it already felt long.
+- Whose side | Mom, Dad or Both; which side guessed better shown only on the private page, skipped if a side has fewer than two people | A friendly family rivalry, and nobody is singled out | Some risk of friction; "Both" may become "Friend".
+- Baby faces | Four faces that wake up as guesses go up | Looks fun; we will see it live and cut it if it is too much | Drawing four faces and a busier game card.
+- Greeting | "Hi, Ajji!" (ಹಾಯ್ ಅಜ್ಜಿ!), not Namaskara; built in, may be dropped after seeing it | Namaskara is too formal | Nothing much; it is a one-line change.
+- Promise | "When we meet, I will..." with lullaby, story, piggyback ride, mischief; no first-photo promise | A gift, not a debt, so friends can pick one too; a photo to everyone is a promise we do not want to owe | Gave up holige and the first-photo line.
+- Language switch | Kannada by default, an English button at the top, for lines that have both languages only; form labels stay English, and the ಹೆಸರಾಟ name in the top band and on the saved card stays as a logo; not remembered | Kannada and English stacked everywhere was getting out of hand | Screenshots carry one language, not both (replaces Thank-you languages).
+- Keep-alive | A reminder to make any commit in early February | The repo is public now, and GitHub stops scheduled jobs after 60 days with no commits | It is not automatic.
+- Name length | Raise the limit to 30 for every name and update the existing length test to 31 letters (changes existing code) | Names typed in Kannada need room, because each vowel sign counts as a character, and one simple rule for all names is easier to trust | Gave up the tighter 20-letter limit for English names. AI-written reason, correct it if wrong.
+- Counting guesses | The Guesses tab and the keepsake totals count each person once, by their latest guesses; cards and the keepsake list still show every send (changes existing code) | Someone who sent twice should not get two votes, and it matches who guessed closest and the side stats | Gave up counting every send. AI-written reason, correct it if wrong.
+- Baby's lines in English | The baby's replies, promise replies and thank-you line stay English, even in Kannada mode | Short playful lines read fine in English for this family, and 23 lines of dialect are a lot to get right | Gave up a fully Kannada page in Kannada mode. AI-written reason, correct it if wrong.

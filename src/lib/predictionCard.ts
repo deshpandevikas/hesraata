@@ -2,6 +2,7 @@
 import type { ParentLabels } from '../settings'
 import { longCalendarDate } from './dates'
 import type { FormValues } from './submit'
+import { PROMISES } from './babyHost'
 
 export type CardLine = { label: string; value: string }
 
@@ -16,12 +17,28 @@ export function predictionLines(form: FormValues, parents: ParentLabels): CardLi
   if (form.guessHair) lines.push({ label: 'Hair', value: form.guessHair === 'lots' ? 'Lots of hair' : 'Hardly any' })
   if (form.guessBirthTime) lines.push({ label: 'Born', value: form.guessBirthTime === 'day' ? 'In the day' : 'At night' })
   if (form.guessSpoils) lines.push({ label: 'Spoils the baby more', value: parents[form.guessSpoils] })
-  if (lines.length > 0) return lines
-
-  // No guesses: show the names they sent instead, so the card is never empty.
-  const boys = form.boyNoIdea ? [] : form.boyNames.map((n) => n.trim()).filter(Boolean)
-  const girls = form.girlNoIdea ? [] : form.girlNames.map((n) => n.trim()).filter(Boolean)
-  if (boys.length) lines.push({ label: 'Boy names', value: boys.join(', ') })
-  if (girls.length) lines.push({ label: 'Girl names', value: girls.join(', ') })
+  if (lines.length === 0) {
+    // No guesses: show the names they sent instead, so the card is never empty.
+    const boys = form.boyNoIdea ? [] : form.boyNames.map((n) => n.trim()).filter(Boolean)
+    const girls = form.girlNoIdea ? [] : form.girlNames.map((n) => n.trim()).filter(Boolean)
+    if (boys.length) lines.push({ label: 'Boy names', value: boys.join(', ') })
+    if (girls.length) lines.push({ label: 'Girl names', value: girls.join(', ') })
+  }
+  const promise = PROMISES.find((p) => p.value === form.promise)
+  if (promise) lines.push({ label: 'My promise to the baby', value: promise.short })
   return lines
+}
+
+// A fun title under their name on the card, from up to three of their
+// guesses, always in this order: "Team Girl · Night Owl · Dad's Spoiler Squad".
+export function cardTitle(form: FormValues, parents: ParentLabels): string | null {
+  const tags = [
+    form.guessSex && (form.guessSex === 'boy' ? 'Team Boy' : 'Team Girl'),
+    form.guessBirthTime && (form.guessBirthTime === 'night' ? 'Night Owl' : 'Early Bird'),
+    form.guessSpoils && `${parents[form.guessSpoils]}'s Spoiler Squad`,
+    form.guessFirstWord && (form.guessFirstWord === 'amma' ? 'Team Amma' : 'Team Appa'),
+    form.guessHair && (form.guessHair === 'lots' ? 'Comb Carrier' : 'Shampoo Saver'),
+    form.guessWeightKg !== null && Math.round(form.guessWeightKg * 1000) > 3500 && 'Heavyweight Backer',
+  ].filter((t): t is string => Boolean(t))
+  return tags.length ? tags.slice(0, 3).join(' · ') : null
 }

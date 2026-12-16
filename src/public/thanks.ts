@@ -1,9 +1,17 @@
-// The thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, the Shakespeare line, one line picked at
-// random, and a fixed line, each in English and North Karnataka Kannada. The
-// Kannada was written and checked by the parents; change it only with them.
+// The thank-you note: ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, a line from the baby signed with a
+// footprint, then the parents' lines: the Shakespeare line, one line picked at
+// random, and a fixed line. Each shows in Kannada or English, following the
+// switch at the top. The Kannada was written and checked by the parents;
+// change it only with them.
 import { h } from '../dom'
+import { langSwitch, line, type BilingualLine } from '../lib/language'
 
-export type BilingualLine = { en: string; kn: string }
+export type { BilingualLine }
+
+// From the baby. No Kannada yet, so it shows in English in both modes.
+export const BABY_THANKS: BilingualLine = {
+  en: 'Thank you for helping name me! I cannot wait to meet you.',
+}
 
 // Shown to everyone, first.
 export const SHAKESPEARE_LINE: BilingualLine = {
@@ -34,16 +42,15 @@ export const CLOSEST_LINE: BilingualLine = {
   kn: 'ಕೂಸು ಬಂದ ಮ್ಯಾಲೆ ಯಾರ ಊಹೆ ಹತ್ರ ಇತ್ತು ಅಂತ ಹೇಳ್ತೇವಿ. ನಿಮ್ದು ನೆನಪಿರಲಿ ಅಂತ ಸೇವ್ ಆರ ಮಾಡ್ಕೊಳ್ರಿ, ಇಲ್ಲಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಆರ ತಗೊಳ್ರಿ.',
 }
 
-export function bilingual(line: BilingualLine, className = ''): HTMLElement {
-  // Kannada first, like the heading and the saying on the form.
-  return h('div', { class: `bilingual ${className}`.trim() },
-    h('p', { class: 'kn', lang: 'kn', text: line.kn }),
-    h('p', { class: 'en', text: line.en }),
-  )
+// One line in the chosen language.
+export function bilingual(text: BilingualLine, className = ''): HTMLElement {
+  return line('p', { class: `bilingual ${className}`.trim() }, text)
 }
 
-// `random` is there so tests can choose which line appears.
-export function renderThanksNote(firstName: string, random: () => number = Math.random): HTMLElement {
+// `name` is what the baby calls them (or their first name). `random` is there
+// so tests can choose which line appears.
+export function renderThanksNote(name: string | BilingualLine, random: () => number = Math.random): HTMLElement {
+  const who = typeof name === 'string' ? { en: name, kn: name } : name
   const index = Math.min(ROTATING_LINES.length - 1, Math.floor(random() * ROTATING_LINES.length))
   // The greeting sits in the same red band as the form's heading, so the two
   // screens feel like one page; the note itself stays light below it.
@@ -54,13 +61,18 @@ export function renderThanksNote(firstName: string, random: () => number = Math.
         h('div', { class: 'topbar motifs' },
           h('span', { class: 'tag', lang: 'kn', text: 'ಹೆಸರಾಟ' }),
         ),
+        langSwitch(),
         h('h1', {},
-          h('span', { class: 'kn-heading', lang: 'kn', text: `ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, ${firstName}!` }),
-          h('span', { class: 'en-heading', text: `Thank you, ${firstName}!` }),
+          line('span', { class: 'kn-heading' }, { en: `Thank you, ${who.en}!`, kn: `ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, ${who.kn}!` }),
         ),
       ),
     ),
     h('div', { class: 'thanks-body' },
+      h('div', { class: 'baby-note' },
+        h('img', { src: '/baby-laughing.svg', alt: '', width: 44, height: 44 }),
+        h('div', { class: 'bubble' }, line('p', {}, BABY_THANKS)),
+      ),
+      h('img', { class: 'footprints', src: '/footprints.svg', alt: 'Signed with a footprint', width: 40, height: 30 }),
       bilingual(SHAKESPEARE_LINE),
       bilingual(ROTATING_LINES[index]),
       bilingual(FIXED_LINE),

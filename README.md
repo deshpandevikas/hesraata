@@ -64,8 +64,9 @@ More details:
 - A hidden honeypot field catches simple spam bots.
 - The deadline is checked against the server's clock when someone presses Send,
   not just the phone's.
-- Only the public key is used in the browser. Personal details (names, due date,
-  admin path) come from environment variables, so none are in this repo.
+- Only the public key is used in the browser. Names and the admin path come from
+  environment variables, so none are in this repo. The due date comes from one
+  too, but src/settings.ts has a fallback date and season that are in the repo.
 
 The privacy rules have their own tests that run against a real local database,
 including a test that fails if a visitor can read any entry.

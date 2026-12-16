@@ -4,6 +4,7 @@ import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry, SavedName, SenderGroup } from './group'
 import { soundKey } from './views'
+import { PROMISES, RELATIONS } from '../lib/babyHost'
 
 export type EntryActions = {
   onStar: (name: SavedName, starred: boolean) => void
@@ -93,10 +94,13 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
       ? h('ul', { class: 'chips' }, ...entry.names.map((n) => nameChip(n, actions)))
       : h('p', { class: 'muted', text: 'No names, just guesses.' }),
     h('dl', { class: 'details' },
+      detail('Baby calls them', RELATIONS.find((r) => r.value === entry.relation)?.en),
+      detail('Side', entry.side && (entry.side === 'both' ? 'Both sides' : `${parents[entry.side]}'s side`)),
       detail('Meaning', entry.meaning),
       detail('Do not use', entry.do_not_use),
       detail('Advice', entry.advice),
       detail('Guesses', guesses),
+      detail('Promise', PROMISES.find((p) => p.value === entry.promise)?.text),
     ),
     addNote,
     notes,

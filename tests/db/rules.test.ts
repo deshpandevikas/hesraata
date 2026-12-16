@@ -121,12 +121,12 @@ describe('saving entries', () => {
     expect(after.names[0].name).toBe('Rohan')
   })
 
-  it('a name over 20 letters is refused, and nothing from that entry is saved', async () => {
+  it('a name over 30 letters is refused, and nothing from that entry is saved', async () => {
     const sender = uniqueSender('Long')
     const sent = await submitEntry(visitor(), {
       sender_name: sender,
       boy_names: ['Aarav'],
-      girl_names: ['A'.repeat(21)],
+      girl_names: ['A'.repeat(31)],
     })
     expect(sent.error).not.toBeNull()
     expect(await savedEntry(sender)).toHaveLength(0)

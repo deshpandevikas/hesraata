@@ -1,15 +1,18 @@
 // "Save my card": draws the prediction card as a picture with plain canvas
 // code (no library), then opens the phone's share sheet so it can go straight
 // to WhatsApp or Photos. Where sharing files is not possible, it downloads.
-import { predictionLines, type CardLine } from '../lib/predictionCard'
+import { cardTitle, predictionLines, type CardLine } from '../lib/predictionCard'
+import { callName } from '../lib/babyHost'
 import type { FormValues } from '../lib/submit'
 import type { ParentLabels } from '../settings'
 
-export type CardContent = { title: string; lines: CardLine[]; footer: string }
+// subtitle: the fun title from their guesses, like "Team Girl · Night Owl".
+export type CardContent = { title: string; subtitle: string | null; lines: CardLine[]; footer: string }
 
 // What goes on the picture: their names first, then their guesses.
 export function cardContent(form: FormValues, parents: ParentLabels, familyName: string): CardContent {
-  const firstName = form.senderName.trim().split(/\s+/)[0]
+  // What the baby calls them, if they picked it; otherwise their first name.
+  const who = callName(form.relation, form.senderName.trim().split(/\s+/)[0]).en
   const guesses = predictionLines(form, parents)
   // With no guesses, predictionLines already lists the names; don't repeat them.
   const onlyNames = guesses.length > 0 && guesses[0].label.endsWith('names')
@@ -21,7 +24,8 @@ export function cardContent(form: FormValues, parents: ParentLabels, familyName:
     if (girls.length) names.push({ label: 'Girl names', value: girls.join(', ') })
   }
   return {
-    title: `${firstName}'s ${onlyNames ? 'ideas' : 'predictions'}`,
+    title: `${who}'s ${onlyNames ? 'ideas' : 'predictions'}`,
+    subtitle: cardTitle(form, parents),
     lines: [...names, ...guesses],
     footer: `Baby ${familyName}, coming soon`,
   }
@@ -86,7 +90,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
 // Draws the card, like the one on screen: pale green with a green stitched
 // border and a red temple-tooth edge.
 export async function drawCard(content: CardContent): Promise<Blob> {
-  await document.fonts.load(`800 40px ${FONT}`).catch(() => {})
+  // Name the Kannada letters too, so a name typed in Kannada draws in our font.
+  await document.fonts.load(`800 40px ${FONT}`, 'Aa ಹೆಸರಾಟ').catch(() => {})
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('No canvas')
@@ -95,7 +100,11 @@ export async function drawCard(content: CardContent): Promise<Blob> {
   ctx.font = `700 38px ${FONT}`
   const rows = content.lines.map((l) => ({ label: l.label, value: wrap(ctx, l.value, WIDTH - PAD * 2 - 360) }))
   const rowHeights = rows.map((r) => Math.max(1, r.value.length) * 50 + 34)
-  const height = 60 + 140 + rowHeights.reduce((a, b) => a + b, 0) + 150
+  // The fun title wraps onto more lines if a parent's name is long.
+  ctx.font = `700 40px ${FONT}`
+  const subtitle = content.subtitle ? wrap(ctx, content.subtitle, WIDTH - PAD * 2) : []
+  const top = 60 + 140 + subtitle.length * 54
+  const height = top + rowHeights.reduce((a, b) => a + b, 0) + 150
   canvas.width = WIDTH
   canvas.height = height
 
@@ -123,8 +132,11 @@ export async function drawCard(content: CardContent): Promise<Blob> {
   ctx.textBaseline = 'alphabetic'
   ctx.font = `800 64px ${FONT}`
   ctx.fillText(content.title, PAD, 60 + 90)
+  ctx.font = `700 40px ${FONT}`
+  ctx.fillStyle = COLORS.red
+  subtitle.forEach((part, i) => ctx.fillText(part, PAD, 60 + 150 + i * 54))
 
-  let y = 60 + 140
+  let y = top
   rows.forEach((row, i) => {
     ctx.font = `400 38px ${FONT}`
     ctx.fillStyle = COLORS.muted

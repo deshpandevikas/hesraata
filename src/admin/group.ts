@@ -1,5 +1,6 @@
 // Shapes the saved entries for the private page.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
+import type { BabyPromise, Relation, Side } from '../lib/babyHost'
 
 export type SavedName = { id: string; gender: Sex; name: string; starred: boolean }
 
@@ -19,6 +20,10 @@ export type SavedEntry = {
   guess_hair?: Hair | null
   guess_birth_time?: BirthTime | null
   guess_spoils?: Parent | null
+  // Added in slice 10.
+  relation?: Relation | null
+  side?: Side | null
+  promise?: BabyPromise | null
   advice: string | null
   notes: string
   names: SavedName[]

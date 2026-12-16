@@ -561,12 +561,6 @@ span.chat-face {
   font-weight: 600;
 }
 
-.bubble .bubble-en {
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 500;
-}
-
 .send {
   position: relative;
   width: 100%;
@@ -615,12 +609,6 @@ span.chat-face {
 
 .thanks-rest .closest {
   text-align: center;
-}
-
-/* The closing line is a quiet footnote: both languages in soft grey. */
-.bilingual.closest .kn {
-  color: var(--muted);
-  font-weight: 500;
 }
 
 .thanks-body .bilingual:last-child {
@@ -1345,12 +1333,6 @@ span.chat-face {
   line-height: 1.3;
 }
 
-.en-heading {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
-}
-
 /* The note under the band: a soft letter card, the same width as the
    prediction card below it, with a row of colored cross stitches on top. */
 .thanks-body {
@@ -1379,16 +1361,6 @@ span.chat-face {
 
 .bilingual p {
   margin: 0;
-}
-
-.bilingual .kn {
-  color: var(--leaf);
-  font-weight: 500;
-  line-height: 1.6;
-}
-
-.bilingual .en {
-  margin-top: 0.25rem;
 }
 
 .closest {
@@ -1433,4 +1405,133 @@ span.chat-face {
     columns: 2;
     column-gap: 2rem;
   }
+}
+
+/* ---------------------------------------------------------------- the baby hosts the page */
+
+/* The Kannada or English switch, top right of the red band. */
+.band-inner {
+  position: relative;
+}
+
+.lang-switch {
+  position: absolute;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* What the baby will call you: many small buttons that wrap. */
+.chips .pills {
+  gap: 0.3rem;
+}
+
+.chips .pill {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding: 0 0.45rem;
+  border-width: 1.5px;
+  font-size: 0.85rem;
+}
+
+.side .pill {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The baby's hello once a relation is picked. */
+.baby-hello {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.4rem 0 1.25rem;
+  color: var(--leaf);
+  font-weight: 700;
+}
+
+.baby-hello::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: url('/baby-smiling.svg') center / contain no-repeat;
+}
+
+/* The baby's reply under a question. */
+.baby-says {
+  margin: 0.45rem 0 0;
+  color: var(--leaf);
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.baby-says::before {
+  content: '👶 ';
+  font-style: normal;
+}
+
+.quick-grid .field {
+  flex-wrap: wrap;
+}
+
+.quick-grid .baby-says {
+  flex: 0 0 100%;
+  margin-top: 0;
+}
+
+/* The counter with the baby waking up beside it. */
+.game-count {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.8rem 0.2rem 0.3rem;
+}
+
+.baby-mood {
+  display: block;
+}
+
+/* The promise: four answers, two to a row. */
+.promise .pill {
+  flex: 1 1 40%;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+}
+
+/* The thank-you: the baby's line, signed with a footprint. */
+.baby-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.baby-note img {
+  flex: none;
+}
+
+.footprints {
+  display: block;
+  margin: 0.4rem 0 1.25rem auto;
+}
+
+.prediction-tags {
+  margin: -0.4rem 0 0.8rem;
+  color: var(--red);
+  font-weight: 800;
+}
+
+.side-result {
+  font-weight: 700;
+  color: var(--leaf);
 }

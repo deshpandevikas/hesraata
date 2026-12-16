@@ -91,8 +91,9 @@ describe('more guesses', () => {
   it('the keepsake shows the tallies for the new questions', () => {
     const page = renderKeepsake(
       [
-        saved({ guess_first_word: 'amma', guess_hair: 'lots', guess_birth_time: 'night', guess_spoils: 'dad' }),
-        saved({ guess_first_word: 'appa', guess_birth_time: 'night' }),
+        // Two different people: the keepsake counts each person once.
+        saved({ sender_name: 'Asha', guess_first_word: 'amma', guess_hair: 'lots', guess_birth_time: 'night', guess_spoils: 'dad' }),
+        saved({ sender_name: 'Ravi', guess_first_word: 'appa', guess_birth_time: 'night' }),
       ],
       labels,
     )

@@ -8,5 +8,6 @@ export const DEADLINE_TIME_ZONE = 'America/Los_Angeles'
 // Most names a person can add for each of boy and girl.
 export const MAX_NAMES_PER_SIDE = 3
 
-// Longest suggested name, matching the database rule.
-export const MAX_NAME_LENGTH = 20
+// Longest suggested name, matching the database rule. Kannada counts each
+// vowel sign and joining mark as a character, so this is roomier than English needs.
+export const MAX_NAME_LENGTH = 30

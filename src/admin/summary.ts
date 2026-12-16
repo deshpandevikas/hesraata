@@ -4,8 +4,9 @@ import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
 import { renderClosest } from './closestView'
+import { latestGuesses, sideCounts } from './closest'
 import { renderKeepsake } from './keepsake'
-import { adviceList, doNotUseList, familyVerdict, guessTallies, middleGuesses, type Answer } from './views'
+import { adviceList, doNotUseList, familyVerdict, guessTallies, middleGuesses, promisesList, type Answer } from './views'
 
 const kg = (n: number) => `${Number(n.toFixed(2))} kg`
 
@@ -37,10 +38,13 @@ function middleLine(label: string, middle: string, first: string, last: string):
 }
 
 export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTMLElement {
-  const v = familyVerdict(entries, parents)
+  // Count each person once, by their latest guesses.
+  const latest = latestGuesses(entries)
+  const v = familyVerdict(latest, parents)
   if (v.guessers === 0) return h('div', {}, empty('No guesses yet.'), renderClosest(entries, parents))
-  const t = guessTallies(entries)
-  const m = middleGuesses(entries)
+  const t = guessTallies(latest)
+  const m = middleGuesses(latest)
+  const sides = sideCounts(entries)
   return h('div', { class: 'guesses' },
     h('section', { class: 'verdict' },
       h('p', { class: 'verdict-kicker', text: `${v.guessers} ${v.guessers === 1 ? 'person has' : 'people have'} guessed` }),
@@ -55,6 +59,8 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
       tug('First word', 'Amma', t.firstWord.amma, 'Appa', t.firstWord.appa),
       tug('Stricter', parents.mom, t.stricter.mom, parents.dad, t.stricter.dad),
       tug('Spoils the baby', parents.mom, t.spoils.mom, parents.dad, t.spoils.dad),
+      // People, not guesses: which side of the family has sent in.
+      tug(`People from each side${sides.both ? ` (${sides.both} from both)` : ''}`, `${parents.mom}'s`, sides.mom, `${parents.dad}'s`, sides.dad),
       m.date && middleLine('Birth date, middle guess', longCalendarDate(m.date.middle), longCalendarDate(m.date.first), longCalendarDate(m.date.last)),
       m.weight && middleLine('Weight, middle guess', kg(m.weight.middle), kg(m.weight.first), kg(m.weight.last)),
     ),
@@ -82,6 +88,7 @@ export function renderNotes(entries: SavedEntry[], parents: ParentLabels, onDown
     h('div', { class: 'no-print' },
       answerList('Please do not use', doNotUseList(entries), 'Nobody has warned us off a name yet.'),
       answerList('Advice for us', adviceList(entries), 'No advice yet.'),
+      answerList('Promises to the baby', promisesList(entries), 'No promises yet.'),
       h('div', { class: 'notes-buttons' }, print, download),
     ),
     h('div', { class: 'print-only' }, renderKeepsake(entries, parents)),

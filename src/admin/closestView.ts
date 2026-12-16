@@ -5,7 +5,7 @@ import { h, clear } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { rankGuesses, type BabyResult } from './closest'
+import { rankGuesses, sideComparison, type BabyResult } from './closest'
 
 const STORE = 'hesraata-baby-result'
 
@@ -88,12 +88,14 @@ export function renderClosest(entries: SavedEntry[], parents: ParentLabels): HTM
       result.weightKg !== undefined && `${Number(result.weightKg.toFixed(2))} kg`,
     ].filter(Boolean).join(', ')
     const top = ranked.filter((r) => r.rank <= 3)
+    const sides = sideComparison(entries, result, parents)
     box.append(
       h('div', { class: 'card prediction winners' },
         h('h2', { class: 'prediction-title', text: 'Who guessed closest' }),
         known && h('p', { class: 'winners-baby', text: `It's ${known}!` }),
         h('dl', {}, ...top.map((r) => h('div', { class: 'prediction-line' }, h('dt', { text: `${PLACES[r.rank - 1]}  ${r.sender}` }), h('dd', { text: `${r.points} points` })))),
       ),
+      h('p', { class: 'side-result', text: sides ?? '', hidden: !sides }),
       h('p', { class: 'muted', text: 'Screenshot the card above to share it. Everyone:' }),
       h('ol', { class: 'plain-list ranking' },
         ...ranked.map((r) => h('li', {}, h('strong', { text: `${r.sender}: ${r.points}` }), r.notes.length ? ` (${r.notes.join(', ')})` : '')),

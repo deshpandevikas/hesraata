@@ -2,6 +2,7 @@
 // whether to send it at all.
 import { DEADLINE } from '../config'
 import { isOpen } from './deadline'
+import type { BabyPromise, Relation, Side } from './babyHost'
 
 export type Parent = 'mom' | 'dad'
 export type Sex = 'boy' | 'girl'
@@ -28,6 +29,10 @@ export type FormValues = {
   guessHair?: Hair | null
   guessBirthTime?: BirthTime | null
   guessSpoils?: Parent | null
+  // Added in slice 10; missing means not picked.
+  relation?: Relation | null
+  side?: Side | null
+  promise?: BabyPromise | null
   advice: string
   // The hidden field. People never see it; spam bots fill it in.
   honeypot: string
@@ -50,6 +55,9 @@ export type Entry = {
   guess_hair: Hair | null
   guess_birth_time: BirthTime | null
   guess_spoils: Parent | null
+  relation: Relation | null
+  side: Side | null
+  promise: BabyPromise | null
 }
 
 export type SendResult = 'sent' | 'closed' | 'error'
@@ -87,6 +95,9 @@ export function buildEntry(form: FormValues): Entry {
     guess_hair: form.guessHair ?? null,
     guess_birth_time: form.guessBirthTime ?? null,
     guess_spoils: form.guessSpoils ?? null,
+    relation: form.relation ?? null,
+    side: form.side ?? null,
+    promise: form.promise ?? null,
   }
 }
 

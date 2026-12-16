@@ -4,7 +4,9 @@ import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { adviceList, count, doNotUseList, guessTallies } from './views'
+import { adviceList, count, doNotUseList, guessTallies, promisesList } from './views'
+import { latestGuesses } from './closest'
+import { RELATIONS } from '../lib/babyHost'
 
 function oldestFirst(entries: SavedEntry[]): SavedEntry[] {
   return [...entries].sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -31,7 +33,8 @@ function keepsakeEntry(e: SavedEntry, parents: ParentLabels): HTMLElement {
   const girls = e.names.filter((n) => n.gender === 'girl').map((n) => n.name)
   const guesses = guessLine(e, parents)
   return h('article', { class: 'ks-entry' },
-    h('h3', { text: e.sender_name }),
+    // With what the baby will call them, if they picked it: "Asha (Maushi)".
+    h('h3', { text: [e.sender_name, RELATIONS.find((r) => r.value === e.relation)?.en].filter(Boolean).join(' (') + (e.relation ? ')' : '') }),
     boys.length > 0 && h('p', {}, h('span', { class: 'ks-label', text: 'Boy ' }), boys.join(', ')),
     girls.length > 0 && h('p', {}, h('span', { class: 'ks-label', text: 'Girl ' }), girls.join(', ')),
     e.meaning && h('p', { class: 'ks-meaning', text: e.meaning }),
@@ -43,7 +46,9 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
   const all = oldestFirst(entries)
   const avoid = doNotUseList(all)
   const advice = adviceList(all)
-  const t = guessTallies(all)
+  const promises = promisesList(all)
+  // Each person once, by their latest guesses, like the Guesses tab.
+  const t = guessTallies(latestGuesses(all))
 
   return h('div', { class: 'keepsake' },
     h('header', { class: 'ks-head' },
@@ -61,6 +66,11 @@ export function renderKeepsake(entries: SavedEntry[], parents: ParentLabels): HT
       h('section', { class: 'ks-section' },
         h('h2', { text: 'Advice for your parents' }),
         h('ul', {}, ...advice.map((a) => h('li', {}, `"${a.text}" `, h('span', { class: 'muted', text: `from ${a.sender}` })))),
+      ),
+    promises.length > 0 &&
+      h('section', { class: 'ks-section' },
+        h('h2', { text: 'Promises to you' }),
+        h('ul', {}, ...promises.map((p) => h('li', {}, `${p.sender} will ${p.text}.`))),
       ),
     h('section', { class: 'ks-section' },
       h('h2', { text: 'What everyone guessed' }),

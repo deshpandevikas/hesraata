@@ -145,16 +145,17 @@ function nameSide(side: Sex): NameSide {
 
 // Buttons. Tap one to pick it, tap it again to un-pick. `className` styles
 // the group, like 'chips' for many small buttons. `reply`, if given, is what
-// the baby says under the question about the answer picked.
+// the baby says under the question about the answer picked; `unpicked` is
+// what it says if they pick and then un-pick (nothing, if not given).
 function choice<T extends string>(
   question: string,
   options: { value: T; label: string }[],
-  { className = 'field', reply }: { className?: string; reply?: (value: T) => BilingualLine } = {},
+  { className = 'field', reply, unpicked }: { className?: string; reply?: (value: T) => BilingualLine; unpicked?: BilingualLine } = {},
 ) {
   let value: T | null = null
   let touched = false
   const said = h('p', { class: 'baby-says', hidden: true })
-  const update = liveText(said, () => (!reply || !touched ? null : value ? reply(value) : DEFAULT_REPLY))
+  const update = liveText(said, () => (!reply || !touched ? null : value ? reply(value) : (unpicked ?? null)))
   const onChange: (() => void)[] = []
   const buttons = options.map((o) => {
     const b = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: o.label })
@@ -224,7 +225,9 @@ function weightSlider() {
 // ---------------------------------------------------------------- views
 
 function formView(app: HTMLElement): HTMLElement {
-  const senderName = h('input', { type: 'text', id: 'sender', required: true, maxlength: 50, autocomplete: 'name', autocapitalize: 'words' })
+  // At least one letter that is not a space, so "   " is caught here with a
+  // clear message instead of failing at the database.
+  const senderName = h('input', { type: 'text', id: 'sender', required: true, maxlength: 50, pattern: '.*\\S.*', title: 'Please type your name', autocomplete: 'name', autocapitalize: 'words' })
   const boys = nameSide('boy')
   const girls = nameSide('girl')
   const meaning = h('textarea', { id: 'meaning', rows: 2, maxlength: 500 })
@@ -235,7 +238,7 @@ function formView(app: HTMLElement): HTMLElement {
     { value: 'dad', label: settings.dadName },
   ]
   // What the baby says back to each guess.
-  const replyTo = (question: Question) => ({ reply: (value: string) => babyReply(question, value, settings.dueDate) })
+  const replyTo = (question: Question) => ({ reply: (value: string) => babyReply(question, value, settings.dueDate), unpicked: DEFAULT_REPLY })
 
   // What the baby will call them. Picking one makes the baby say hi.
   const relation = choice<Relation>('What will I call you?', RELATIONS.map((r) => ({ value: r.value, label: r.en })), { className: 'field chips' })

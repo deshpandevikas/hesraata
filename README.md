@@ -87,6 +87,8 @@ npm run db:start            # starts a local Supabase in Docker and applies the 
 cp .env.example .env.local  # then fill it in; `npx supabase status` shows the local URL and anon key
 npm run dev                 # http://localhost:5173
 npm test                    # all tests: database rules and page logic
+npx playwright install chromium  # once, for the browser test
+npm run e2e                 # a real browser fills in the whole form and checks the private page
 ```
 
 ## Project layout

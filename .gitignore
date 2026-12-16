@@ -10,3 +10,7 @@ supabase/.branches/
 
 # Queries saved by Supabase Studio on this machine
 supabase/snippets/
+
+# Playwright reports and failure screenshots
+test-results/
+playwright-report/

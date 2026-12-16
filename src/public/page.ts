@@ -181,7 +181,7 @@ function babySays(get: () => string | number | null, question: Question) {
   const el = h('p', { class: 'baby-says', hidden: true })
   const update = liveText(el, () => {
     const answer = get()
-    return answer === null || answer === '' ? null : babyReply(question, answer, parentLabels, settings.dueDate)
+    return answer === null || answer === '' ? null : babyReply(question, answer, settings.dueDate)
   })
   return { el, update }
 }
@@ -235,7 +235,7 @@ function formView(app: HTMLElement): HTMLElement {
     { value: 'dad', label: settings.dadName },
   ]
   // What the baby says back to each guess.
-  const replyTo = (question: Question) => ({ reply: (value: string) => babyReply(question, value, parentLabels, settings.dueDate) })
+  const replyTo = (question: Question) => ({ reply: (value: string) => babyReply(question, value, settings.dueDate) })
 
   // What the baby will call them. Picking one makes the baby say hi.
   const relation = choice<Relation>('What will I call you?', RELATIONS.map((r) => ({ value: r.value, label: r.en })), { className: 'field chips' })

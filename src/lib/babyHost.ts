@@ -30,10 +30,10 @@ export type BabyPromise = 'lullaby' | 'story' | 'piggyback' | 'mischief'
 // chip: the button. text: after "When we meet, I will...", for the private
 // page. short: for the card. reply: what the baby says back.
 export const PROMISES: { value: BabyPromise; chip: string; text: string; short: string; reply: BilingualLine }[] = [
-  { value: 'lullaby', chip: 'Sing you a lullaby', text: 'sing you a lullaby', short: 'a lullaby', reply: { en: 'A lullaby! I will try to stay awake for the end.' } },
-  { value: 'story', chip: 'Tell you a story', text: 'tell you a story', short: 'a story', reply: { en: 'A story! I will remember. I have a very good memory.' } },
-  { value: 'piggyback', chip: 'Give you a piggyback ride', text: 'give you a piggyback ride', short: 'a piggyback ride', reply: { en: 'A piggyback ride! I am already practicing holding on.' } },
-  { value: 'mischief', chip: 'Teach you some mischief', text: 'teach you some mischief', short: 'some mischief', reply: { en: 'Some mischief! This one stays between us.' } },
+  { value: 'lullaby', chip: 'Sing you a lullaby', text: 'sing you a lullaby', short: 'a lullaby', reply: { en: "A lullaby? If I fall asleep halfway, that's a compliment." } },
+  { value: 'story', chip: 'Tell you a story', text: 'tell you a story', short: 'a story', reply: { en: 'A story! With sound effects, please.' } },
+  { value: 'piggyback', chip: 'Give you a piggyback ride', text: 'give you a piggyback ride', short: 'a piggyback ride', reply: { en: "Piggyback! I'll hold on tight. Mostly to your hair." } },
+  { value: 'mischief', chip: 'Teach you some mischief', text: 'teach you some mischief', short: 'some mischief', reply: { en: 'Mischief! Shh, Amma and Appa are reading this.' } },
 ]
 
 const relationWord = (r: Relation) => RELATIONS.find((x) => x.value === r)!

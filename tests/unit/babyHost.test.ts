@@ -79,13 +79,13 @@ describe('the baby answers every guess', () => {
   it('has an English line for every question and answer, so the reply is never blank', () => {
     expect(ALL_ANSWERS.length).toBeGreaterThan(15)
     for (const [question, answer] of ALL_ANSWERS) {
-      const line = babyReply(question, answer, parents, due)
+      const line = babyReply(question, answer, due)
       expect(line.en.trim(), `${question} = ${answer}`).not.toBe('')
     }
   })
 
   it('picks the weight and date lines at their edges', () => {
-    const say = (q: 'weight' | 'date', a: number | string) => babyReply(q, a, parents, due).en
+    const say = (q: 'weight' | 'date', a: number | string) => babyReply(q, a, due).en
     expect(say('weight', 2.7)).toBe(say('weight', 2.0))
     expect(say('weight', 2.8)).not.toBe(say('weight', 2.7))
     expect(say('weight', 3.5)).toBe(say('weight', 2.8))
@@ -93,6 +93,16 @@ describe('the baby answers every guess', () => {
     expect(say('date', '2027-02-28')).toContain('Early')
     expect(say('date', '2027-03-01')).toContain('on time')
     expect(say('date', '2027-03-02')).toContain('Late')
+  })
+
+  it('calls the parents Amma and Appa, never by name', () => {
+    expect(babyReply('looksLike', 'mom', due).en).toContain('Amma')
+    expect(babyReply('spoils', 'dad', due).en).toContain('Appa')
+    for (const [question, answer] of ALL_ANSWERS) {
+      const line = babyReply(question, answer, due).en
+      expect(line).not.toContain('Mom')
+      expect(line).not.toContain('Dad')
+    }
   })
 })
 

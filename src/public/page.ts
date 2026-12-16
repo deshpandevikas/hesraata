@@ -3,7 +3,7 @@ import { h, clear } from '../dom'
 import { DEADLINE, MAX_NAME_LENGTH, MAX_NAMES_PER_SIDE } from '../config'
 import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
 import { shiftCalendarDate } from '../lib/dates'
-import { babyMood, guessProgress, type Mood } from '../lib/guessProgress'
+import { babyMood, guessesDone, guessProgress, type Mood } from '../lib/guessProgress'
 import { cardTitle, predictionLines } from '../lib/predictionCard'
 import { callName, greeting, PROMISES, RELATIONS, type BabyPromise, type Relation, type Side } from '../lib/babyHost'
 import { babyReply, DEFAULT_REPLY, type Question } from '../lib/babyReplies'
@@ -196,7 +196,7 @@ const MOOD_LABEL: Record<Mood, string> = {
 }
 function babyFace(): { el: HTMLImageElement; show: (mood: Mood) => void } {
   for (const mood of Object.keys(MOOD_LABEL)) new Image().src = `/baby-${mood}.svg`
-  const el = h('img', { class: 'baby-mood', width: 36, height: 36 })
+  const el = h('img', { class: 'baby-mood', width: 60, height: 60 })
   const show = (mood: Mood) => {
     el.src = `/baby-${mood}.svg`
     el.alt = MOOD_LABEL[mood]
@@ -282,12 +282,14 @@ function formView(app: HTMLElement): HTMLElement {
   ]
   const face = babyFace()
   const count = h('span', { role: 'status', text: guessProgress(answers()) })
-  const counter = h('div', { class: 'game-count' }, face.el, count)
+  const counter = h('div', { class: 'game-count', 'data-mood': 'asleep' }, face.el, count)
   const updateCounter = () => {
     const all = answers()
+    const mood = babyMood(guessesDone(all), all.length)
     count.textContent = guessProgress(all)
-    counter.classList.toggle('done', count.textContent.startsWith('All'))
-    face.show(babyMood(all.filter((a) => a !== null && a !== '').length, all.length))
+    // The counter's color changes with the baby's mood.
+    counter.dataset.mood = mood
+    face.show(mood)
     weightSays.update()
     dateSays.update()
   }

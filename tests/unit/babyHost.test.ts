@@ -108,8 +108,8 @@ describe('the baby answers every guess', () => {
 
 describe('the baby wakes up as they play', () => {
   it('shows the right face at each count, going up and coming back down', () => {
-    const faces = [0, 2, 3, 5, 6, 8, 9, 8, 5, 2].map((done) => babyMood(done, 9))
-    expect(faces).toEqual(['asleep', 'asleep', 'peeking', 'peeking', 'smiling', 'smiling', 'laughing', 'smiling', 'peeking', 'asleep'])
+    const faces = [0, 1, 4, 5, 8, 9, 8, 4, 0].map((done) => babyMood(done, 9))
+    expect(faces).toEqual(['asleep', 'peeking', 'peeking', 'smiling', 'smiling', 'laughing', 'smiling', 'peeking', 'asleep'])
   })
 })
 

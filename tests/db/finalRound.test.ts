@@ -23,17 +23,21 @@ afterAll(async () => {
 // Runs SQL on the local database as its owner. The block always ends by
 // raising "result:<value>", which undoes everything it did, so other tests
 // running at the same time never see its rows.
+// It runs psql inside the local database's own container, which works the
+// same on a laptop and on GitHub.
 function localSqlResult(sql: string): string {
+  const container = execFileSync('docker', ['ps', '--filter', 'name=supabase_db_', '--format', '{{.Names}}']).toString().trim().split('\n')[0]
+  if (!container) throw new Error('the local database is not running (npm run db:start)')
   // Passed as an argument, not through a shell, so $$ stays as written.
-  // The raised error makes the command exit with a failure; its output still
-  // holds the result.
-  let out: string
+  // The raised error makes psql fail, and its message holds the result.
+  let out = ''
   try {
-    out = execFileSync('npx', ['supabase', 'db', 'query', sql], { stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+    execFileSync('docker', ['exec', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-tAc', sql], { stdio: ['ignore', 'pipe', 'pipe'] })
   } catch (error) {
-    out = String((error as { stdout?: Buffer }).stdout ?? '')
+    const e = error as { stdout?: Buffer; stderr?: Buffer }
+    out = `${e.stdout ?? ''}${e.stderr ?? ''}`
   }
-  const match = out.match(/result:([^"]*)/)
+  const match = out.match(/result:(\S+)/)
   if (!match) throw new Error(`no result in: ${out}`)
   return match[1]
 }

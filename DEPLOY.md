@@ -89,6 +89,7 @@ your two login names, and the admin page path you choose.
    | `VITE_DUE_WINDOW` | when the baby is expected, in words: `late February or early March` |
    | `VITE_DUE_DATE` | due date as `2027-03-01` (only limits the birth-date guesses) |
    | `VITE_ADMIN_PATH` | your private page address, starting with `/`, like `/mango-tree-quiet-river`. Make up a few random words. Put it in your note. |
+   | `VITE_SITE_URL` | the site's own address with `https://` and no `/` at the end, like `https://baby-name-ideas.vercel.app`. Only used for the WhatsApp link preview. |
 
 5. Click **Deploy**. Wait for the confetti screen.
    (`vercel.json` in the repo tells Vercel to send every address, including your
@@ -107,7 +108,10 @@ latest one, and click **Redeploy**: the page only picks up new values on a build
 3. Log out and open the admin path in a private window: you should only see the login.
 4. Delete the test entry: Supabase **Table Editor > submissions**, tick the row, **Delete**.
    Its names are deleted with it.
-5. Share the main link (not the admin path) on WhatsApp.
+5. Send the main link to yourself on WhatsApp first: you should see the picture,
+   the title and one line. WhatsApp remembers old previews, so if it shows an
+   old one, add `?v=2` to the end of the link.
+6. Share the main link (not the admin path) on WhatsApp.
 
 ## Changing things later
 
@@ -117,3 +121,19 @@ latest one, and click **Redeploy**: the page only picks up new values on a build
 | Names, due date, admin path | Vercel **Settings > Environment Variables**, then **Redeploy**. |
 | Who can read entries | Supabase SQL Editor: `insert into public.admins ...` or `delete from public.admins where email = '...';` |
 | Back up everything | Log in to the private page, **Download all**. Do this every week or two. |
+
+## When it is all over
+
+The free database and the hosting will not be around for 18 years. Once the
+name is announced and the keepsake is done:
+
+1. Log in to the private page, open **Notes**, tick **Private edition** and click
+   **Save the keepsake as one file**. Untick it and save the family one too.
+   Each is a single page that opens without internet.
+2. Click **Download backup** for the raw data (every entry, the star history,
+   the announcement).
+3. Print one copy of the keepsake.
+4. Put the files and the printout in the baby's folder.
+5. Then the Supabase project can be paused or deleted: Supabase **Project
+   Settings > General**.
+

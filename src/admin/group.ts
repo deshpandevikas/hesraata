@@ -24,6 +24,9 @@ export type SavedEntry = {
   // Added in slice 10.
   relation?: Relation | null
   promise?: BabyPromise | null
+  // Added in the final round: the parents' own entries, and when a promise was kept.
+  from_parents?: boolean
+  promise_kept_on?: string | null
   advice: string | null
   notes: string
   names: SavedName[]
@@ -53,6 +56,11 @@ export function groupBySender(entries: SavedEntry[]): SenderGroup[] {
     displayName: list[0].sender_name.trim(),
     entries: list,
   }))
+}
+
+// Everyone's entries except the parents' own, for the scores and repeats.
+export function othersOnly(entries: SavedEntry[]): SavedEntry[] {
+  return entries.filter((e) => !e.from_parents)
 }
 
 // Entries that have at least one starred name, keeping only those names.

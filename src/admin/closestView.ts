@@ -9,7 +9,7 @@ import { rankGuesses, type BabyResult } from './closest'
 
 const STORE = 'hesraata-baby-result'
 
-function load(): BabyResult | null {
+export function loadBabyResult(): BabyResult | null {
   try {
     const saved = localStorage.getItem(STORE)
     return saved ? (JSON.parse(saved) as BabyResult) : null
@@ -111,6 +111,6 @@ export function renderClosest(entries: SavedEntry[], parents: ParentLabels): HTM
     }
     draw(result, false)
   }
-  draw(load(), false)
+  draw(loadBabyResult(), false)
   return box
 }

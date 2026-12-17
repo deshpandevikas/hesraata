@@ -6,7 +6,8 @@ import type { SavedEntry } from './group'
 import { renderClosest } from './closestView'
 import { latestGuesses } from './closest'
 import { WEIGHT_RANGES } from '../lib/weight'
-import { renderKeepsake } from './keepsake'
+import { renderKeepsake, type Edition, type KeepsakeOptions } from './keepsake'
+import { keepsakeFile } from './oneFile'
 import { adviceList, doNotUseList, familyVerdict, guessTallies, middleGuesses, promisesList, type Answer } from './views'
 
 function empty(text: string): HTMLElement {
@@ -77,20 +78,70 @@ function answerList(title: string, list: Answer[], none: string): HTMLElement {
   )
 }
 
-// The Notes tab: the "do not use" answers and the advice, once each, then
-// two buttons. The keepsake only appears when printing.
-export function renderNotes(entries: SavedEntry[], parents: ParentLabels, onDownload: () => void): HTMLElement {
+// Each promise with a date box beside it, filled in when the promise is kept.
+function promisesBox(entries: SavedEntry[], onKept: (entry: SavedEntry, date: string | null) => void): HTMLElement {
+  const list = promisesList(entries)
+  return h('section', { class: 'entry' },
+    h('h3', { text: 'Promises to the baby' }),
+    list.length
+      ? h('ul', { class: 'plain-list promises-kept' }, ...list.map((p) => {
+          const kept = h('input', { type: 'date', class: 'kept-on', 'aria-label': `Date ${p.sender} kept the promise` })
+          kept.value = p.keptOn ?? ''
+          kept.addEventListener('change', () => onKept(p.entry, kept.value || null))
+          return h('li', {},
+            h('span', {}, h('strong', { text: p.sender }), ` will ${p.text}`),
+            h('label', { class: 'kept-label' }, 'Kept on ', kept),
+          )
+        }))
+      : empty('No promises yet.'),
+  )
+}
+
+export type NotesOptions = {
+  onDownload: () => void
+  onKept: (entry: SavedEntry, date: string | null) => void
+  // Everything the keepsake needs besides the entries; the edition is picked here.
+  keepsake: Omit<KeepsakeOptions, 'edition'>
+}
+
+// The Notes tab: the "do not use" answers, the advice and the promises, then
+// the keepsake buttons. A tick box picks the family or the private edition.
+// The keepsake itself only appears when printing.
+export function renderNotes(entries: SavedEntry[], parents: ParentLabels, options: NotesOptions): HTMLElement {
+  const edition = (): Edition => (privateBox.checked ? 'private' : 'family')
+  const printArea = h('div', { class: 'print-only' })
+  const drawKeepsake = () => printArea.replaceChildren(renderKeepsake(entries, parents, { ...options.keepsake, edition: edition() }))
+  const privateBox = h('input', { type: 'checkbox', id: 'private-edition' })
+  privateBox.addEventListener('change', drawKeepsake)
+  drawKeepsake()
+
   const print = h('button', { type: 'button', class: 'send', text: 'Print keepsake' })
   print.addEventListener('click', () => window.print())
-  const download = h('button', { type: 'button', class: 'pill', text: 'Download backup' })
-  download.addEventListener('click', onDownload)
+  const oneFile = h('button', { type: 'button', class: 'pill', text: 'Save the keepsake as one file' })
+  oneFile.addEventListener('click', () => {
+    const page = keepsakeFile(renderKeepsake(entries, parents, { ...options.keepsake, edition: edition() }), 'Hesraata keepsake')
+    download(new Blob([page], { type: 'text/html' }), `hesraata-keepsake-${edition()}.html`)
+  })
+  const backup = h('button', { type: 'button', class: 'pill', text: 'Download backup' })
+  backup.addEventListener('click', options.onDownload)
   return h('div', {},
     h('div', { class: 'no-print' },
       answerList('Please do not use', doNotUseList(entries), 'Nobody has warned us off a name yet.'),
       answerList('Advice for us', adviceList(entries), 'No advice yet.'),
-      answerList('Promises to the baby', promisesList(entries), 'No promises yet.'),
-      h('div', { class: 'notes-buttons' }, print, download),
+      promisesBox(entries, options.onKept),
+      h('label', { class: 'check edition-check' }, privateBox, h('span', { text: 'Private edition for the child: add our notes and the names we starred' })),
+      h('div', { class: 'notes-buttons' }, print, oneFile, backup),
     ),
-    h('div', { class: 'print-only' }, renderKeepsake(entries, parents)),
+    printArea,
   )
+}
+
+// Saves a file to the laptop or phone.
+export function download(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = h('a', { href: url, download: fileName })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }

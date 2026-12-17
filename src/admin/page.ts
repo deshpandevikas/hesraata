@@ -5,7 +5,10 @@ import { supabase } from '../supabase'
 import { loginEmail } from '../lib/loginEmail'
 import { groupBySender, type SavedEntry } from './group'
 import { renderSender, type EntryActions } from './render'
-import { renderGuesses, renderNotes } from './summary'
+import { download, renderGuesses, renderNotes } from './summary'
+import { renderAnnounce, type AnnouncementRow } from './announce'
+import { loadBabyResult } from './closestView'
+import type { StarEvent } from './nameStory'
 import { count, repeatCounts, shortlist } from './views'
 
 type Tab = 'people' | 'guesses' | 'notes'
@@ -59,15 +62,20 @@ async function showEntries(app: HTMLElement): Promise<void> {
     return
   }
 
-  const { data, error } = await supabase
-    .from('submissions')
-    .select('*, names(*)')
-    .order('created_at', { ascending: false })
-  if (error) {
+  const [loaded, stars, announced, story] = await Promise.all([
+    supabase.from('submissions').select('*, names(*)').order('created_at', { ascending: false }),
+    supabase.from('star_history').select('name_id, starred, changed_at').order('changed_at'),
+    supabase.from('announcement').select('*').maybeSingle(),
+    supabase.from('name_story').select('why_chosen').maybeSingle(),
+  ])
+  if (loaded.error) {
     page.append(h('p', { class: 'card', text: 'Could not load the entries. Pull down to try again.' }))
     return
   }
-  const entries = (data ?? []) as SavedEntry[]
+  const entries = (loaded.data ?? []) as SavedEntry[]
+  const starHistory = (stars.data ?? []) as StarEvent[]
+  let announcement = (announced.data ?? null) as AnnouncementRow | null
+  let whyChosen = (story.data?.why_chosen as string | undefined) ?? ''
 
   let tab: Tab = 'people'
   const list = h('div', { class: 'entry-list' })
@@ -99,6 +107,30 @@ async function showEntries(app: HTMLElement): Promise<void> {
       const { error } = await supabase.from('submissions').update({ notes }).eq('id', entry.id)
       flash(toast, error ? 'Could not save the note. Try again.' : 'Note saved')
     },
+    onOurs: async (entry, ours) => {
+      entry.from_parents = ours
+      actions.repeats = repeatCounts(entries)
+      const { error } = await supabase.from('submissions').update({ from_parents: ours }).eq('id', entry.id)
+      flash(toast, error ? 'Could not save that. Try again.' : ours ? 'Marked as ours, left out of the scores' : 'Counted again')
+    },
+  }
+
+  const announceActions = {
+    onPublish: async (row: AnnouncementRow) => {
+      const { error } = await supabase.from('announcement').upsert({ id: true, ...row, updated_at: new Date().toISOString() })
+      if (!error) announcement = row
+      return !error
+    },
+    onTakeDown: async () => {
+      const { error } = await supabase.from('announcement').delete().eq('id', true)
+      if (!error) announcement = null
+      return !error
+    },
+    onWhyChosen: async (text: string) => {
+      whyChosen = text
+      const { error } = await supabase.from('name_story').upsert({ id: true, why_chosen: text })
+      flash(toast, error ? 'Could not save that. Try again.' : 'Saved')
+    },
   }
 
   const draw = () => {
@@ -106,8 +138,20 @@ async function showEntries(app: HTMLElement): Promise<void> {
     shortlistBox.hidden = tab !== 'people' || entries.length === 0
     list.classList.toggle('entry-grid', tab === 'people')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
-    if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
-    if (tab === 'notes') return void list.append(renderNotes(entries, parentLabels, () => downloadAll(entries)))
+    if (tab === 'guesses') {
+      return void list.append(renderGuesses(entries, parentLabels), renderAnnounce(entries, parentLabels, announcement, whyChosen, announceActions))
+    }
+    if (tab === 'notes') {
+      return void list.append(renderNotes(entries, parentLabels, {
+        onDownload: () => downloadAll({ entries, star_history: starHistory, announcement, name_story: { why_chosen: whyChosen } }),
+        onKept: async (entry, date) => {
+          entry.promise_kept_on = date
+          const { error } = await supabase.from('submissions').update({ promise_kept_on: date }).eq('id', entry.id)
+          flash(toast, error ? 'Could not save the date. Try again.' : 'Date saved')
+        },
+        keepsake: { announcement, whyChosen, starHistory, real: loadBabyResult() },
+      }))
+    }
     if (entries.length === 0) return void list.append(h('p', { class: 'muted', text: 'No entries yet.' }))
     drawShortlist()
     for (const group of groupBySender(entries)) list.append(renderSender(group, parentLabels, actions))
@@ -156,13 +200,9 @@ function flash(toast: HTMLElement, message: string): void {
   setTimeout(() => toast.classList.remove('show'), 1800)
 }
 
-// A full backup, since the free Supabase plan keeps none.
-function downloadAll(entries: SavedEntry[]): void {
-  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = h('a', { href: url, download: `hesraata-${new Date().toISOString().slice(0, 10)}.json` })
-  document.body.append(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+// A full backup, since the free Supabase plan keeps none: every entry, the
+// star history, the announcement and why we chose the name.
+function downloadAll(backup: Record<string, unknown>): void {
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+  download(blob, `hesraata-${new Date().toISOString().slice(0, 10)}.json`)
 }

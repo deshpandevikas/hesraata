@@ -1578,3 +1578,202 @@ span.chat-face {
 .baby-says:lang(kn) {
   font-style: normal;
 }
+
+/* ---------------------------------------------------------------- final round */
+
+/* The baby trying on a typed name. Room for two lines is always kept (a line
+   wraps to two on a phone), so the boxes below never jump when it appears. */
+.name-reaction-box {
+  box-sizing: border-box;
+  padding-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  min-height: calc(2.7em + 0.35rem);
+}
+
+.name-reaction {
+  margin: 0;
+}
+
+/* The card: the laughing baby beside the heading, and a line from the baby. */
+.prediction-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prediction-baby {
+  flex: none;
+}
+
+.prediction-quote {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--ink);
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Coming back after sending. */
+.already-sent {
+  margin: 1.25rem 0 0.75rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.fill-again {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+}
+
+/* The closed page: the baby says it is nearly here. */
+.closed-baby {
+  margin-bottom: 1rem;
+}
+
+/* The birth announcement. */
+.announce-card {
+  text-align: center;
+}
+
+.announce-baby {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+.announce-title {
+  margin: 0.25rem 0;
+  font-family: var(--heading);
+  font-size: 1.7rem;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+
+.announce-date {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.announce-part {
+  margin: 0.75rem 0;
+}
+
+.announce-label {
+  margin-bottom: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.announce-value {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.announce-closest {
+  display: inline-block;
+  margin: 0;
+  padding-left: 1.2rem;
+  text-align: left;
+  font-weight: 700;
+}
+
+.announce-message {
+  margin: 1rem 0 0;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.announce .footprints {
+  margin: 1rem auto 0;
+}
+
+.announce .prediction {
+  margin-top: 1.5rem;
+}
+
+/* Private page: our own entries, promises kept, the announcement form. */
+.entry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ours-toggle {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.entry-ours {
+  border-style: dashed;
+  background: var(--marigold-soft);
+}
+
+.promises-kept li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.kept-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.kept-on {
+  width: auto;
+  min-height: 2.4rem;
+  margin-left: 0.3rem;
+}
+
+.edition-check {
+  margin: 1rem 0 0.5rem;
+}
+
+.announce-form .field input + input {
+  margin-top: 0.4rem;
+}
+
+.announce-form .link-button {
+  margin: 0 0 1rem;
+}
+
+.announce-form .pill {
+  margin-top: 0.75rem;
+}
+
+/* Keepsake: the story of the name, our notes, what really happened. */
+.ks-story {
+  border-bottom: 2px solid var(--marigold);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  break-after: page;
+}
+
+.ks-story-name {
+  margin: 0.25rem 0;
+  font-size: 2.6rem;
+  color: var(--red);
+}
+
+.ks-story h2 {
+  font-family: var(--heading);
+  font-size: 1.2rem;
+  color: var(--leaf);
+  margin: 1.25rem 0 0.4rem;
+}
+
+.ks-why {
+  white-space: pre-wrap;
+}
+
+.ks-note,
+.ks-real {
+  font-size: 0.9rem;
+}

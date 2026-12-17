@@ -18,8 +18,13 @@ make a few fun guesses, plus a private page where the parents read what came in.
 - A thank-you note in English and North Karnataka Kannada, and a personal
   "prediction card" with a Save my card button: on a phone it opens the share
   sheet with a picture of the card, elsewhere it downloads it.
+- The baby tries on each name as it is typed, and has a line about you on your card.
+- A half-filled form survives a reload. Coming back after sending shows your card,
+  with a button to send more or let someone else on the phone have a turn.
 - Blind by design: nobody can see anyone else's entry.
 - Closes itself at the deadline, the same moment in India and the US.
+- After the birth, the same link becomes the announcement: the name, who
+  suggested it and who guessed closest, all typed in by the parents.
 
 **Private page**, behind a login with a short name and password:
 - People: one card per person with everything they sent (names, meaning,
@@ -30,8 +35,13 @@ make a few fun guesses, plus a private page where the parents read what came in.
   a one-line tug of war, and the middle birth date and weight guess.
 - "The baby is here!": enter the real answers to rank who guessed closest, with
   a top-3 card to share. The answers stay on that device.
-- Notes: the "do not use" answers and the advice, a print-ready keepsake, and a
-  full download as a backup.
+- "This is ours" on each card: the parents' own entries stay out of the scores
+  and get their own section in the keepsake.
+- Announce the name: publish the birth announcement and write why we chose the name.
+- Notes: the "do not use" answers, the advice, each promise with the date it was
+  kept, a keepsake to print (a family edition, and a private one for the child
+  with our notes and the names starred along the way), the keepsake as one file
+  that opens without internet, and a full download as a backup.
 
 ## Look
 
@@ -49,8 +59,8 @@ The site has no server code of its own. The page talks straight to a Supabase
 
 | Who | Can do |
 |---|---|
-| Visitor (public key) | Call one function, `submit_entry`, which saves an entry and its names together. Nothing else: no reading, changing or deleting. |
-| Logged-in admin | Read everything. Change only stars and notes. |
+| Visitor (public key) | Call one function, `submit_entry`, which saves an entry and its names together, and read the birth announcement once it exists. Nothing else: no reading, changing or deleting entries. |
+| Logged-in admin | Read everything. Change only stars, notes, "this is ours" and promise dates. Write the announcement. |
 | Any other logged-in user | Nothing. Admins are listed in a table only the database itself can read. |
 
 More details:
@@ -61,7 +71,13 @@ More details:
   hidden in a name cannot run on the private page.
 - Login uses Supabase Auth with public signup turned off. No password is in the
   page code.
-- A hidden honeypot field catches simple spam bots.
+- A hidden honeypot field catches simple spam bots, and the database takes at
+  most 500 entries, so a script cannot fill it.
+- Every star and unstar is recorded by the database itself; nobody can edit
+  that record by hand.
+- The phone keeps a copy of what the person typed (until they send it) and of
+  what they last sent (to show their card when they come back). It stays on
+  that phone and never leaves it.
 - The deadline is checked against the server's clock when someone presses Send,
   not just the phone's.
 - Only the public key is used in the browser. Names and the admin path come from

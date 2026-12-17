@@ -1,7 +1,8 @@
 // The Kannada or English switch. It covers only the lines written in both
 // languages (the baby's lines and the parents' quotes); form labels stay
 // English. Kannada shows first; a line with no Kannada yet shows its English.
-// The choice lasts for the visit and is not remembered after a reload.
+// The choice lasts for the visit; a half-filled form saved on the phone keeps
+// it too, so the form comes back in the language they were reading.
 import { h } from '../dom'
 
 export type Lang = 'kn' | 'en'

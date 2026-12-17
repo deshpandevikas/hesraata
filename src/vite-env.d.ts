@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_DUE_DATE?: string
   readonly VITE_DUE_WINDOW?: string
   readonly VITE_ADMIN_PATH?: string
+  readonly VITE_SITE_URL?: string
 }
 
 interface ImportMeta {

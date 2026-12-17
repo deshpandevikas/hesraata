@@ -42,11 +42,11 @@ describe('what the baby will call you', () => {
 
     const withRelation = renderThanksNote(callName('ajji', 'Asha'), () => 0).textContent ?? ''
     expect(withRelation).toContain('ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, ಅಜ್ಜಿ!')
-    expect(cardContent(form({ relation: 'ajji', guessSex: 'girl' }), parents, 'Family').title).toBe("Ajji's predictions")
+    expect(cardContent(form({ relation: 'ajji', guessSex: 'girl' }), parents, 'Family', '2027-03-01').title).toBe("Ajji's predictions")
 
     const without = renderThanksNote(callName(null, 'Asha'), () => 0).textContent ?? ''
     expect(without).toContain('ಭಾಳ ಥ್ಯಾಂಕ್ಸ್ ರೀ, Asha!')
-    expect(cardContent(form({ guessSex: 'girl' }), parents, 'Family').title).toBe("Asha's predictions")
+    expect(cardContent(form({ guessSex: 'girl' }), parents, 'Family', '2027-03-01').title).toBe("Asha's predictions")
   })
 })
 

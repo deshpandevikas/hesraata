@@ -43,3 +43,24 @@ export function cardTitle(form: FormValues, parents: ParentLabels): string | nul
   ].filter((t): t is string => Boolean(t))
   return tags.length ? tags.slice(0, 3).join(' · ') : null
 }
+
+// One line from the baby about the person, for the card: "Ajji thinks I'm a
+// night owl." It talks about them, not to them, because the card gets
+// forwarded. Built from the first of their guesses in this order; null when
+// they made none. The baby calls the parents Amma and Appa, never by name.
+export function cardQuote(form: FormValues, who: string, dueDate: string): string | null {
+  const parent = (p: 'mom' | 'dad') => (p === 'mom' ? 'Amma' : 'Appa')
+  const about =
+    (form.guessBirthTime && (form.guessBirthTime === 'night' ? "I'm a night owl" : "I'm an early bird")) ||
+    (form.guessSex && `I'm a ${form.guessSex}`) ||
+    (form.guessHair && (form.guessHair === 'lots' ? "I'll have lots of hair" : "I'll be bald and proud")) ||
+    (form.guessFirstWord && `my first word will be ${form.guessFirstWord === 'amma' ? 'Amma' : 'Appa'}`) ||
+    (form.guessLooksLike && `I'll look like ${parent(form.guessLooksLike)}`) ||
+    (form.guessSpoils && `${parent(form.guessSpoils)} will spoil me most`) ||
+    (form.guessStricter && `${parent(form.guessStricter)} will be the strict one`) ||
+    (form.guessWeight &&
+      { under: "I'll be a little one", middle: "I'll be just the right size", over: "I'll be a heavyweight" }[form.guessWeight]) ||
+    (form.guessDate &&
+      (form.guessDate < dueDate ? "I'll come early" : form.guessDate === dueDate ? "I'll be right on time" : "I'll come late"))
+  return about ? `${who} thinks ${about}.` : null
+}

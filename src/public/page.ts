@@ -4,30 +4,61 @@ import { DEADLINE, MAX_NAME_LENGTH, MAX_NAMES_PER_SIDE } from '../config'
 import { countdownText, isOpen, lastDayLabel } from '../lib/deadline'
 import { shiftCalendarDate } from '../lib/dates'
 import { babyMood, guessesDone, guessProgress, type Mood } from '../lib/guessProgress'
-import { cardTitle, predictionLines } from '../lib/predictionCard'
+import { cardQuote, cardTitle, predictionLines } from '../lib/predictionCard'
 import { callName, greeting, PROMISES, RELATIONS, type BabyPromise, type Relation } from '../lib/babyHost'
-import { babyReply, DEFAULT_REPLY, type Question } from '../lib/babyReplies'
-import { langSwitch, liveText, type BilingualLine } from '../lib/language'
+import { babyReply, DEFAULT_REPLY, nameReaction, type Question } from '../lib/babyReplies'
+import { getLang, langSwitch, liveText, setLang, type BilingualLine } from '../lib/language'
+import { clearDraft, hasContent, loadDraft, loadSent, saveDraft, saveSent, type StoredValues } from '../lib/draft'
+import { longCalendarDate } from '../lib/dates'
 import { WEIGHT_RANGES, type WeightRange } from '../lib/weight'
 import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
-import { bilingual, CLOSEST_LINE, renderThanksNote } from './thanks'
+import { ALREADY_SENT, ANNOUNCEMENT, bilingual, CLOSED_LINE, CLOSEST_LINE, renderThanksNote } from './thanks'
 import { cardContent, drawCard, saveCard } from './saveCard'
 
 // English or Kannada letters, spaces, hyphens, apostrophes and dots.
 export const NAME_PATTERN = "[A-Za-z\\u0C80-\\u0CFF][A-Za-z\\u0C80-\\u0CFF '.\\-]*"
 
+// The saved announcement row, once the parents publish it after the birth.
+export type Announcement = {
+  baby_name: string
+  birth_date: string
+  message: string | null
+  suggested_by: string | null
+  closest_first: string | null
+  closest_second: string | null
+  closest_third: string | null
+}
+
 export function renderPublicPage(app: HTMLElement): void {
   document.title = `Baby ${settings.familyName}, coming soon`
   const open = isOpen(new Date())
-  showPage(app, open ? formView(app) : closedView())
+  // A half-filled form comes back as they left it, language too. Someone who
+  // already sent and is not halfway through another sees their card.
+  const draft = loadDraft()
+  if (draft) setLang(draft.lang)
+  const sent = loadSent()
+  const midway = draft !== null && hasContent(draft.values)
+  showPage(app, !open ? closedView() : sent && !midway ? thanksView(app, sent, { returning: true }) : formView(app, draft?.values))
+
+  // After the birth the page becomes the announcement, whatever else it showed.
+  let announced = false
+  supabase
+    .from('announcement')
+    .select('baby_name, birth_date, message, suggested_by, closest_first, closest_second, closest_third')
+    .maybeSingle()
+    .then(({ data }) => {
+      if (!data) return
+      announced = true
+      showPage(app, announcementView(data as Announcement, loadSent()))
+    }, () => {})
 
   // The phone's clock drew the first screen. Ask the server too, and switch to
   // the closed message if the phone's clock was wrong.
   serverNow()
     .then((now) => {
-      if (!isOpen(now) && open) showPage(app, closedView())
+      if (!isOpen(now) && open && !announced) showPage(app, closedView())
       const countdown = app.querySelector('.countdown')
       if (countdown && isOpen(now)) countdown.textContent = countdownText(now)
     })
@@ -42,8 +73,8 @@ function showPage(app: HTMLElement, view: HTMLElement): void {
 
 // The red band at the top, like the pallu of an Ilkal saree: ಹೆಸರಾಟ ("the
 // name game") in the middle between two Kasuti cross-stitch motifs, then the
-// heading. The closed page has no two-language lines, so no switch there.
-function band(withSwitch = true): HTMLElement {
+// heading, then the language switch.
+function band(): HTMLElement {
   const header = h('header', { class: 'band' },
     h('div', { class: 'band-inner' },
       h('div', { class: 'topbar' },
@@ -56,7 +87,7 @@ function band(withSwitch = true): HTMLElement {
     ),
   )
   // Kannada or English for our quotes and the baby's lines, right under the band.
-  return withSwitch ? h('div', {}, header, langSwitch()) : header
+  return h('div', {}, header, langSwitch())
 }
 
 function intro(): HTMLElement {
@@ -81,7 +112,15 @@ function intro(): HTMLElement {
 
 // ---------------------------------------------------------------- form parts
 
-type NameSide = { inputs: HTMLInputElement[]; noIdea: HTMLInputElement; element: HTMLElement }
+type NameSide = {
+  inputs: HTMLInputElement[]
+  noIdea: HTMLInputElement
+  element: HTMLElement
+  // Fills the boxes back in from a saved draft.
+  restore: (names: string[], noIdea: boolean) => void
+}
+
+const VALID_NAME = new RegExp(`^(?:${NAME_PATTERN})$`)
 
 function nameSide(side: Sex): NameSide {
   const word = side === 'boy' ? 'Boy' : 'Girl'
@@ -131,16 +170,58 @@ function nameSide(side: Sex): NameSide {
     addButton.hidden = noIdea.checked || !extras.some((e) => e.hidden)
   })
 
+  // The baby tries on the name typed last: after they leave the box, or stop
+  // typing for a second. Only a name that passes the letters rule; an empty
+  // box or "no idea" hides it. Its space is kept, so the boxes never jump.
+  let last = 0
+  const reaction = h('p', { class: 'baby-says name-reaction', 'aria-live': 'polite' })
+  const showReaction = liveText(reaction, () => {
+    const name = inputs[last].value.trim()
+    return noIdea.checked || !VALID_NAME.test(name) ? null : nameReaction(name, last)
+  })
+  let pause: ReturnType<typeof setTimeout> | undefined
+  inputs.forEach((input, i) => {
+    input.addEventListener('input', () => {
+      last = i
+      clearTimeout(pause)
+      if (input.value.trim() === '') return showReaction()
+      pause = setTimeout(showReaction, 1000)
+    })
+    input.addEventListener('change', () => {
+      last = i
+      clearTimeout(pause)
+      showReaction()
+    })
+  })
+  noIdea.addEventListener('change', showReaction)
+  extras.forEach((row) => row.querySelector('.remove-name')?.addEventListener('click', showReaction))
+
   const element = h('div', { class: 'field name-side' },
     h('label', { for: `${side}-0`, text: `${word} names` }),
     inputs[0],
     ...extras,
+    h('div', { class: 'name-reaction-box' }, reaction),
     h('div', { class: 'name-side-foot' },
       addButton,
       h('label', { class: 'check' }, noIdea, h('span', { text: 'No idea yet' })),
     ),
   )
-  return { inputs, noIdea, element }
+
+  const restore = (names: string[], none: boolean) => {
+    names.slice(0, inputs.length).forEach((name, i) => {
+      inputs[i].value = name
+      if (i > 0 && name.trim() !== '') extras[i - 1].hidden = false
+    })
+    addButton.hidden = !extras.some((e) => e.hidden)
+    if (none) {
+      noIdea.checked = true
+      noIdea.dispatchEvent(new Event('change'))
+    }
+    const filled = inputs.map((input) => input.value.trim() !== '').lastIndexOf(true)
+    last = Math.max(0, filled)
+    showReaction()
+  }
+  return { inputs, noIdea, element, restore }
 }
 
 // Buttons. Tap one to pick it, tap it again to un-pick. `className` styles
@@ -157,14 +238,20 @@ function choice<T extends string>(
   const said = h('p', { class: 'baby-says', hidden: true })
   const update = liveText(said, () => (!reply || !touched ? null : value ? reply(value) : (unpicked ?? null)))
   const onChange: (() => void)[] = []
+  // Picks a value the same way a tap does: buttons, the baby's reply and
+  // anything listening all follow. Used for taps and for a restored draft.
+  const set = (next: T | null) => {
+    value = next
+    touched = touched || next !== null
+    buttons.forEach((other, i) => other.setAttribute('aria-pressed', String(options[i].value === value)))
+    update()
+    onChange.forEach((f) => f())
+  }
   const buttons = options.map((o) => {
     const b = h('button', { type: 'button', class: 'pill', 'aria-pressed': 'false', text: o.label })
     b.addEventListener('click', () => {
-      value = value === o.value ? null : o.value
       touched = true
-      buttons.forEach((other, i) => other.setAttribute('aria-pressed', String(options[i].value === value)))
-      update()
-      onChange.forEach((f) => f())
+      set(value === o.value ? null : o.value)
     })
     return b
   })
@@ -173,7 +260,7 @@ function choice<T extends string>(
     h('div', { class: 'pills' }, ...buttons),
     said,
   )
-  return { element, get: () => value, onChange: (f: () => void) => onChange.push(f) }
+  return { element, get: () => value, set, onChange: (f: () => void) => onChange.push(f) }
 }
 
 // The baby's line under the date: nothing until they
@@ -208,7 +295,8 @@ function babyFace(): { el: HTMLImageElement; show: (mood: Mood) => void } {
 
 // ---------------------------------------------------------------- views
 
-function formView(app: HTMLElement): HTMLElement {
+// `restore` is a saved draft to fill back in.
+function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
   // At least one letter that is not a space, so "   " is caught here with a
   // clear message instead of failing at the database.
   const senderName = h('input', { type: 'text', id: 'sender', required: true, maxlength: 50, pattern: '.*\\S.*', title: 'Please type your name', autocomplete: 'name', autocapitalize: 'words' })
@@ -328,10 +416,7 @@ function formView(app: HTMLElement): HTMLElement {
     status,
   )
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    if (!form.reportValidity()) return
-    const values: FormValues = {
+  const readValues = (): FormValues => ({
       senderName: senderName.value,
       boyNames: boys.inputs.map((i) => i.value),
       boyNoIdea: boys.noIdea.checked,
@@ -352,7 +437,35 @@ function formView(app: HTMLElement): HTMLElement {
       promise: promise.get(),
       advice: advice.value,
       honeypot: honeypot.value,
-    }
+  })
+
+  // Fill a saved draft back in, then bring the baby's lines and the counter
+  // up to date, as if they had just tapped everything.
+  if (restore) {
+    senderName.value = restore.senderName
+    boys.restore(restore.boyNames, restore.boyNoIdea)
+    girls.restore(restore.girlNames, restore.girlNoIdea)
+    meaning.value = restore.meaning
+    doNotUse.value = restore.doNotUse
+    advice.value = restore.advice
+    date.value = restore.guessDate ?? ''
+    relation.set(restore.relation ?? null)
+    sex.set(restore.guessSex)
+    firstWord.set(restore.guessFirstWord ?? null)
+    looksLike.set(restore.guessLooksLike)
+    stricter.set(restore.guessStricter)
+    spoils.set(restore.guessSpoils ?? null)
+    birthTime.set(restore.guessBirthTime ?? null)
+    hair.set(restore.guessHair ?? null)
+    weight.set(restore.guessWeight)
+    promise.set(restore.promise ?? null)
+    updateCounter()
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!form.reportValidity()) return
+    const values = readValues()
 
     send.disabled = true
     send.textContent = 'Sending...'
@@ -363,14 +476,30 @@ function formView(app: HTMLElement): HTMLElement {
       deadline: DEADLINE,
     })
 
-    if (result === 'sent') return showPage(app, thanksView(values))
+    if (result === 'sent') {
+      clearDraft()
+      // A bot's send saves nothing, so nothing is kept for it either.
+      if (values.honeypot.trim() === '') saveSent(values)
+      return showPage(app, thanksView(app, values))
+    }
     if (result === 'closed') return showPage(app, closedView())
     send.disabled = false
     send.textContent = 'Send my ideas'
     status.textContent = 'Sorry, that did not go through. Please check your internet and try again.'
   })
 
-  return h('div', {}, band(), h('div', { class: 'page' }, intro(), form))
+  // Keep a copy on the phone half a second after the last change, language
+  // included. The switch sits outside the form, so listen on the whole page.
+  const view = h('div', {}, band(), h('div', { class: 'page' }, intro(), form))
+  let saving: ReturnType<typeof setTimeout> | undefined
+  const saveSoon = () => {
+    clearTimeout(saving)
+    saving = setTimeout(() => {
+      if (form.isConnected) saveDraft(readValues(), getLang())
+    }, 500)
+  }
+  for (const type of ['input', 'change', 'click']) view.addEventListener(type, saveSoon)
+  return view
 }
 
 // One line of the chat: a face, then a speech bubble in the chosen language.
@@ -396,37 +525,62 @@ function petals(): HTMLElement {
   return box
 }
 
-function thanksView(values: FormValues): HTMLElement {
+// Their prediction card, as on the saved picture: a heading, the fun title,
+// a line from the baby and their guesses. Null when there is nothing on it.
+function predictionCard(values: StoredValues | FormValues): HTMLElement | null {
   // What the baby calls them, if they picked it; otherwise their first name.
   const who = callName(values.relation, values.senderName.trim().split(/\s+/)[0])
-  const lines = predictionLines(values, parentLabels)
-  const title = cardTitle(values, parentLabels)
+  const lines = predictionLines(values as FormValues, parentLabels)
+  if (lines.length === 0) return null
+  const title = cardTitle(values as FormValues, parentLabels)
+  const quote = cardQuote(values as FormValues, who.en, settings.dueDate)
+  const heading = h('h2', { class: 'prediction-title' })
+  // The heading follows the switch: "Ajji's predictions" or "ಅಜ್ಜಿ ಏನಂತಾರ?".
+  liveText(heading, () => ({ en: `${who.en}'s ${lines[0].label.endsWith('names') ? 'ideas' : 'predictions'}`, kn: `${who.kn} ಏನಂತಾರ?` }))
+  return h('section', { class: 'card prediction' },
+    h('div', { class: 'prediction-head' },
+      h('div', {},
+        heading,
+        title && h('p', { class: 'prediction-tags', text: title }),
+      ),
+      h('img', { class: 'prediction-baby', src: '/baby-laughing.svg', alt: '', width: 56, height: 56 }),
+    ),
+    quote && h('p', { class: 'prediction-quote', text: quote }),
+    h('dl', {}, ...lines.map((l) => h('div', { class: 'prediction-line' }, h('dt', { text: l.label }), h('dd', { text: l.value })))),
+  )
+}
+
+// After a send, or when they come back having sent before (`returning`): no
+// petals then, a line saying it was sent, and a button to fill it in again,
+// for more names or for someone else on the same phone.
+function thanksView(app: HTMLElement, values: StoredValues | FormValues, { returning = false } = {}): HTMLElement {
+  const who = callName(values.relation, values.senderName.trim().split(/\s+/)[0])
+  const card = predictionCard(values)
+  const again = h('button', { type: 'button', class: 'pill fill-again', text: "Send more ideas, or someone else's turn" })
+  again.addEventListener('click', () => showPage(app, formView(app)))
   return h('div', { class: 'thanks' },
-    petals(),
+    !returning && petals(),
     renderThanksNote(who),
     h('div', { class: 'page thanks-rest' },
-    lines.length > 0 &&
-      h('section', { class: 'card prediction' },
-        h('h2', { class: 'prediction-title', text: `${who.en}'s ${lines[0].label.endsWith('names') ? 'ideas' : 'predictions'}` }),
-        title && h('p', { class: 'prediction-tags', text: title }),
-        h('dl', {}, ...lines.map((l) => h('div', { class: 'prediction-line' }, h('dt', { text: l.label }), h('dd', { text: l.value })))),
-      ),
-    lines.length > 0 && saveButton(values),
-    bilingual(CLOSEST_LINE, 'closest'),
+      returning && bilingual(ALREADY_SENT, 'already-sent'),
+      card,
+      card && saveButton(values),
+      returning && h('div', { class: 'save-card-box' }, again),
+      bilingual(CLOSEST_LINE, 'closest'),
     ),
   )
 }
 
 // Saves the prediction card as a picture: the share sheet on phones, a
 // download on laptops.
-function saveButton(values: FormValues): HTMLElement {
+function saveButton(values: StoredValues | FormValues): HTMLElement {
   const button = h('button', { type: 'button', class: 'send save-card', text: 'Save my card' })
   const status = h('p', { class: 'small save-status', role: 'status' })
   button.addEventListener('click', async () => {
     button.disabled = true
     status.textContent = ''
     try {
-      const content = cardContent(values, parentLabels, settings.familyName)
+      const content = cardContent(values as FormValues, parentLabels, settings.familyName, settings.dueDate)
       const blob = await drawCard(content)
       const firstName = values.senderName.trim().split(/\s+/)[0].toLowerCase()
       const result = await saveCard(blob, `${firstName}-predictions.png`)
@@ -441,14 +595,50 @@ function saveButton(values: FormValues): HTMLElement {
 }
 
 function closedView(): HTMLElement {
+  // A half-filled form can no longer be sent, so it is not kept.
+  clearDraft()
   return h('div', {},
-    band(false),
+    band(),
     h('div', { class: 'page closed' },
     h('section', { class: 'card' },
+      h('div', { class: 'baby-note closed-baby' },
+        h('img', { src: '/baby-smiling.svg', alt: '', width: 56, height: 56 }),
+        h('div', { class: 'bubble' }, bilingual(CLOSED_LINE)),
+      ),
       h('p', { class: 'lead', text: 'Submissions are closed.' }),
       h('p', { text: 'Thank you to everyone who sent a name or a guess. We loved reading them.' }),
       h('p', { text: 'We will share the news when the baby arrives.' }),
       ),
+    ),
+  )
+}
+
+// After the birth: the baby announces its name. Everything here was typed by
+// the parents on the private page; nothing comes from anyone's entry. Someone
+// who sent ideas from this phone also sees their own card below.
+function announcementView(a: Announcement, sent: StoredValues | null): HTMLElement {
+  const closest = [a.closest_first, a.closest_second, a.closest_third].filter((c): c is string => Boolean(c && c.trim()))
+  const title = h('h2', { class: 'announce-title' })
+  liveText(title, () => ({ en: `${ANNOUNCEMENT.here.en} ${ANNOUNCEMENT.name.en} ${a.baby_name}`, kn: `${ANNOUNCEMENT.here.kn} ${ANNOUNCEMENT.name.kn} ${a.baby_name}` }))
+  return h('div', {},
+    band(),
+    h('div', { class: 'page announce' },
+      h('section', { class: 'card announce-card' },
+        h('img', { class: 'announce-baby', src: '/baby-laughing.svg', alt: '', width: 96, height: 96 }),
+        title,
+        h('p', { class: 'announce-date', text: `Born ${longCalendarDate(a.birth_date)}, ${a.birth_date.slice(0, 4)}` }),
+        a.suggested_by && h('div', { class: 'announce-part' },
+          bilingual(ANNOUNCEMENT.suggestedBy, 'announce-label'),
+          h('p', { class: 'announce-value', text: a.suggested_by }),
+        ),
+        closest.length > 0 && h('div', { class: 'announce-part' },
+          bilingual(ANNOUNCEMENT.closest, 'announce-label'),
+          h('ol', { class: 'announce-closest' }, ...closest.map((c) => h('li', { text: c }))),
+        ),
+        a.message && h('p', { class: 'announce-message', text: a.message }),
+        h('img', { class: 'footprints', src: '/footprints.svg', alt: '', width: 40, height: 30 }),
+      ),
+      sent && predictionCard(sent),
     ),
   )
 }

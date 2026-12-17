@@ -4,7 +4,7 @@
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import { DAY_MS } from '../lib/dates'
 import { weightRange } from '../lib/weight'
-import { groupBySender, type SavedEntry } from './group'
+import { groupBySender, othersOnly, type SavedEntry } from './group'
 
 export type BabyResult = {
   sex?: Sex
@@ -63,9 +63,9 @@ const guessed = (e: SavedEntry) =>
     e.guess_first_word || e.guess_hair || e.guess_birth_time || e.guess_spoils)
 
 // Each person's latest send that has guesses, so someone who sent twice is
-// counted once.
+// counted once. The parents' own entries are left out of every count.
 export function latestGuesses(entries: SavedEntry[]): SavedEntry[] {
-  return groupBySender(entries)
+  return groupBySender(othersOnly(entries))
     .map((g) => g.entries.find(guessed))
     .filter((e): e is SavedEntry => e !== undefined)
 }

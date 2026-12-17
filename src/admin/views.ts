@@ -2,7 +2,7 @@
 // the guesses.
 import type { BirthTime, FirstWord, Hair, Parent, Sex } from '../lib/submit'
 import type { ParentLabels } from '../settings'
-import { groupBySender, senderKey, type SavedEntry, type SavedName } from './group'
+import { groupBySender, othersOnly, senderKey, type SavedEntry, type SavedName } from './group'
 import { PROMISES } from '../lib/babyHost'
 import type { WeightRange } from '../lib/weight'
 
@@ -61,9 +61,10 @@ export type Suggestion = { sender: string; spelling: string; gender: Sex }
 export type RepeatedName = { name: string; suggestions: Suggestion[] }
 
 // Names that two or more different people suggested, most popular first.
+// The parents' own entries do not count.
 export function repeatedNames(entries: SavedEntry[]): RepeatedName[] {
   const groups = new Map<string, Map<string, Suggestion>>()
-  for (const e of entries) {
+  for (const e of othersOnly(entries)) {
     for (const n of e.names) {
       const key = soundKey(n.name)
       if (!key) continue
@@ -250,13 +251,18 @@ export function count(n: number, one: string, many: string): string {
 // ---------------------------------------------------------------- promises
 
 // "When we meet, I will...": each person's latest promise, skipping people who
-// never picked one.
-export function promisesList(entries: SavedEntry[]): Answer[] {
-  const out: Answer[] = []
+// never picked one. `entry` is the send it came from, where the date it was
+// kept is saved.
+export type PromiseAnswer = Answer & { entry: SavedEntry; keptOn: string | null }
+
+export function promisesList(entries: SavedEntry[]): PromiseAnswer[] {
+  const out: PromiseAnswer[] = []
   for (const g of groupBySender(entries)) {
     const latest = g.entries.find((e) => e.promise)
     const promise = PROMISES.find((p) => p.value === latest?.promise)
-    if (promise && latest) out.push({ sender: g.displayName, text: promise.text, created_at: latest.created_at })
+    if (promise && latest) {
+      out.push({ sender: g.displayName, text: promise.text, created_at: latest.created_at, entry: latest, keptOn: latest.promise_kept_on ?? null })
+    }
   }
   return out
 }

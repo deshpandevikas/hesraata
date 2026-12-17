@@ -31,8 +31,8 @@ export function babyReply(question: Question, answer: string | number, due: stri
   switch (question) {
     case 'sex':
       return answer === 'boy'
-        ? { en: "A boy? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗ ಅಂತೀರಾ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
-        : { en: "A girl? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗಿ ಅಂತೀರಾ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
+        ? { en: "A boy? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗ ಅಂತೀರಿ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
+        : { en: "A girl? Maybe... You'll find out when I arrive!", kn: 'ಹುಡುಗಿ ಅಂತೀರಿ? ಇರಬಹುದು... ಬಂದ ಮ್ಯಾಲೇ ಗೊತ್ತಾಗ್ತದ!' }
     case 'firstWord':
       return answer === 'amma'
         ? { en: "Amma first. Appa, please don't cry.", kn: 'ಮೊದಲ ಶಬ್ದ "ಅಮ್ಮ". ಅಪ್ಪಾ, ಬ್ಯಾಸರ ಮಾಡ್ಕೋಬ್ಯಾಡ!' }
@@ -40,12 +40,12 @@ export function babyReply(question: Question, answer: string | number, due: stri
     // Kannada verbs change for he and she, so each parent has a full line.
     case 'looksLike':
       return amma
-        ? { en: "Amma's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಮ್ಮನ್ಹಂಗ ಕಾಣ್ತೀನಾ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದೇ!' }
-        : { en: "Appa's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಪ್ಪನ್ಹಂಗ ಕಾಣ್ತೀನಾ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದೇ!' }
+        ? { en: "Amma's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಮ್ಮನ್ಹಂಗ ಕಾಣ್ತೀನಿ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದ!' }
+        : { en: "Appa's face? Fine, but I'm keeping my own cheeks.", kn: 'ಅಪ್ಪನ್ಹಂಗ ಕಾಣ್ತೀನಿ? ಆದ್ರ ಗಲ್ಲ ಮಾತ್ರ ನಂದ!' }
     case 'stricter':
       return amma
-        ? { en: "Amma is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಮ್ಮ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಾ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
-        : { en: "Appa is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಪ್ಪ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಾ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
+        ? { en: "Amma is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಮ್ಮ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಿ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
+        : { en: "Appa is strict? Noted. I'll do my mischief at Ajji's house.", kn: 'ಅಪ್ಪ ಸ್ಟ್ರಿಕ್ಟ್ ಅಂತೀರಿ? ಆತು, ನನ್ನ ಕಿತಾಪತಿ ಎಲ್ಲಾ ಅಜ್ಜಿ ಮನ್ಯಾಗ!' }
     case 'spoils':
       return amma
         ? { en: 'Amma spoils me? Perfect. I already have a list.', kn: 'ಅಮ್ಮ ಮುದ್ದು ಮಾಡ್ತಾಳ? ಛಲೋ ಆತು, ನನ್ನ ಲಿಸ್ಟ್ ರೆಡಿ ಅದ!' }
@@ -59,9 +59,9 @@ export function babyReply(question: Question, answer: string | number, due: stri
         ? { en: 'Lots of hair? Get the coconut oil ready.', kn: 'ಭಾಳ ಕೂದಲ? ಕೊಬ್ಬರಿ ಎಣ್ಣಿ ರೆಡಿ ಇಡ್ರಿ!' }
         : { en: 'Bald and proud. Very low maintenance.', kn: 'ಕೂದಲ ಇಲ್ಲ? ಬಾಚಣಿಕಿ ಖರ್ಚು ಉಳೀತು!' }
     case 'weight':
-      if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಇದ್ರೂ, ನನ್ನ ಅಳು ಮಾತ್ರ ದೊಡ್ಡದು!' }
-      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.', kn: 'ಸರಿಯಾಗಿ ಅದೀನಿ. ಎಲ್ಲಾರೂ ಎತ್ಕೊಳ್ಳಿಕ್ಕೆ ಹಗುರ!' }
-      return { en: 'Heavy? Blame the laddoos.', kn: 'ಭಾರ? ಎಲ್ಲಾ ಉಂಡಿ ತಿಂದದ್ದರ ಫಲ!' }
+      if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಅದೀನಿ ಅಂತ ಹಗುರ ತಿಳ್ಕೋಬ್ಯಾಡ್ರಿ, ಗದ್ಲ ಭಾಳ ಮಾಡ್ತೀನಿ!' }
+      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.', kn: 'ಕರೆಕ್ಟ್ ಸೈಜ್ ಇದ್ದೀನಿ, ಎತ್ಕೊಳ್ಳಿಕ್ಕೆ ಈಜಿ!' }
+      return { en: 'Heavy? Blame all the ghee Amma ate.', kn: 'ಭಾರ? ಎಲ್ಲಾ ಅಮ್ಮ ತುಪ್ಪ ತಿಂದದ್ದರ ಫಲ!' }
     case 'date': {
       const day = String(answer)
       if (day < due) return { en: "Early? I don't want to miss the party.", kn: 'ಲಗೂನ? ಪಾರ್ಟಿ ತಪ್ಪಿಸ್ಕೊಳ್ಳಿಕ್ಕೆ ನನಗ ಮನಸಿಲ್ಲ!' }
@@ -69,4 +69,19 @@ export function babyReply(question: Question, answer: string | number, due: stri
       return { en: "Late? I'm on Indian Standard Time.", kn: 'ತಡ? ಮದುವಿಗೆ ಹೋದಂಗ, ತಡ ಮಾಡೇ ಬರತೀನಿ!' }
     }
   }
+}
+
+// What the baby says when it tries on a name someone typed. Each name box has
+// its own line, so the same box always gives the same one. The lines never
+// judge the name and work for a boy or a girl name. {name} is the name typed.
+export const NAME_REACTIONS: { en: string; kn: string }[] = [
+  { en: '{name}! Say it again, I like how it sounds.', kn: '{name}! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!' },
+  { en: '{name}... That would look nice on my school bag!', kn: '{name}... ನನ್ನ ಸ್ಕೂಲ್ ಬ್ಯಾಗ್ ಮ್ಯಾಲ ಛಲೋ ಕಾಣ್ತದ!' },
+  { en: '{name}... That would look great on a cricket jersey!', kn: '{name}... ಕ್ರಿಕೆಟ್ ಜರ್ಸಿ ಮ್ಯಾಲ ಭಾರೀ ಕಾಣ್ತದ!' },
+]
+
+// `box` is the name box, counting from 0. The name goes in as plain text.
+export function nameReaction(name: string, box: number): BilingualLine {
+  const line = NAME_REACTIONS[box % NAME_REACTIONS.length]
+  return { en: line.en.split('{name}').join(name), kn: line.kn.split('{name}').join(name) }
 }

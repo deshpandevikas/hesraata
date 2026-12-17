@@ -10,6 +10,8 @@ import { weightText } from '../lib/weight'
 export type EntryActions = {
   onStar: (name: SavedName, starred: boolean) => void
   onNotes: (entry: SavedEntry, notes: string) => void
+  // Marks one of our own entries, so it stays out of everyone's scores.
+  onOurs?: (entry: SavedEntry, ours: boolean) => void
   // How many people suggested each name, by sound-alike key (2 or more only).
   repeats?: Map<string, number>
 }
@@ -86,7 +88,14 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
     notes.focus()
   })
 
-  return h('article', { class: 'entry' },
+  // "This is ours": the two of us fill in the form too, then mark our entries.
+  const ours = h('label', { class: 'check ours-toggle' })
+  const oursBox = h('input', { type: 'checkbox', 'aria-label': `This is ours: ${entry.sender_name}` })
+  oursBox.checked = entry.from_parents === true
+  oursBox.addEventListener('change', () => actions.onOurs?.(entry, oursBox.checked))
+  ours.append(oursBox, h('span', { text: 'This is ours' }))
+
+  return h('article', { class: `entry${entry.from_parents ? ' entry-ours' : ''}` },
     h('header', { class: 'entry-head' },
       h('h3', { text: entry.sender_name }),
       h('time', { datetime: entry.created_at, text: sentAt(entry.created_at) }),
@@ -102,7 +111,7 @@ export function renderEntry(entry: SavedEntry, parents: ParentLabels, actions: E
       detail('Guesses', guesses),
       detail('Promise', PROMISES.find((p) => p.value === entry.promise)?.text),
     ),
-    addNote,
+    h('div', { class: 'entry-foot' }, addNote, actions.onOurs && ours),
     notes,
   )
 }

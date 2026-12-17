@@ -26,13 +26,13 @@ const form: FormValues = {
 
 describe('save my card', () => {
   it('the picture has their names, their guesses, a title and the page heading, with no line twice', () => {
-    const c = cardContent(form, labels, 'Family')
+    const c = cardContent(form, labels, 'Family', '2027-03-01')
     expect(c.title).toBe("Asha's predictions")
     expect(c.footer).toBe('Baby Family, coming soon')
     const text = c.lines.map((l) => `${l.label}: ${l.value}`)
     expect(text).toEqual(['Boy names: Aarav', 'Girl names: Diya', 'Boy or girl: Girl', 'Weight: 2.8 to 3.5 kg', 'Looks like: Mom'])
 
-    const namesOnly = cardContent({ ...form, guessSex: null, guessWeight: null, guessLooksLike: null }, labels, 'Family')
+    const namesOnly = cardContent({ ...form, guessSex: null, guessWeight: null, guessLooksLike: null }, labels, 'Family', '2027-03-01')
     expect(namesOnly.title).toBe("Asha's ideas")
     expect(namesOnly.lines.map((l) => l.label)).toEqual(['Boy names', 'Girl names'])
   })

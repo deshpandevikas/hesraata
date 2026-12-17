@@ -5,7 +5,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const rpc = vi.fn(async () => ({ error: null }))
 vi.mock('../../src/supabase', () => ({
-  supabase: { rpc: (...args: unknown[]) => rpc(...(args as [])) },
+  supabase: {
+    rpc: (...args: unknown[]) => rpc(...(args as [])),
+    // No announcement yet, so the form shows.
+    from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+  },
   serverNow: async () => new Date('2027-01-01T12:00:00Z'),
 }))
 

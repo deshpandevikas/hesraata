@@ -42,6 +42,26 @@ export const CLOSEST_LINE: BilingualLine = {
   kn: 'ಕೂಸು ಬಂದ ಮ್ಯಾಲೆ ಯಾರ ಊಹೆ ಹತ್ರ ಇತ್ತು ಅಂತ ಹೇಳ್ತೇವಿ. ನಿಮ್ದು ನೆನಪಿರಲಿ ಅಂತ ಸೇವ್ ಆರ ಮಾಡ್ಕೊಳ್ರಿ, ಇಲ್ಲಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಆರ ತಗೊಳ್ರಿ.',
 }
 
+// Above the card when someone opens the link again after sending.
+export const ALREADY_SENT: BilingualLine = {
+  en: 'You have already sent this. Thank you!',
+  kn: 'ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!',
+}
+
+// From the baby on the closed page, after the deadline.
+export const CLOSED_LINE: BilingualLine = {
+  en: "Too late, I'm almost here! See you soon.",
+  kn: 'ತಡ ಆತು, ನಾ ಬರೋ ಹೊತ್ತಾತು! ಲಗೂನ ಭೆಟ್ಟಿ ಆಗೋಣು.',
+}
+
+// The birth announcement's words. The name and the people come from the parents.
+export const ANNOUNCEMENT = {
+  here: { en: "I'm here!", kn: 'ನಾ ಬಂದೆ!' },
+  name: { en: 'My name is', kn: 'ನನ್ನ ಹೆಸರು' },
+  suggestedBy: { en: 'Name suggested by', kn: 'ಈ ಹೆಸರು ಹೇಳಿದವರು' },
+  closest: { en: 'Guessed closest', kn: 'ಹತ್ತಿರ ಊಹಿಸಿದವರು' },
+} satisfies Record<string, BilingualLine>
+
 // One line in the chosen language.
 export function bilingual(text: BilingualLine, className = ''): HTMLElement {
   return line('p', { class: `bilingual ${className}`.trim() }, text)

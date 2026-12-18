@@ -10,7 +10,7 @@ export type { BilingualLine }
 
 // From the baby. No Kannada yet, so it shows in English in both modes.
 export const BABY_THANKS: BilingualLine = {
-  en: 'Thank you for helping name me! I cannot wait to meet you.',
+  en: "Thank you for helping name me! I can't wait to meet you.",
 }
 
 // Shown to everyone, first.

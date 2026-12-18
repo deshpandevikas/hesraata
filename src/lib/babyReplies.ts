@@ -59,8 +59,8 @@ export function babyReply(question: Question, answer: string | number, due: stri
         ? { en: 'Lots of hair? Get the coconut oil ready.', kn: 'ಭಾಳ ಕೂದಲ? ಕೊಬ್ಬರಿ ಎಣ್ಣಿ ರೆಡಿ ಇಡ್ರಿ!' }
         : { en: 'Bald and proud. Very low maintenance.', kn: 'ಕೂದಲ ಇಲ್ಲ? ಬಾಚಣಿಕಿ ಖರ್ಚು ಉಳೀತು!' }
     case 'weight':
-      if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಅದೀನಿ ಅಂತ ಹಗುರ ತಿಳ್ಕೋಬ್ಯಾಡ್ರಿ, ಗದ್ಲ ಭಾಳ ಮಾಡ್ತೀನಿ!' }
-      if (answer === 'middle') return { en: 'Just right. Easy to pass around at every function.', kn: 'ಕರೆಕ್ಟ್ ಸೈಜ್ ಇದ್ದೀನಿ, ಎತ್ಕೊಳ್ಳಿಕ್ಕೆ ಈಜಿ!' }
+      if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಇದ್ದೀನಿ ಅಂತ ಹಗುರ ತಿಳ್ಕೋಬ್ಯಾಡ್ರಿ, ಗದ್ಲ ಭಾಳ ಮಾಡ್ತೀನಿ!' }
+      if (answer === 'middle') return { en: 'Just right. Not too heavy for Ajji to carry around!', kn: 'ಕರೆಕ್ಟ್ ಸೈಜ್ ಇದ್ದೀನಿ, ಎತ್ಕೊಳ್ಳಿಕ್ಕೆ ಈಜಿ!' }
       return { en: 'Heavy? Blame all the ghee Amma ate.', kn: 'ಭಾರ? ಎಲ್ಲಾ ಅಮ್ಮ ತುಪ್ಪ ತಿಂದದ್ದರ ಫಲ!' }
     case 'date': {
       const day = String(answer)

@@ -59,7 +59,8 @@ export type Entry = {
   promise: BabyPromise | null
 }
 
-export type SendResult = 'sent' | 'closed' | 'error'
+// 'full': the database already holds as many entries as it takes (500).
+export type SendResult = 'sent' | 'closed' | 'full' | 'error'
 
 export type SendDeps = {
   save: (entry: Entry) => Promise<{ error: unknown }>
@@ -114,5 +115,7 @@ export async function sendEntry(form: FormValues, deps: SendDeps): Promise<SendR
   if (!isOpen(now, deps.deadline ?? DEADLINE)) return 'closed'
 
   const { error } = await deps.save(buildEntry(form))
-  return error ? 'error' : 'sent'
+  if (!error) return 'sent'
+  // 54000 is the code submit_entry gives once the entry limit is reached.
+  return (error as { code?: string }).code === '54000' ? 'full' : 'error'
 }

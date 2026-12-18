@@ -39,6 +39,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2027-01-01T12:00:00Z'))
   rpc.mockClear()
   document.body.innerHTML = '<div id="app"></div>'
+  // Each test starts as a first visit: no saved form, nothing sent before.
+  localStorage.clear()
 })
 afterEach(() => vi.useRealTimers())
 
@@ -87,6 +89,26 @@ describe('the whole public form', () => {
       relation: 'ajji',
       promise: 'story',
     })
+  })
+
+  it('says plainly when the entry limit is reached, and otherwise asks them to check their internet', async () => {
+    const app = document.getElementById('app')!
+    const send = async () => {
+      app.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await vi.waitFor(() => expect(app.querySelector('.form-status')!.textContent).not.toBe(''))
+      return app.querySelector('.form-status')!.textContent
+    }
+    renderPublicPage(app)
+    type('sender', 'Asha')
+    type('boy-0', 'Aarav')
+    type('girl-0', 'Diya')
+
+    rpc.mockResolvedValueOnce({ error: { code: '54000', message: 'The entry limit has been reached' } } as never)
+    expect(await send()).toBe('We have all the entries we can take. Thank you!')
+
+    app.querySelector('.form-status')!.textContent = ''
+    rpc.mockResolvedValueOnce({ error: { code: '500', message: 'network' } } as never)
+    expect(await send()).toBe('Sorry, that did not go through. Please check your internet and try again.')
   })
 
   it('lets a name be typed in Kannada as well as English letters', () => {

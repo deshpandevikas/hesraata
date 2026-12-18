@@ -19,3 +19,23 @@ jobs:
       - name: Start local Supabase (applies the migrations)
         run: npx supabase start
       - run: npm test
+      - name: Install the browser for the browser tests
+        run: npx playwright install --with-deps chromium
+      # The site needs the throwaway database's address, plus family settings.
+      # These names are made up, so no real ones are ever in the repo.
+      - name: Settings for the browser tests
+        run: |
+          npx supabase status -o env > status.env
+          . ./status.env
+          {
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "VITE_FAMILY_NAME=Family"
+            echo "VITE_MOM_NAME=Mom"
+            echo "VITE_DAD_NAME=Dad"
+            echo "VITE_DUE_WINDOW=the spring"
+            echo "VITE_DUE_DATE=2027-03-01"
+            echo "VITE_ADMIN_PATH=/test-notes"
+          } > .env.local
+          rm status.env
+      - run: npm run e2e

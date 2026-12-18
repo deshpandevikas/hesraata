@@ -98,7 +98,7 @@ function intro(): HTMLElement {
     h('div', { class: 'chat-box' },
       chatLine(h('span', { class: 'chat-face', 'aria-hidden': 'true', text: '🤰👨' }),
         { kn: 'ಕೂಸು ಹುಟ್ಟೋಕಿಂತ ಮೊದಲ ಕುಂಚಗಿ ಹೊಲಿಸಿದಂಗ ಆತು, ಗೊತ್ತದ! ಅಂದ್ರೂ 🤌',
-          en: "Yes, we know. Stitching the baby's cap before the baby is born! But still 🤌" }),
+          en: 'We know, we know. Picking a name before the baby is even here! But still 🤌' }),
       chatLine(h('img', { class: 'chat-face', src: '/baby-face.svg', alt: '', width: 44, height: 44 }),
         { kn: 'ಹೆಸ್ರು ಇಡೋ ಕೆಲಸ ನಿಮ್ದು, ಅಳೋ ಕೆಲಸ ನಂದು. ಇಲ್ಲೇ ಹೆಸ್ರು ಇಲ್ಲಂದ್ರ ದವಾಖಾನಿಯವ್ರು ನನ್ನ ಮನಿಗೆ ಕಳಸಂಗಿಲ್ಲಂತ! 👶',
           en: "Naming me is your job, crying is mine. The hospital won't send me home without a name! 👶" }),
@@ -485,7 +485,9 @@ function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
     if (result === 'closed') return showPage(app, closedView())
     send.disabled = false
     send.textContent = 'Send my ideas'
-    status.textContent = 'Sorry, that did not go through. Please check your internet and try again.'
+    status.textContent = result === 'full'
+      ? 'We have all the entries we can take. Thank you!'
+      : 'Sorry, that did not go through. Please check your internet and try again.'
   })
 
   // Keep a copy on the phone half a second after the last change, language
@@ -551,8 +553,8 @@ function predictionCard(values: StoredValues | FormValues): HTMLElement | null {
 }
 
 // After a send, or when they come back having sent before (`returning`): no
-// petals then, a line saying it was sent, and a button to fill it in again,
-// for more names or for someone else on the same phone.
+// petals then, and a line saying it was sent. Both have a button to fill it
+// in again, for more names or for someone else on the same phone.
 function thanksView(app: HTMLElement, values: StoredValues | FormValues, { returning = false } = {}): HTMLElement {
   const who = callName(values.relation, values.senderName.trim().split(/\s+/)[0])
   const card = predictionCard(values)
@@ -565,7 +567,8 @@ function thanksView(app: HTMLElement, values: StoredValues | FormValues, { retur
       returning && bilingual(ALREADY_SENT, 'already-sent'),
       card,
       card && saveButton(values),
-      returning && h('div', { class: 'save-card-box' }, again),
+      // For more names, or for someone else on the same phone.
+      h('div', { class: 'save-card-box' }, again),
       bilingual(CLOSEST_LINE, 'closest'),
     ),
   )

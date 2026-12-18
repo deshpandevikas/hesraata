@@ -37,7 +37,9 @@ export function nameStory(entries: SavedEntry[], babyName: string, history: Star
   }
 
   // Each name ever starred: when it was first starred, and when it was
-  // dropped if its last change was an unstar. Names that sound alike are one.
+  // dropped. Names that sound alike are one, so a name counts as dropped only
+  // once every spelling of it ended up unstarred; it was dropped when the last
+  // of them was unstarred.
   const nameById = new Map(entries.flatMap((e) => e.names.map((n) => [n.id, n.name.trim()] as const)))
   const byName = new Map<string, { name: string; events: StarEvent[] }>()
   for (const event of [...history].sort((a, b) => a.changed_at.localeCompare(b.changed_at))) {
@@ -51,8 +53,13 @@ export function nameStory(entries: SavedEntry[], babyName: string, history: Star
   for (const { name, events } of byName.values()) {
     const first = events.find((e) => e.starred)
     if (!first) continue
-    const last = events[events.length - 1]
-    starred.push({ name, starredOn: first.changed_at, droppedOn: last.starred ? null : last.changed_at })
+    // The last change of each spelling (each name_id), in time order.
+    const lastPerName = new Map<string, StarEvent>()
+    for (const e of events) lastPerName.set(e.name_id, e)
+    const finals = [...lastPerName.values()]
+    const allDropped = finals.every((e) => !e.starred)
+    const droppedOn = allDropped ? finals.map((e) => e.changed_at).sort().at(-1)! : null
+    starred.push({ name, starredOn: first.changed_at, droppedOn })
   }
 
   return { name: babyName.trim(), suggestions, starred, avoided: doNotUseList(entries) }

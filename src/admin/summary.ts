@@ -3,7 +3,7 @@ import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { renderClosest } from './closestView'
+import { renderClosest, type ResultStore } from './closestView'
 import { latestGuesses } from './closest'
 import { WEIGHT_RANGES } from '../lib/weight'
 import { renderKeepsake, type Edition, type KeepsakeOptions } from './keepsake'
@@ -37,11 +37,11 @@ function middleLine(label: string, middle: string, first: string, last: string):
   )
 }
 
-export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTMLElement {
+export function renderGuesses(entries: SavedEntry[], parents: ParentLabels, results: ResultStore): HTMLElement {
   // Count each person once, by their latest guesses.
   const latest = latestGuesses(entries)
   const v = familyVerdict(latest, parents)
-  if (v.guessers === 0) return h('div', {}, empty('No guesses yet.'), renderClosest(entries, parents))
+  if (v.guessers === 0) return h('div', {}, empty('No guesses yet.'), renderClosest(entries, parents, results))
   const t = guessTallies(latest)
   const m = middleGuesses(latest)
   return h('div', { class: 'guesses' },
@@ -65,7 +65,7 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTM
         h('span', { text: WEIGHT_RANGES.map((r) => `${r.text}: ${t.weight[r.value]}`).join(' · ') }),
       ),
     ),
-    renderClosest(entries, parents),
+    renderClosest(entries, parents, results),
   )
 }
 

@@ -1,22 +1,35 @@
 // "The baby is here!": the parents enter the real answers and see who guessed
-// closest, with a top-3 card to screenshot. The answers are kept on this
-// device only, so no database change is needed.
+// closest, with a top-3 card to screenshot. The answers are saved in the
+// database (baby_result), so both parents' phones see the same ones.
 import { h, clear } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
 import { rankGuesses, type BabyResult } from './closest'
 
-const STORE = 'hesraata-baby-result'
+// Where the answers were kept before they moved to the database. Read once,
+// so answers typed in on this phone earlier are not lost; see page.ts.
+const OLD_STORE = 'hesraata-baby-result'
 
-export function loadBabyResult(): BabyResult | null {
+export function loadOldBabyResult(): BabyResult | null {
   try {
-    const saved = localStorage.getItem(STORE)
+    const saved = localStorage.getItem(OLD_STORE)
     return saved ? (JSON.parse(saved) as BabyResult) : null
   } catch {
     return null
   }
 }
+
+export function forgetOldBabyResult(): void {
+  try {
+    localStorage.removeItem(OLD_STORE)
+  } catch {
+    // Nothing to do.
+  }
+}
+
+// The saved answers and how to save new ones.
+export type ResultStore = { current: BabyResult | null; save: (result: BabyResult) => void }
 
 type Field = { key: keyof BabyResult; label: string; options?: [string, string][]; type?: 'date' | 'number' }
 
@@ -63,7 +76,7 @@ function form(parents: ParentLabels, current: BabyResult | null, onSave: (r: Bab
 
 const PLACES = ['1st', '2nd', '3rd']
 
-export function renderClosest(entries: SavedEntry[], parents: ParentLabels): HTMLElement {
+export function renderClosest(entries: SavedEntry[], parents: ParentLabels, store: ResultStore): HTMLElement {
   const box = h('section', { class: 'entry closest' })
   const draw = (result: BabyResult | null, editing: boolean) => {
     clear(box)
@@ -104,13 +117,9 @@ export function renderClosest(entries: SavedEntry[], parents: ParentLabels): HTM
     box.append(edit)
   }
   const save = (result: BabyResult) => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(result))
-    } catch {
-      // Private browsing can refuse storage; the ranking still shows for now.
-    }
+    store.save(result)
     draw(result, false)
   }
-  draw(loadBabyResult(), false)
+  draw(store.current, false)
   return box
 }

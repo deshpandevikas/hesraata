@@ -42,6 +42,8 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await expect(page.locator('.kn-heading')).toHaveText('Thank you, Kaka!')
   expect(await stored(page, 'hesraata-draft')).toBeNull()
   expect(await stored(page, 'hesraata-sent')).toContain(sender)
+  // The button for someone else is there right away, not only on coming back.
+  await expect(page.getByRole('button', { name: "Send more ideas, or someone else's turn" })).toBeVisible()
 
   // Coming back: the card and a line saying it was sent, in Kannada again.
   await page.reload()

@@ -159,6 +159,27 @@ describe('how the child got their name', () => {
     expect(story.avoided.map((a) => a.text)).toEqual(['Bob'])
   })
 
+  it('counts a name as dropped only when every spelling of it ended up unstarred', () => {
+    const both = [
+      entry({ sender_name: 'Ajji', names: [{ id: 'a1', gender: 'boy', name: 'Aarav', starred: true }] }),
+      entry({ sender_name: 'Kaka', names: [{ id: 'a2', gender: 'boy', name: 'Arav', starred: false }] }),
+    ]
+    const kept = nameStory(both, 'Ved', [
+      { name_id: 'a1', starred: true, changed_at: '2026-12-20T10:00:00Z' },
+      { name_id: 'a2', starred: true, changed_at: '2026-12-21T10:00:00Z' },
+      { name_id: 'a2', starred: false, changed_at: '2026-12-22T10:00:00Z' },
+    ])
+    expect(kept.starred).toEqual([{ name: 'Aarav', starredOn: '2026-12-20T10:00:00Z', droppedOn: null }])
+
+    const gone = nameStory(both, 'Ved', [
+      { name_id: 'a1', starred: true, changed_at: '2026-12-20T10:00:00Z' },
+      { name_id: 'a2', starred: true, changed_at: '2026-12-21T10:00:00Z' },
+      { name_id: 'a1', starred: false, changed_at: '2026-12-25T10:00:00Z' },
+      { name_id: 'a2', starred: false, changed_at: '2026-12-22T10:00:00Z' },
+    ])
+    expect(gone.starred[0].droppedOn).toBe('2026-12-25T10:00:00Z')
+  })
+
   it('says so when nobody suggested the name, and our own entries do not count as suggesting it', () => {
     expect(nameStory(entries, 'Meera', []).suggestions).toEqual([])
     const ours = entry({ sender_name: 'Amma', from_parents: true, created_at: '2026-12-01T10:00:00Z', names: [{ id: 'm', gender: 'girl', name: 'Meera', starred: false }] })

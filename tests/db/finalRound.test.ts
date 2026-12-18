@@ -149,3 +149,26 @@ describe('announcement', () => {
     expect((await admin.from('name_story').select('why_chosen')).data).toEqual([{ why_chosen: 'Because' }])
   })
 })
+
+describe('the real answers from "The baby is here!"', () => {
+  // Start from an empty table, whatever an earlier check by hand left behind.
+  beforeAll(async () => {
+    await superuser().from('baby_result').delete().eq('id', true)
+  })
+  afterAll(async () => {
+    await superuser().from('baby_result').delete().eq('id', true)
+  })
+
+  it('an admin can save and read them; a visitor or a non-admin cannot', async () => {
+    const result = { sex: 'girl', date: '2027-03-02', weightKg: 3.1 }
+    await visitor().from('baby_result').upsert({ id: true, result })
+    await stranger.from('baby_result').upsert({ id: true, result })
+    expect((await superuser().from('baby_result').select('*')).data ?? []).toHaveLength(0)
+
+    const { error } = await admin.from('baby_result').upsert({ id: true, result })
+    expect(error).toBeNull()
+    expect((await admin.from('baby_result').select('result')).data).toEqual([{ result }])
+    expect((await visitor().from('baby_result').select('*')).data ?? []).toHaveLength(0)
+    expect((await stranger.from('baby_result').select('*')).data ?? []).toHaveLength(0)
+  })
+})

@@ -5,8 +5,7 @@
 import { h } from '../dom'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { rankGuesses } from './closest'
-import { loadBabyResult } from './closestView'
+import { rankGuesses, type BabyResult } from './closest'
 import { nameStory } from './nameStory'
 
 export type AnnouncementRow = {
@@ -27,9 +26,8 @@ export type AnnounceActions = {
 
 // Suggestions to start from, which the parents can change or clear: who
 // suggested the name first, and the top three from "The baby is here!".
-export function suggestedFill(entries: SavedEntry[], babyName: string): { suggestedBy: string; closest: string[] } {
+export function suggestedFill(entries: SavedEntry[], babyName: string, real: BabyResult | null): { suggestedBy: string; closest: string[] } {
   const first = babyName.trim() ? nameStory(entries, babyName, []).suggestions[0] : undefined
-  const real = loadBabyResult()
   const closest = real ? rankGuesses(entries, real).filter((r) => r.rank <= 3).slice(0, 3).map((r) => r.sender) : []
   return { suggestedBy: first?.sender ?? '', closest }
 }
@@ -44,6 +42,8 @@ export function renderAnnounce(
   current: AnnouncementRow | null,
   whyChosen: string,
   actions: AnnounceActions,
+  // The real answers saved on "The baby is here!", for "Fill in from the entries".
+  real: () => BabyResult | null,
 ): HTMLElement {
   const name = h('input', { type: 'text', id: 'an-name', maxlength: 40, required: true, autocapitalize: 'words' })
   const date = h('input', { type: 'date', id: 'an-date', required: true })
@@ -58,7 +58,7 @@ export function renderAnnounce(
 
   const fill = h('button', { type: 'button', class: 'link-button', text: 'Fill in from the entries' })
   fill.addEventListener('click', () => {
-    const s = suggestedFill(entries, name.value)
+    const s = suggestedFill(entries, name.value, real())
     suggestedBy.value = s.suggestedBy
     closest.forEach((input, i) => (input.value = s.closest[i] ?? ''))
   })

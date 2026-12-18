@@ -66,7 +66,7 @@ The site has no server code of its own. The page talks straight to a Supabase
 More details:
 - Row level security is on for every table, and table permissions are granted
   column by column, so an admin cannot edit what a sender wrote.
-- Every text field has a length limit in the database. A name is at most 20 letters.
+- Every text field has a length limit in the database. A name is at most 30 letters, since Kannada counts each vowel sign.
 - Everything people typed is shown as plain text, never as HTML, so a script
   hidden in a name cannot run on the private page.
 - Login uses Supabase Auth with public signup turned off. No password is in the

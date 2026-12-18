@@ -7,7 +7,8 @@ import { groupBySender, type SavedEntry } from './group'
 import { renderSender, type EntryActions } from './render'
 import { download, renderGuesses, renderNotes } from './summary'
 import { renderAnnounce, type AnnouncementRow } from './announce'
-import { loadBabyResult } from './closestView'
+import { forgetOldBabyResult, loadOldBabyResult, type ResultStore } from './closestView'
+import type { BabyResult } from './closest'
 import type { StarEvent } from './nameStory'
 import { count, repeatCounts, shortlist } from './views'
 
@@ -62,11 +63,12 @@ async function showEntries(app: HTMLElement): Promise<void> {
     return
   }
 
-  const [loaded, stars, announced, story] = await Promise.all([
+  const [loaded, stars, announced, story, savedResult] = await Promise.all([
     supabase.from('submissions').select('*, names(*)').order('created_at', { ascending: false }),
     supabase.from('star_history').select('name_id, starred, changed_at').order('changed_at'),
     supabase.from('announcement').select('*').maybeSingle(),
     supabase.from('name_story').select('why_chosen').maybeSingle(),
+    supabase.from('baby_result').select('result').maybeSingle(),
   ])
   if (loaded.error) {
     page.append(h('p', { class: 'card', text: 'Could not load the entries. Pull down to try again.' }))
@@ -77,9 +79,29 @@ async function showEntries(app: HTMLElement): Promise<void> {
   let announcement = (announced.data ?? null) as AnnouncementRow | null
   let whyChosen = (story.data?.why_chosen as string | undefined) ?? ''
 
+  // The real answers from "The baby is here!". Answers typed in before they
+  // were saved in the database are moved there once, from this phone.
+  const saveResult = async (result: BabyResult) => {
+    const { error } = await supabase.from('baby_result').upsert({ id: true, result, updated_at: new Date().toISOString() })
+    flash(toast, error ? 'Could not save the answers. Try again.' : 'Answers saved')
+    return !error
+  }
+  const results: ResultStore = {
+    current: (savedResult.data?.result as BabyResult | undefined) ?? null,
+    save: (result) => {
+      results.current = result
+      void saveResult(result)
+    },
+  }
+
   let tab: Tab = 'people'
   const list = h('div', { class: 'entry-list' })
   const toast = h('p', { class: 'toast', role: 'status' })
+  const oldResult = loadOldBabyResult()
+  if (!results.current && oldResult && !savedResult.error) {
+    results.current = oldResult
+    if (await saveResult(oldResult)) forgetOldBabyResult()
+  }
   const shortlistBox = h('div', { class: 'shortlist' })
 
   // The starred names, in one row at the top of People.
@@ -139,17 +161,20 @@ async function showEntries(app: HTMLElement): Promise<void> {
     list.classList.toggle('entry-grid', tab === 'people')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
     if (tab === 'guesses') {
-      return void list.append(renderGuesses(entries, parentLabels), renderAnnounce(entries, parentLabels, announcement, whyChosen, announceActions))
+      return void list.append(
+        renderGuesses(entries, parentLabels, results),
+        renderAnnounce(entries, parentLabels, announcement, whyChosen, announceActions, () => results.current),
+      )
     }
     if (tab === 'notes') {
       return void list.append(renderNotes(entries, parentLabels, {
-        onDownload: () => downloadAll({ entries, star_history: starHistory, announcement, name_story: { why_chosen: whyChosen } }),
+        onDownload: () => downloadAll({ entries, star_history: starHistory, announcement, name_story: { why_chosen: whyChosen }, baby_result: results.current }),
         onKept: async (entry, date) => {
           entry.promise_kept_on = date
           const { error } = await supabase.from('submissions').update({ promise_kept_on: date }).eq('id', entry.id)
           flash(toast, error ? 'Could not save the date. Try again.' : 'Date saved')
         },
-        keepsake: { announcement, whyChosen, starHistory, real: loadBabyResult() },
+        keepsake: { announcement, whyChosen, starHistory, real: results.current },
       }))
     }
     if (entries.length === 0) return void list.append(h('p', { class: 'muted', text: 'No entries yet.' }))

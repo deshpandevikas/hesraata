@@ -120,7 +120,7 @@ describe('fixes from the private page check', () => {
       entry({ sender_name: 'Aunt', created_at: '2026-12-01T10:00:00Z', guess_sex: 'boy' }),
       entry({ sender_name: 'aunt', created_at: '2026-12-09T10:00:00Z', guess_sex: 'girl' }),
       entry({ sender_name: 'Uncle', guess_sex: 'girl' }),
-    ], parents).textContent ?? ''
+    ], parents, { current: null, save: () => {} }).textContent ?? ''
     expect(text).toContain('2 people have guessed')
     expect(text).toContain('0 Boy')
     expect(text).toContain('Girl 2')

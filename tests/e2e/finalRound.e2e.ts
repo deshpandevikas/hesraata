@@ -39,7 +39,7 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
 
   // Finish and send: the draft goes, and what was sent is kept.
   // Both name sides say plainly that they can be skipped.
-  await expect(page.getByText("I don't have any suggestion")).toHaveCount(2)
+  await expect(page.getByText('No name to suggest')).toHaveCount(2)
   await page.locator('#girl-no-idea').check()
   await page.getByRole('button', { name: 'Send my ideas' }).click()
   await expect(page.locator('.kn-heading')).toHaveText('Thank you, Kaka!')
@@ -82,6 +82,9 @@ test('a half-filled form from someone else on the phone can be cleared with Star
 
 test('the baby tries on each typed name, in both scripts, and ignores names with symbols', async ({ page }) => {
   await page.goto('/')
+  // An untouched box has no gap under it.
+  const boyRoom = page.locator('.name-side').first().locator('.name-reaction-box')
+  expect((await boyRoom.boundingBox())?.height ?? 0).toBeLessThan(2)
   const boyLine = page.locator('.name-side').first().locator('.name-reaction')
   const girlLine = page.locator('.name-side').nth(1).locator('.name-reaction')
   // A pause mid-name says nothing: only leaving the box does.
@@ -110,7 +113,8 @@ test('the baby tries on each typed name, in both scripts, and ignores names with
   await page.locator('#boy-1').blur()
   await expect(boyLine).toHaveText('Ved... That would look nice on my school bag!')
 
-  // A name with symbols, an empty box or "no idea" shows nothing, and the box below stays put.
+  // A name with symbols, an empty box or "no idea" shows nothing, and the box
+  // below stays put as the line comes and goes.
   const below = await page.locator('#girl-0').boundingBox()
   await page.locator('#boy-1').fill('R2D2')
   await page.locator('#boy-1').blur()

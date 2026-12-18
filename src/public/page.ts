@@ -173,7 +173,8 @@ function nameSide(side: Sex): NameSide {
   // The baby tries on the name typed last, once they leave the box: people
   // on phones pause mid-name, so a pause is not a finished name. The line
   // hides while they type. Only a name that passes the letters rule; an empty
-  // box or "no idea" hides it. Its space is kept, so the boxes never jump.
+  // box or "no idea" hides it. Room for it opens once a name is being typed
+  // (see the stylesheet), so it never pushes the form down under a tap.
   let last = 0
   let typing = false
   const reaction = h('p', { class: 'baby-says name-reaction', 'aria-live': 'polite' })
@@ -181,10 +182,13 @@ function nameSide(side: Sex): NameSide {
     const name = inputs[last].value.trim()
     return typing || noIdea.checked || !VALID_NAME.test(name) ? null : nameReaction(name, last)
   })
+  const room = h('div', { class: 'name-reaction-box' }, reaction)
+  const keepRoom = () => room.classList.toggle('has-room', !noIdea.checked && inputs.some((input) => input.value.trim() !== ''))
   inputs.forEach((input, i) => {
     input.addEventListener('input', () => {
       last = i
       typing = true
+      keepRoom()
       showReaction()
     })
     input.addEventListener('change', () => {
@@ -193,17 +197,23 @@ function nameSide(side: Sex): NameSide {
       showReaction()
     })
   })
-  noIdea.addEventListener('change', showReaction)
-  extras.forEach((row) => row.querySelector('.remove-name')?.addEventListener('click', showReaction))
+  noIdea.addEventListener('change', () => {
+    keepRoom()
+    showReaction()
+  })
+  extras.forEach((row) => row.querySelector('.remove-name')?.addEventListener('click', () => {
+    keepRoom()
+    showReaction()
+  }))
 
   const element = h('div', { class: 'field name-side' },
     h('label', { for: `${side}-0`, text: `${word} names` }),
     inputs[0],
     ...extras,
-    h('div', { class: 'name-reaction-box' }, reaction),
+    room,
     h('div', { class: 'name-side-foot' },
       addButton,
-      h('label', { class: 'check' }, noIdea, h('span', { text: "I don't have any suggestion" })),
+      h('label', { class: 'check' }, noIdea, h('span', { text: 'No name to suggest' })),
     ),
   )
 
@@ -219,6 +229,7 @@ function nameSide(side: Sex): NameSide {
     }
     const filled = inputs.map((input) => input.value.trim() !== '').lastIndexOf(true)
     last = Math.max(0, filled)
+    keepRoom()
     showReaction()
   }
   return { inputs, noIdea, element, restore }

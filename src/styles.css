@@ -1581,18 +1581,23 @@ span.chat-face {
 
 /* ---------------------------------------------------------------- final round */
 
-/* The baby trying on a typed name. Room for two lines is always kept (a line
-   wraps to two on a phone), so the boxes below never jump when it appears. */
+/* The baby trying on a typed name. An untouched box has no gap under it.
+   Room for two lines (a line wraps to two on a phone) opens once they start
+   typing, while their finger is on the keyboard, so when the line appears on
+   leaving the box nothing moves under the next tap. */
 .name-reaction-box {
   box-sizing: border-box;
-  padding-top: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.35;
+}
+
+.name-reaction-box.has-room {
   min-height: calc(2.7em + 0.35rem);
 }
 
 .name-reaction {
   margin: 0;
+  padding-top: 0.35rem;
 }
 
 /* The card: the laughing baby beside the heading, and a line from the baby. */

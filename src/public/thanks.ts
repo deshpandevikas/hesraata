@@ -42,10 +42,28 @@ export const CLOSEST_LINE: BilingualLine = {
   kn: 'ಕೂಸು ಬಂದ ಮ್ಯಾಲೆ ಯಾರ ಊಹೆ ಹತ್ರ ಇತ್ತು ಅಂತ ಹೇಳ್ತೇವಿ. ನಿಮ್ದು ನೆನಪಿರಲಿ ಅಂತ ಸೇವ್ ಆರ ಮಾಡ್ಕೊಳ್ರಿ, ಇಲ್ಲಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಆರ ತಗೊಳ್ರಿ.',
 }
 
-// Above the card when someone opens the link again after sending.
+// At the top when someone opens the link again after sending.
 export const ALREADY_SENT: BilingualLine = {
   en: 'You have already sent this. Thank you!',
   kn: 'ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!',
+}
+
+// The button on the thank-you screens, for the next person on the same phone
+// (or the same person with more names).
+export const SOMEONE_ELSE: BilingualLine = {
+  en: "Someone else's turn",
+  kn: 'ಬೇರೆಯವರೂ ಕಳಿಸಬಹುದು',
+}
+
+// Above the form when a half-filled one comes back, with a link to clear it,
+// in case it is someone else's on a shared phone.
+export const KEPT_DRAFT: BilingualLine = {
+  en: 'We kept what you typed last time.',
+  kn: 'ನೀವು ಹೋದಸಲ ಬರದದ್ದು ಇಟ್ಟೇವಿ.',
+}
+export const START_FRESH: BilingualLine = {
+  en: 'Start fresh',
+  kn: 'ಹೊಸದಾಗಿ ಶುರು ಮಾಡ್ರಿ',
 }
 
 // From the baby on the closed page, after the deadline.

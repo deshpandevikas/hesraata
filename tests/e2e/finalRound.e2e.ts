@@ -29,6 +29,7 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await page.reload()
   await expect(page.locator('#sender')).toHaveValue(sender)
   await expect(page.locator('#boy-0')).toHaveValue('Aarav')
+  await expect(page.locator('.kept-draft')).toContainText('We kept what you typed last time.')
   await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
   await expect(counter).toHaveText('One eye open. 2 of 9')
   await expect(page.locator('.baby-hello')).toHaveText('Hi, Kaka!')
@@ -42,26 +43,59 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await expect(page.locator('.kn-heading')).toHaveText('Thank you, Kaka!')
   expect(await stored(page, 'hesraata-draft')).toBeNull()
   expect(await stored(page, 'hesraata-sent')).toContain(sender)
-  // The button for someone else is there right away, not only on coming back.
-  await expect(page.getByRole('button', { name: "Send more ideas, or someone else's turn" })).toBeVisible()
+  // The button for someone else is there right away, not only on coming back
+  // (in English here, as they switched to English).
+  await expect(page.getByRole('button', { name: "Someone else's turn" })).toBeVisible()
 
-  // Coming back: the card and a line saying it was sent, in Kannada again.
+  // Coming back: short. The baby says it was sent and the button is on the
+  // first screen, without scrolling; the card follows. In Kannada again.
   await page.reload()
-  await expect(page.getByText('ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!')).toBeVisible()
+  await expect(page.getByText('ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!')).toBeInViewport()
+  const nextPerson = page.getByRole('button', { name: 'ಬೇರೆಯವರೂ ಕಳಿಸಬಹುದು' })
+  await expect(nextPerson).toBeInViewport()
   await expect(page.locator('.prediction-title')).toHaveText('ಕಾಕಾ ಏನಂತಾರ?')
   await expect(page.locator('.petals')).toHaveCount(0)
-  await page.getByRole('button', { name: "Send more ideas, or someone else's turn" }).click()
+  await expect(page.locator('.thanks-note')).toHaveCount(0)
+  await nextPerson.click()
   await expect(page.locator('#sender')).toHaveValue('')
   await expect(counter).toHaveText('Zzz... 0 of 9')
+})
+
+test('a half-filled form from someone else on the phone can be cleared with Start fresh', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#sender').fill('Someone Else')
+  await page.locator('#boy-0').fill('Kiran')
+  await expect.poll(() => stored(page, 'hesraata-draft')).toContain('Kiran')
+  await page.reload()
+  await expect(page.locator('.kept-draft')).toContainText('ನೀವು ಹೋದಸಲ ಬರದದ್ದು ಇಟ್ಟೇವಿ.')
+  await page.getByRole('button', { name: 'ಹೊಸದಾಗಿ ಶುರು ಮಾಡ್ರಿ' }).click()
+  await expect(page.locator('#sender')).toHaveValue('')
+  await expect(page.locator('#boy-0')).toHaveValue('')
+  await expect(page.locator('.kept-draft')).toHaveCount(0)
+  expect(await stored(page, 'hesraata-draft')).toBeNull()
+  // A fresh visit has no such line.
+  await page.reload()
+  await expect(page.locator('.kept-draft')).toHaveCount(0)
 })
 
 test('the baby tries on each typed name, in both scripts, and ignores names with symbols', async ({ page }) => {
   await page.goto('/')
   const boyLine = page.locator('.name-side').first().locator('.name-reaction')
   const girlLine = page.locator('.name-side').nth(1).locator('.name-reaction')
-  await page.locator('#boy-0').fill('Aarav')
-  // After a second of no typing.
+  // A pause mid-name says nothing: only leaving the box does.
+  await page.locator('#boy-0').pressSequentially('Aa')
+  await page.waitForTimeout(1500)
+  await expect(boyLine).toBeHidden()
+  await page.locator('#boy-0').pressSequentially('rav')
+  await page.locator('#boy-0').blur()
   await expect(boyLine).toHaveText('Aarav! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
+  // Typing again hides it until they leave the box.
+  await page.locator('#boy-0').focus()
+  await page.keyboard.press('End')
+  await page.keyboard.type('i')
+  await expect(boyLine).toBeHidden()
+  await page.locator('#boy-0').blur()
+  await expect(boyLine).toHaveText('Aaravi! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
   await page.locator('#girl-0').fill('ದಿಯಾ')
   await page.locator('#girl-0').blur()
   await expect(girlLine).toHaveText('ದಿಯಾ! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')

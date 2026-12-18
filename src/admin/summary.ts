@@ -83,6 +83,7 @@ function promisesBox(entries: SavedEntry[], onKept: (entry: SavedEntry, date: st
   const list = promisesList(entries)
   return h('section', { class: 'entry' },
     h('h3', { text: 'Promises to the baby' }),
+    list.length > 0 && h('p', { class: 'muted small', text: 'Fill in a date once the promise is kept. Leave it empty until then.' }),
     list.length
       ? h('ul', { class: 'plain-list promises-kept' }, ...list.map((p) => {
           const kept = h('input', { type: 'date', class: 'kept-on', 'aria-label': `Date ${p.sender} kept the promise` })

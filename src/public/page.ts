@@ -7,14 +7,14 @@ import { babyMood, guessesDone, guessProgress, type Mood } from '../lib/guessPro
 import { cardQuote, cardTitle, predictionLines } from '../lib/predictionCard'
 import { callName, greeting, PROMISES, RELATIONS, type BabyPromise, type Relation } from '../lib/babyHost'
 import { babyReply, DEFAULT_REPLY, nameReaction, type Question } from '../lib/babyReplies'
-import { getLang, langSwitch, liveText, setLang, type BilingualLine } from '../lib/language'
+import { getLang, langSwitch, line, liveText, setLang, type BilingualLine } from '../lib/language'
 import { clearDraft, hasContent, loadDraft, loadSent, saveDraft, saveSent, type StoredValues } from '../lib/draft'
 import { longCalendarDate } from '../lib/dates'
 import { WEIGHT_RANGES, type WeightRange } from '../lib/weight'
 import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
-import { ALREADY_SENT, ANNOUNCEMENT, bilingual, CLOSED_LINE, CLOSEST_LINE, renderThanksNote } from './thanks'
+import { ALREADY_SENT, ANNOUNCEMENT, bilingual, CLOSED_LINE, CLOSEST_LINE, KEPT_DRAFT, renderThanksNote, SOMEONE_ELSE, START_FRESH } from './thanks'
 import { cardContent, drawCard, saveCard } from './saveCard'
 
 // English or Kannada letters, spaces, hyphens, apostrophes and dots.
@@ -170,26 +170,26 @@ function nameSide(side: Sex): NameSide {
     addButton.hidden = noIdea.checked || !extras.some((e) => e.hidden)
   })
 
-  // The baby tries on the name typed last: after they leave the box, or stop
-  // typing for a second. Only a name that passes the letters rule; an empty
+  // The baby tries on the name typed last, once they leave the box: people
+  // on phones pause mid-name, so a pause is not a finished name. The line
+  // hides while they type. Only a name that passes the letters rule; an empty
   // box or "no idea" hides it. Its space is kept, so the boxes never jump.
   let last = 0
+  let typing = false
   const reaction = h('p', { class: 'baby-says name-reaction', 'aria-live': 'polite' })
   const showReaction = liveText(reaction, () => {
     const name = inputs[last].value.trim()
-    return noIdea.checked || !VALID_NAME.test(name) ? null : nameReaction(name, last)
+    return typing || noIdea.checked || !VALID_NAME.test(name) ? null : nameReaction(name, last)
   })
-  let pause: ReturnType<typeof setTimeout> | undefined
   inputs.forEach((input, i) => {
     input.addEventListener('input', () => {
       last = i
-      clearTimeout(pause)
-      if (input.value.trim() === '') return showReaction()
-      pause = setTimeout(showReaction, 1000)
+      typing = true
+      showReaction()
     })
     input.addEventListener('change', () => {
       last = i
-      clearTimeout(pause)
+      typing = false
       showReaction()
     })
   })
@@ -492,7 +492,18 @@ function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
 
   // Keep a copy on the phone half a second after the last change, language
   // included. The switch sits outside the form, so listen on the whole page.
-  const view = h('div', {}, band(), h('div', { class: 'page' }, intro(), form))
+  // A half-filled form that came back says so, with a way to clear it: on a
+  // shared phone it may be someone else's.
+  let kept: HTMLElement | null = null
+  if (restore && hasContent(restore)) {
+    const fresh = h('button', { type: 'button', class: 'link-button start-fresh' }, line('span', {}, START_FRESH))
+    fresh.addEventListener('click', () => {
+      clearDraft()
+      showPage(app, formView(app))
+    })
+    kept = h('p', { class: 'kept-draft' }, line('span', {}, KEPT_DRAFT), ' ', fresh)
+  }
+  const view = h('div', {}, band(), h('div', { class: 'page' }, kept, intro(), form))
   let saving: ReturnType<typeof setTimeout> | undefined
   const saveSoon = () => {
     clearTimeout(saving)
@@ -552,22 +563,36 @@ function predictionCard(values: StoredValues | FormValues): HTMLElement | null {
   )
 }
 
-// After a send, or when they come back having sent before (`returning`): no
-// petals then, and a line saying it was sent. Both have a button to fill it
-// in again, for more names or for someone else on the same phone.
+// Right after a send: petals, the thank-you note, their card, then the
+// button for the next person on the same phone.
+// Opening the link again (`returning`): they have read the note already, so
+// it is short. The baby says it was sent and the button comes first, where
+// someone who does not scroll still sees it; their card follows.
 function thanksView(app: HTMLElement, values: StoredValues | FormValues, { returning = false } = {}): HTMLElement {
   const who = callName(values.relation, values.senderName.trim().split(/\s+/)[0])
   const card = predictionCard(values)
-  const again = h('button', { type: 'button', class: 'pill fill-again', text: "Send more ideas, or someone else's turn" })
+  const again = h('button', { type: 'button', class: 'pill fill-again' }, line('span', {}, SOMEONE_ELSE))
   again.addEventListener('click', () => showPage(app, formView(app)))
+  const cardPart = [card, card && saveButton(values), bilingual(CLOSEST_LINE, 'closest')]
+  if (returning) {
+    return h('div', { class: 'thanks returning' },
+      band(),
+      h('div', { class: 'page thanks-rest' },
+        h('div', { class: 'baby-note welcome-back' },
+          h('img', { src: '/baby-laughing.svg', alt: '', width: 56, height: 56 }),
+          h('div', { class: 'bubble' }, bilingual(ALREADY_SENT, 'already-sent')),
+        ),
+        h('div', { class: 'save-card-box' }, again),
+        ...cardPart,
+      ),
+    )
+  }
   return h('div', { class: 'thanks' },
-    !returning && petals(),
+    petals(),
     renderThanksNote(who),
     h('div', { class: 'page thanks-rest' },
-      returning && bilingual(ALREADY_SENT, 'already-sent'),
       card,
       card && saveButton(values),
-      // For more names, or for someone else on the same phone.
       h('div', { class: 'save-card-box' }, again),
       bilingual(CLOSEST_LINE, 'closest'),
     ),

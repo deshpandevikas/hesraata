@@ -13,6 +13,7 @@ import { repeatedNames } from '../../src/admin/views'
 import { nameStory } from '../../src/admin/nameStory'
 import { renderKeepsake } from '../../src/admin/keepsake'
 import { keepsakeFile } from '../../src/admin/oneFile'
+import { renderNotes } from '../../src/admin/summary'
 
 const parents = { mom: 'Mom', dad: 'Dad' }
 const due = '2027-03-01'
@@ -243,5 +244,16 @@ describe('the keepsake as one file', () => {
     expect(file).not.toMatch(/https?:/)
     expect(file).not.toMatch(/\b(src|href)=/)
     expect(file).not.toContain('url(')
+  })
+})
+
+describe('the Notes tab', () => {
+  it('says the kept date is for later, only when there are promises', () => {
+    const options = { onDownload: () => {}, onKept: () => {}, keepsake: { announcement: null, whyChosen: '', starHistory: [], real: null } }
+    const hint = 'Fill in a date once the promise is kept. Leave it empty until then.'
+    const withPromise = renderNotes([entry({ sender_name: 'Gouri', promise: 'lullaby' })], parents, options)
+    expect(withPromise.textContent).toContain(hint)
+    const without = renderNotes([entry({ sender_name: 'Gouri' })], parents, options)
+    expect(without.textContent).not.toContain(hint)
   })
 })

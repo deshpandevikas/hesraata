@@ -1614,12 +1614,28 @@ span.chat-face {
   font-weight: 600;
 }
 
-/* Coming back after sending. */
+/* Coming back after sending: the baby says so, then the button. */
+.welcome-back {
+  margin: 1.25rem 0 1.25rem;
+}
+
 .already-sent {
-  margin: 1.25rem 0 0.75rem;
-  text-align: center;
+  margin: 0;
   font-weight: 700;
   color: var(--leaf);
+}
+
+/* A half-filled form that came back. */
+.kept-draft {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--marigold-soft);
+  font-size: 0.95rem;
+}
+
+.kept-draft {
+  padding-bottom: 0.2rem;
 }
 
 .fill-again {

@@ -25,13 +25,13 @@ export const RELATIONS: { value: Relation; en: string; kn: string }[] = [
 
 export type BabyPromise = 'lullaby' | 'story' | 'piggyback' | 'mischief'
 
-// chip: the button. text: after "When we meet, I will...", for the private
+// chip: the button, after "When you meet the baby, you will...". text: for the private
 // page. short: for the card. reply: what the baby says back.
 export const PROMISES: { value: BabyPromise; chip: string; text: string; short: string; reply: BilingualLine }[] = [
-  { value: 'lullaby', chip: 'Sing you a lullaby', text: 'sing you a lullaby', short: 'a lullaby', reply: { en: "A lullaby? If I fall asleep halfway, that's a compliment.", kn: 'ಜೋಗುಳ? ಅರ್ಧಕ್ಕ ನಿದ್ದಿ ಬಂದ್ರ, ಅದ ನಿಮಗ ಕಾಂಪ್ಲಿಮೆಂಟ್!' } },
-  { value: 'story', chip: 'Tell you a story', text: 'tell you a story', short: 'a story', reply: { en: 'A story! With sound effects, please.', kn: 'ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳ್ರಿ ಮತ್ತ!' } },
-  { value: 'piggyback', chip: 'Give you a piggyback ride', text: 'give you a piggyback ride', short: 'a piggyback ride', reply: { en: "Piggyback! I'll hold on tight. Mostly to your hair.", kn: 'ಬೆನ್ನ ಮ್ಯಾಲ ಸವಾರಿ! ಗಟ್ಟಿ ಹಿಡ್ಕೋತೀನಿ, ನಿಮ್ಮ ಕೂದಲನ್ನ!' } },
-  { value: 'mischief', chip: 'Teach you some mischief', text: 'teach you some mischief', short: 'some mischief', reply: { en: 'Mischief! Shh, Amma and Appa are reading this.', kn: 'ಕಿತಾಪತಿ! ಶ್ಶ್... ಅಮ್ಮ-ಅಪ್ಪ ಓದ್ಲಿಕತ್ತಾರ!' } },
+  { value: 'lullaby', chip: 'Sing a lullaby', text: 'sing you a lullaby', short: 'a lullaby', reply: { en: "A lullaby? If I fall asleep halfway, that's a compliment.", kn: 'ಜೋಗುಳ? ಅರ್ಧಕ್ಕ ನಿದ್ದಿ ಬಂದ್ರ, ಅದ ನಿಮಗ ಕಾಂಪ್ಲಿಮೆಂಟ್!' } },
+  { value: 'story', chip: 'Tell a story', text: 'tell you a story', short: 'a story', reply: { en: 'A story! With sound effects, please.', kn: 'ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳ್ರಿ ಮತ್ತ!' } },
+  { value: 'piggyback', chip: 'Give a piggyback ride', text: 'give you a piggyback ride', short: 'a piggyback ride', reply: { en: "Piggyback! I'll hold on tight. Mostly to your hair.", kn: 'ಬೆನ್ನ ಮ್ಯಾಲ ಸವಾರಿ! ಗಟ್ಟಿ ಹಿಡ್ಕೋತೀನಿ, ನಿಮ್ಮ ಕೂದಲನ್ನ!' } },
+  { value: 'mischief', chip: 'Teach some mischief', text: 'teach you some mischief', short: 'some mischief', reply: { en: 'Mischief! Shh, Amma and Appa are reading this.', kn: 'ಕಿತಾಪತಿ! ಶ್ಶ್... ಅಮ್ಮ-ಅಪ್ಪ ಓದ್ಲಿಕತ್ತಾರ!' } },
 ]
 
 const relationWord = (r: Relation) => RELATIONS.find((x) => x.value === r)!

@@ -31,7 +31,7 @@ test('a family member fills in everything, and the parents see it', async ({ pag
 
   // Who they are.
   await page.locator('#sender').fill(sender)
-  await tap(page, 'What will I call you?', 'Ajji')
+  await tap(page, 'What will the baby call you?', 'Ajji')
   await expect(page.locator('.baby-hello')).toHaveText('ಹಾಯ್ ಅಜ್ಜಿ!')
 
   // Names, one typed in Kannada.
@@ -57,7 +57,7 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   await expect(page.getByText('ತಡ? ಮದುವಿಗೆ ಹೋದಂಗ, ತಡ ಮಾಡೇ ಬರತೀನಿ!')).toBeVisible()
   await expect(counter).toHaveText('All 9! Nice one.')
 
-  await tap(page, 'When we meet, I will...', 'Tell you a story')
+  await tap(page, 'When you meet the baby, you will...', 'Tell a story')
   await expect(page.getByText('ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳ್ರಿ ಮತ್ತ!')).toBeVisible()
   // The baby's replies follow the switch too.
   await page.getByRole('button', { name: 'English' }).click()

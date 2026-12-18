@@ -14,7 +14,7 @@ import { WEIGHT_RANGES, type WeightRange } from '../lib/weight'
 import { sendEntry, type BirthTime, type FirstWord, type FormValues, type Hair, type Parent, type Sex } from '../lib/submit'
 import { parentLabels, settings } from '../settings'
 import { serverNow, supabase } from '../supabase'
-import { ALREADY_SENT, ANNOUNCEMENT, bilingual, CLOSED_LINE, CLOSEST_LINE, KEPT_DRAFT, renderThanksNote, SOMEONE_ELSE, START_FRESH } from './thanks'
+import { ALREADY_SENT, ANNOUNCEMENT, bilingual, CLOSED_LINE, CLOSEST_LINE, KEPT_DRAFT, renderThanksNote, SEND_MORE, START_FRESH } from './thanks'
 import { cardContent, drawCard, saveCard } from './saveCard'
 
 // English or Kannada letters, spaces, hyphens, apostrophes and dots.
@@ -203,7 +203,7 @@ function nameSide(side: Sex): NameSide {
     h('div', { class: 'name-reaction-box' }, reaction),
     h('div', { class: 'name-side-foot' },
       addButton,
-      h('label', { class: 'check' }, noIdea, h('span', { text: 'No idea yet' })),
+      h('label', { class: 'check' }, noIdea, h('span', { text: "I don't have any suggestion" })),
     ),
   )
 
@@ -313,7 +313,7 @@ function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
   const replyTo = (question: Question) => ({ reply: (value: string) => babyReply(question, value, settings.dueDate), unpicked: DEFAULT_REPLY })
 
   // What the baby will call them. Picking one makes the baby say hi.
-  const relation = choice<Relation>('What will I call you?', RELATIONS.map((r) => ({ value: r.value, label: r.en })), { className: 'field chips' })
+  const relation = choice<Relation>('What will the baby call you?', RELATIONS.map((r) => ({ value: r.value, label: r.en })), { className: 'field chips' })
   const hello = h('p', { class: 'baby-hello', hidden: true })
   const updateHello = liveText(hello, () => greeting(relation.get()))
   relation.onChange(updateHello)
@@ -340,7 +340,7 @@ function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
   const dateSays = babySays(() => date.value, 'date')
 
   // A promise to the baby, and the baby's answer.
-  const promise = choice<BabyPromise>('When we meet, I will...', PROMISES.map((p) => ({ value: p.value, label: p.chip })), {
+  const promise = choice<BabyPromise>('When you meet the baby, you will...', PROMISES.map((p) => ({ value: p.value, label: p.chip })), {
     className: 'field promise',
     reply: (value) => PROMISES.find((p) => p.value === value)!.reply,
   })
@@ -571,7 +571,7 @@ function predictionCard(values: StoredValues | FormValues): HTMLElement | null {
 function thanksView(app: HTMLElement, values: StoredValues | FormValues, { returning = false } = {}): HTMLElement {
   const who = callName(values.relation, values.senderName.trim().split(/\s+/)[0])
   const card = predictionCard(values)
-  const again = h('button', { type: 'button', class: 'pill fill-again' }, line('span', {}, SOMEONE_ELSE))
+  const again = h('button', { type: 'button', class: 'pill fill-again' }, line('span', {}, SEND_MORE))
   again.addEventListener('click', () => showPage(app, formView(app)))
   const cardPart = [card, card && saveButton(values), bilingual(CLOSEST_LINE, 'closest')]
   if (returning) {

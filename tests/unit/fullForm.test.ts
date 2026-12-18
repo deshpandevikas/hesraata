@@ -54,7 +54,7 @@ describe('the whole public form', () => {
     type('girl-0', 'ದಿಯಾ')
     type('meaning', 'Peaceful')
     type('do-not-use', 'Bob')
-    tap('What will I call you?', 'Ajji')
+    tap('What will the baby call you?', 'Ajji')
     tap('Boy or girl?', 'Girl')
     tap("Baby's first word?", 'Amma')
     tap('Baby looks like?', 1)
@@ -64,7 +64,7 @@ describe('the whole public form', () => {
     tap('Hair at birth?', 'Lots of hair')
     tap("Baby's weight in kg?", 'Over 3.5')
     type('birth-date', '2027-03-02')
-    tap('When we meet, I will...', 'Tell you a story')
+    tap('When you meet the baby, you will...', 'Tell a story')
     type('advice', 'Sleep when the baby sleeps')
 
     app.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))

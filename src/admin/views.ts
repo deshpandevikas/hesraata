@@ -250,7 +250,7 @@ export function count(n: number, one: string, many: string): string {
 
 // ---------------------------------------------------------------- promises
 
-// "When we meet, I will...": each person's latest promise, skipping people who
+// "When you meet the baby, you will...": each person's latest promise, skipping people who
 // never picked one. `entry` is the send it came from, where the date it was
 // kept is saved.
 export type PromiseAnswer = Answer & { entry: SavedEntry; keptOn: string | null }

@@ -34,16 +34,16 @@ test('names with numbers or symbols are refused, in either script', async ({ pag
 
 test('changing your mind: un-picking hides the hello and the promise reply, and the baby falls back asleep', async ({ page }) => {
   await page.goto('/')
-  await tap(page, 'What will I call you?', 'Ajji')
-  await tap(page, 'What will I call you?', 'Ajji')
+  await tap(page, 'What will the baby call you?', 'Ajji')
+  await tap(page, 'What will the baby call you?', 'Ajji')
   await expect(page.locator('.baby-hello')).toBeHidden()
-  await tap(page, 'What will I call you?', 'Kaka')
+  await tap(page, 'What will the baby call you?', 'Kaka')
   await expect(page.locator('.baby-hello')).toHaveText('ಹಾಯ್ ಕಾಕಾ!')
 
-  await tap(page, 'When we meet, I will...', 'Tell you a story')
-  await tap(page, 'When we meet, I will...', 'Tell you a story')
+  await tap(page, 'When you meet the baby, you will...', 'Tell a story')
+  await tap(page, 'When you meet the baby, you will...', 'Tell a story')
   // The promise is not a guess, so no "go on, guess" line under it.
-  await expect(question(page, 'When we meet, I will...').locator('.baby-says')).toBeHidden()
+  await expect(question(page, 'When you meet the baby, you will...').locator('.baby-says')).toBeHidden()
 
   await tap(page, 'Boy or girl?', 'Boy')
   await page.locator('#birth-date').fill('2027-03-01')
@@ -84,7 +84,7 @@ test('a 30-character Kannada name saves; the box stops at 30', async ({ page }) 
 test('on a small 320 px phone nothing spills sideways', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await page.goto('/')
-  await tap(page, 'What will I call you?', 'Muttajji')
+  await tap(page, 'What will the baby call you?', 'Muttajji')
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(320)
 })

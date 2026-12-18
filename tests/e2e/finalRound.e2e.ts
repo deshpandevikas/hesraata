@@ -17,7 +17,7 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await page.goto('/')
   await page.getByRole('button', { name: 'English' }).click()
   await page.locator('#sender').fill(sender)
-  await tap(page, 'What will I call you?', 'Kaka')
+  await tap(page, 'What will the baby call you?', 'Kaka')
   await page.locator('#boy-0').fill('Aarav')
   await page.locator('#boy-0').blur()
   await tap(page, 'Boy or girl?', 'Boy')
@@ -38,6 +38,8 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await expect(page.locator('.name-reaction').first()).toHaveText('Aarav! Ooh, I like how that sounds.')
 
   // Finish and send: the draft goes, and what was sent is kept.
+  // Both name sides say plainly that they can be skipped.
+  await expect(page.getByText("I don't have any suggestion")).toHaveCount(2)
   await page.locator('#girl-no-idea').check()
   await page.getByRole('button', { name: 'Send my ideas' }).click()
   await expect(page.locator('.kn-heading')).toHaveText('Thank you, Kaka!')
@@ -45,13 +47,13 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   expect(await stored(page, 'hesraata-sent')).toContain(sender)
   // The button for someone else is there right away, not only on coming back
   // (in English here, as they switched to English).
-  await expect(page.getByRole('button', { name: "Someone else's turn" })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send more name ideas' })).toBeVisible()
 
   // Coming back: short. The baby says it was sent and the button is on the
   // first screen, without scrolling; the card follows. In Kannada again.
   await page.reload()
   await expect(page.getByText('ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!')).toBeInViewport()
-  const nextPerson = page.getByRole('button', { name: 'ಬೇರೆಯವರೂ ಕಳಿಸಬಹುದು' })
+  const nextPerson = page.getByRole('button', { name: 'ಇನ್ನೂ ಹೆಸರು ಹೊಳದಾವ? ಕಳಿಸ್ರಿ!' })
   await expect(nextPerson).toBeInViewport()
   await expect(page.locator('.prediction-title')).toHaveText('ಕಾಕಾ ಏನಂತಾರ?')
   await expect(page.locator('.petals')).toHaveCount(0)

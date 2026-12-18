@@ -48,11 +48,11 @@ export const ALREADY_SENT: BilingualLine = {
   kn: 'ನೀವು ಆಗಲೇ ಕಳಿಸೀರಿ, ಥ್ಯಾಂಕ್ಸ್!',
 }
 
-// The button on the thank-you screens, for the next person on the same phone
-// (or the same person with more names).
-export const SOMEONE_ELSE: BilingualLine = {
-  en: "Someone else's turn",
-  kn: 'ಬೇರೆಯವರೂ ಕಳಿಸಬಹುದು',
+// The button on the thank-you screens: an empty form, for more names from
+// the same person or for the next person on the same phone.
+export const SEND_MORE: BilingualLine = {
+  en: 'Send more name ideas',
+  kn: 'ಇನ್ನೂ ಹೆಸರು ಹೊಳದಾವ? ಕಳಿಸ್ರಿ!',
 }
 
 // Above the form when a half-filled one comes back, with a link to clear it,

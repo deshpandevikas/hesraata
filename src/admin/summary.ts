@@ -3,7 +3,6 @@ import { h } from '../dom'
 import { longCalendarDate } from '../lib/dates'
 import type { ParentLabels } from '../settings'
 import type { SavedEntry } from './group'
-import { renderClosest, type ResultStore } from './closestView'
 import { latestGuesses } from './closest'
 import { WEIGHT_RANGES } from '../lib/weight'
 import { renderKeepsake, type Edition, type KeepsakeOptions } from './keepsake'
@@ -29,19 +28,35 @@ function tug(question: string, left: string, leftCount: number, right: string, r
   )
 }
 
-// "Middle guess March 2nd (February 24th to March 8th)": no chart to read.
+// "Middle guess March 2nd, from February 24th to March 8th": no chart to read.
 function middleLine(label: string, middle: string, first: string, last: string): HTMLElement {
-  return h('p', { class: 'middle-line' },
-    h('span', { class: 'tug-q', text: label }),
-    h('span', {}, h('strong', { text: middle }), first === last ? '' : ` (guesses from ${first} to ${last})`),
+  return h('div', { class: 'tug' },
+    h('p', { class: 'tug-q', text: label }),
+    h('p', { class: 'middle-line' }, 'Middle guess ', h('strong', { text: middle }), first === last ? '' : `, from ${first} to ${last}`),
   )
 }
 
-export function renderGuesses(entries: SavedEntry[], parents: ParentLabels, results: ResultStore): HTMLElement {
+// Weight has three answers: one bar in three parts, the counts under it.
+function threeWay(question: string, parts: { label: string; count: number }[]): HTMLElement {
+  const total = parts.reduce((sum, p) => sum + p.count, 0)
+  const bar = h('span', { class: 'three-bar', 'aria-hidden': 'true' })
+  parts.forEach((p, i) => {
+    const piece = h('span', { class: `three-part three-${i}` })
+    piece.style.width = `${total === 0 ? 0 : (p.count / total) * 100}%`
+    bar.append(piece)
+  })
+  return h('div', { class: `tug${total === 0 ? ' tug-empty' : ''}` },
+    h('p', { class: 'tug-q', text: question }),
+    bar,
+    h('p', { class: 'three-legend' }, ...parts.map((p, i) => h('span', {}, h('i', { class: `three-dot three-${i}`, 'aria-hidden': 'true' }), h('strong', { text: String(p.count) }), ` ${p.label}`))),
+  )
+}
+
+export function renderGuesses(entries: SavedEntry[], parents: ParentLabels): HTMLElement {
   // Count each person once, by their latest guesses.
   const latest = latestGuesses(entries)
   const v = familyVerdict(latest, parents)
-  if (v.guessers === 0) return h('div', {}, empty('No guesses yet.'), renderClosest(entries, parents, results))
+  if (v.guessers === 0) return empty('No guesses yet.')
   const t = guessTallies(latest)
   const m = middleGuesses(latest)
   return h('div', { class: 'guesses' },
@@ -58,14 +73,9 @@ export function renderGuesses(entries: SavedEntry[], parents: ParentLabels, resu
       tug('First word', 'Amma', t.firstWord.amma, 'Appa', t.firstWord.appa),
       tug('Stricter', parents.mom, t.stricter.mom, parents.dad, t.stricter.dad),
       tug('Spoils the baby', parents.mom, t.spoils.mom, parents.dad, t.spoils.dad),
-      m.date && middleLine('Birth date, middle guess', longCalendarDate(m.date.middle), longCalendarDate(m.date.first), longCalendarDate(m.date.last)),
-      // Three ranges, so a plain line instead of a tug of war.
-      h('p', { class: 'middle-line' },
-        h('span', { class: 'tug-q', text: 'Weight' }),
-        h('span', { text: WEIGHT_RANGES.map((r) => `${r.text}: ${t.weight[r.value]}`).join(' · ') }),
-      ),
+      threeWay('Weight', WEIGHT_RANGES.map((r) => ({ label: `${r.label} kg`, count: t.weight[r.value] }))),
+      m.date && middleLine('Birth date', longCalendarDate(m.date.middle), longCalendarDate(m.date.first), longCalendarDate(m.date.last)),
     ),
-    renderClosest(entries, parents, results),
   )
 }
 

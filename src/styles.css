@@ -1177,12 +1177,45 @@ span.chat-face {
   background: transparent;
 }
 
-/* Birth date and weight as one plain line each, under the tug rows. */
+/* Birth date: one plain line under its label, like the rows above. */
 .middle-line {
-  display: flex;
-  flex-direction: column;
-  margin: 0.55rem 0 0;
+  margin: 0;
   font-size: 0.92rem;
+}
+
+/* Weight: one bar in three parts, with a small legend under it. */
+.three-bar {
+  display: flex;
+  height: 0.6rem;
+  margin: 0.3rem 0 0.25rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.three-part {
+  display: block;
+  height: 100%;
+}
+
+.three-0 { background: var(--leaf); }
+.three-1 { background: var(--marigold); }
+.three-2 { background: var(--thread); }
+
+.three-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.three-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
 }
 
 /* Starred names in one row at the top of People. */

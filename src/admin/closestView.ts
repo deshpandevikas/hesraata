@@ -80,7 +80,7 @@ export function renderClosest(entries: SavedEntry[], parents: ParentLabels, stor
   const box = h('section', { class: 'entry closest' })
   const draw = (result: BabyResult | null, editing: boolean) => {
     clear(box)
-    box.append(h('h3', { text: 'The baby is here!' }))
+    box.append(h('h3', { text: 'Who guessed closest' }))
     if (editing || !result) {
       if (!result) {
         box.append(h('p', { class: 'muted', text: 'Once the baby arrives, enter what you know to see who guessed closest.' }))

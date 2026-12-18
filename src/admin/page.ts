@@ -7,17 +7,19 @@ import { groupBySender, type SavedEntry } from './group'
 import { renderSender, type EntryActions } from './render'
 import { download, renderGuesses, renderNotes } from './summary'
 import { renderAnnounce, type AnnouncementRow } from './announce'
-import { forgetOldBabyResult, loadOldBabyResult, type ResultStore } from './closestView'
+import { forgetOldBabyResult, loadOldBabyResult, renderClosest, type ResultStore } from './closestView'
 import type { BabyResult } from './closest'
 import type { StarEvent } from './nameStory'
 import { count, repeatCounts, shortlist } from './views'
 
-type Tab = 'people' | 'guesses' | 'notes'
+type Tab = 'people' | 'guesses' | 'notes' | 'baby'
 
+// Baby is here: everything for after the birth, kept off Guesses until then.
 const TABS: { id: Tab; label: string }[] = [
   { id: 'people', label: 'People' },
   { id: 'guesses', label: 'Guesses' },
   { id: 'notes', label: 'Notes' },
+  { id: 'baby', label: 'Baby is here' },
 ]
 
 export async function renderAdminPage(app: HTMLElement): Promise<void> {
@@ -160,9 +162,10 @@ async function showEntries(app: HTMLElement): Promise<void> {
     shortlistBox.hidden = tab !== 'people' || entries.length === 0
     list.classList.toggle('entry-grid', tab === 'people')
     tabButtons.forEach((b, i) => b.setAttribute('aria-current', String(TABS[i].id === tab)))
-    if (tab === 'guesses') {
+    if (tab === 'guesses') return void list.append(renderGuesses(entries, parentLabels))
+    if (tab === 'baby') {
       return void list.append(
-        renderGuesses(entries, parentLabels, results),
+        renderClosest(entries, parentLabels, results),
         renderAnnounce(entries, parentLabels, announcement, whyChosen, announceActions, () => results.current),
       )
     }

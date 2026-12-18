@@ -120,10 +120,26 @@ describe('fixes from the private page check', () => {
       entry({ sender_name: 'Aunt', created_at: '2026-12-01T10:00:00Z', guess_sex: 'boy' }),
       entry({ sender_name: 'aunt', created_at: '2026-12-09T10:00:00Z', guess_sex: 'girl' }),
       entry({ sender_name: 'Uncle', guess_sex: 'girl' }),
-    ], parents, { current: null, save: () => {} }).textContent ?? ''
+    ], parents).textContent ?? ''
     expect(text).toContain('2 people have guessed')
     expect(text).toContain('0 Boy')
     expect(text).toContain('Girl 2')
+  })
+
+  it('keeps the Guesses tab to the family\'s guesses, with weight as a three-part bar', () => {
+    const tab = renderGuesses([
+      entry({ sender_name: 'Aunt', guess_weight: 'under', guess_date: '2027-02-27' }),
+      entry({ sender_name: 'Uncle', guess_weight: 'over', guess_date: '2027-03-03' }),
+    ], parents)
+    const text = tab.textContent ?? ''
+    expect(tab.querySelectorAll('.three-part')).toHaveLength(3)
+    expect(text).toContain('1 Under 2.8 kg')
+    expect(text).toContain('0 2.8 to 3.5 kg')
+    expect(text).toContain('1 Over 3.5 kg')
+    expect(text).toContain('Middle guess')
+    // The after-birth tools live on their own tab now.
+    expect(text).not.toContain('Who guessed closest')
+    expect(text).not.toContain('Announce the name')
   })
 
   it('matches a name typed in Kannada with the same name in English letters', () => {

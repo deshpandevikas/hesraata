@@ -120,10 +120,17 @@ export function renderAnnounce(
     timer = setTimeout(() => actions.onWhyChosen(why.value), 700)
   })
 
-  return h('section', { class: 'entry announce-admin' },
-    h('h3', { text: 'Announce the name' }),
-    h('p', { class: 'muted', text: 'After the birth: publish this and the public link becomes the announcement.' }),
-    form,
-    field('why-chosen', 'Why we chose this name', why, 'Only in the keepsake, never on the public page. Write it the day you decide.'),
+  // Two boxes: the announcement, then the keepsake-only "why", which saves
+  // on its own and is not part of publishing.
+  return h('div', {},
+    h('section', { class: 'entry announce-admin' },
+      h('h3', { text: 'Announce the name' }),
+      h('p', { class: 'muted', text: 'Publish this and the public link becomes the announcement.' }),
+      form,
+    ),
+    h('section', { class: 'entry' },
+      h('h3', { text: 'Why we chose this name' }),
+      field('why-chosen', 'In your own words', why, 'Only in the keepsake, never on the public page. Saved as you type.'),
+    ),
   )
 }

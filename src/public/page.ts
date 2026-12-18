@@ -402,7 +402,7 @@ function formView(app: HTMLElement, restore?: StoredValues): HTMLElement {
     h('div', { class: 'extras' },
       h('div', { class: 'field' }, h('label', { for: 'meaning' }, 'What does the name mean? ', h('span', { class: 'optional', text: '(optional)' })), meaning),
       h('div', { class: 'field' }, h('label', { for: 'do-not-use' }, 'Any name you do NOT want us to use? ', h('span', { class: 'optional', text: '(optional)' })), doNotUse,
-        h('p', { class: 'small hint', id: 'do-not-use-hint', text: 'More than one is fine. Put commas between them.' }),
+        h('p', { class: 'small hint', id: 'do-not-use-hint', text: 'More than one is fine, just put commas between them.' }),
       ),
     ),
     // The game is open from the start. One-tap guesses come first, packed two
@@ -608,7 +608,7 @@ function closedView(): HTMLElement {
         h('img', { src: '/baby-smiling.svg', alt: '', width: 56, height: 56 }),
         h('div', { class: 'bubble' }, bilingual(CLOSED_LINE)),
       ),
-      h('p', { class: 'lead', text: 'Submissions are closed.' }),
+      h('p', { class: 'lead', text: 'Thank you! We are not taking new names anymore.' }),
       h('p', { text: 'Thank you to everyone who sent a name or a guess. We loved reading them.' }),
       h('p', { text: 'We will share the news when the baby arrives.' }),
       ),

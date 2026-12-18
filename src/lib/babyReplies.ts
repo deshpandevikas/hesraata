@@ -7,7 +7,7 @@ import type { BilingualLine } from './language'
 export type Question = 'sex' | 'firstWord' | 'looksLike' | 'stricter' | 'spoils' | 'birthTime' | 'hair' | 'weight' | 'date'
 
 export const DEFAULT_REPLY: BilingualLine = {
-  en: "Go on, guess. I won't tell anyone. I can't talk yet.",
+  en: "Take a guess! I won't tell anyone. I can't talk yet.",
   kn: 'ಊಹಿಸ್ರಿ, ನಾ ಯಾರಿಗೂ ಹೇಳಂಗಿಲ್ಲ. ಇನ್ನೂ ಮಾತಾಡ್ಲಿಕ್ಕೆ ಬರಂಗಿಲ್ಲ!',
 }
 
@@ -56,7 +56,7 @@ export function babyReply(question: Question, answer: string | number, due: stri
         : { en: 'Night, obviously. Sleep is for grown-ups.', kn: 'ರಾತ್ರಿ, ಮತ್ತೇನು! ನಿದ್ದಿ ದೊಡ್ಡವರಿಗೆ, ನನಗಲ್ಲ.' }
     case 'hair':
       return answer === 'lots'
-        ? { en: 'Lots of hair? Get the coconut oil ready.', kn: 'ಭಾಳ ಕೂದಲ? ಕೊಬ್ಬರಿ ಎಣ್ಣಿ ರೆಡಿ ಇಡ್ರಿ!' }
+        ? { en: 'Lots of hair? Time to get the coconut oil ready!', kn: 'ಭಾಳ ಕೂದಲ? ಕೊಬ್ಬರಿ ಎಣ್ಣಿ ರೆಡಿ ಇಡ್ರಿ!' }
         : { en: 'Bald and proud. Very low maintenance.', kn: 'ಕೂದಲ ಇಲ್ಲ? ಬಾಚಣಿಕಿ ಖರ್ಚು ಉಳೀತು!' }
     case 'weight':
       if (answer === 'under') return { en: 'Small, but my cry will be full size.', kn: 'ಸಣ್ಣ ಇದ್ದೀನಿ ಅಂತ ಹಗುರ ತಿಳ್ಕೋಬ್ಯಾಡ್ರಿ, ಗದ್ಲ ಭಾಳ ಮಾಡ್ತೀನಿ!' }
@@ -75,13 +75,15 @@ export function babyReply(question: Question, answer: string | number, due: stri
 // its own line, so the same box always gives the same one. The lines never
 // judge the name and work for a boy or a girl name. {name} is the name typed.
 export const NAME_REACTIONS: { en: string; kn: string }[] = [
-  { en: '{name}! Say it again, I like how it sounds.', kn: '{name}! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!' },
+  { en: '{name}! Ooh, I like how that sounds.', kn: '{name}! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!' },
   { en: '{name}... That would look nice on my school bag!', kn: '{name}... ನನ್ನ ಸ್ಕೂಲ್ ಬ್ಯಾಗ್ ಮ್ಯಾಲ ಛಲೋ ಕಾಣ್ತದ!' },
   { en: '{name}... That would look great on a cricket jersey!', kn: '{name}... ಕ್ರಿಕೆಟ್ ಜರ್ಸಿ ಮ್ಯಾಲ ಭಾರೀ ಕಾಣ್ತದ!' },
 ]
 
 // `box` is the name box, counting from 0. The name goes in as plain text.
-export function nameReaction(name: string, box: number): BilingualLine {
+export function nameReaction(typed: string, box: number): BilingualLine {
   const line = NAME_REACTIONS[box % NAME_REACTIONS.length]
+  // "shiva" shows as "Shiva!". Only this line; the entry keeps what they typed.
+  const name = typed.charAt(0).toUpperCase() + typed.slice(1)
   return { en: line.en.split('{name}').join(name), kn: line.kn.split('{name}').join(name) }
 }

@@ -58,7 +58,7 @@ test('a family member fills in everything, and the parents see it', async ({ pag
   await expect(counter).toHaveText('All 9! Nice one.')
 
   await tap(page, 'When we meet, I will...', 'Tell you a story')
-  await expect(page.getByText('ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳಬೇಕು ನೋಡ್ರಿ!')).toBeVisible()
+  await expect(page.getByText('ಕಥಿ! ಸೌಂಡ್ ಎಫೆಕ್ಟ್ ಸಹಿತ ಹೇಳ್ರಿ ಮತ್ತ!')).toBeVisible()
   // The baby's replies follow the switch too.
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByText('A story! With sound effects, please.')).toBeVisible()

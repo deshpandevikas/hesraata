@@ -32,9 +32,9 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
   await expect(counter).toHaveText('One eye open. 2 of 9')
   await expect(page.locator('.baby-hello')).toHaveText('Hi, Kaka!')
-  await expect(question(page, 'Hair at birth?')).toContainText('Lots of hair? Get the coconut oil ready.')
+  await expect(question(page, 'Hair at birth?')).toContainText('Lots of hair? Time to get the coconut oil ready!')
   await expect(question(page, 'Hair at birth?').getByRole('button', { name: 'Lots of hair' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.name-reaction').first()).toHaveText('Aarav! Say it again, I like how it sounds.')
+  await expect(page.locator('.name-reaction').first()).toHaveText('Aarav! Ooh, I like how that sounds.')
 
   // Finish and send: the draft goes, and what was sent is kept.
   await page.locator('#girl-no-idea').check()
@@ -66,7 +66,7 @@ test('the baby tries on each typed name, in both scripts, and ignores names with
   await page.locator('#girl-0').blur()
   await expect(girlLine).toHaveText('ದಿಯಾ! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
   await page.getByRole('button', { name: 'English' }).click()
-  await expect(girlLine).toHaveText('ದಿಯಾ! Say it again, I like how it sounds.')
+  await expect(girlLine).toHaveText('ದಿಯಾ! Ooh, I like how that sounds.')
 
   // The second box gets its own line.
   await page.locator('.name-side').first().getByRole('button', { name: '+ add another' }).click()
@@ -96,7 +96,7 @@ test('after the deadline: the baby says it is nearly here, in either language, a
   await expect(page.getByText('ತಡ ಆತು, ನಾ ಬರೋ ಹೊತ್ತಾತು! ಲಗೂನ ಭೆಟ್ಟಿ ಆಗೋಣು.')).toBeVisible()
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByText("Too late, I'm almost here! See you soon.")).toBeVisible()
-  await expect(page.getByText('Submissions are closed.')).toBeVisible()
+  await expect(page.getByText('Thank you! We are not taking new names anymore.')).toBeVisible()
   expect(await stored(page, 'hesraata-draft')).toBeNull()
 })
 

@@ -35,7 +35,7 @@ test('a half-filled form comes back after a reload, then goes once sent; coming 
   await expect(page.locator('.baby-hello')).toHaveText('Hi, Kaka!')
   await expect(question(page, 'Hair at birth?')).toContainText('Lots of hair? Time to get the coconut oil ready!')
   await expect(question(page, 'Hair at birth?').getByRole('button', { name: 'Lots of hair' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.name-reaction').first()).toHaveText('Aarav! Ooh, I like how that sounds.')
+  await expect(page.locator('.name-reaction').first()).toHaveText("Aarav... Does anyone in our family have that name? I don't know anyone yet!")
 
   // Finish and send: the draft goes, and what was sent is kept.
   // Both name sides say plainly that they can be skipped.
@@ -93,25 +93,25 @@ test('the baby tries on each typed name, in both scripts, and ignores names with
   await expect(boyLine).toBeHidden()
   await page.locator('#boy-0').pressSequentially('rav')
   await page.locator('#boy-0').blur()
-  await expect(boyLine).toHaveText('Aarav! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
+  await expect(boyLine).toHaveText('Aarav... ನಮ್ಮ ಮನ್ಯಾಗ ಯಾರದರ ಈ ಹೆಸರ ಅದ ಏನು? ನನಗ ಇನ್ನೂ ಯಾರೂ ಗೊತ್ತಿಲ್ಲ!')
   // Typing again hides it until they leave the box.
   await page.locator('#boy-0').focus()
   await page.keyboard.press('End')
   await page.keyboard.type('i')
   await expect(boyLine).toBeHidden()
   await page.locator('#boy-0').blur()
-  await expect(boyLine).toHaveText('Aaravi! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
+  await expect(boyLine).toHaveText('Aaravi... ನಮ್ಮ ಮನ್ಯಾಗ ಯಾರದರ ಈ ಹೆಸರ ಅದ ಏನು? ನನಗ ಇನ್ನೂ ಯಾರೂ ಗೊತ್ತಿಲ್ಲ!')
   await page.locator('#girl-0').fill('ದಿಯಾ')
   await page.locator('#girl-0').blur()
-  await expect(girlLine).toHaveText('ದಿಯಾ! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!')
+  await expect(girlLine).toHaveText('ದಿಯಾ... ನಮ್ಮ ಮನ್ಯಾಗ ಯಾರದರ ಈ ಹೆಸರ ಅದ ಏನು? ನನಗ ಇನ್ನೂ ಯಾರೂ ಗೊತ್ತಿಲ್ಲ!')
   await page.getByRole('button', { name: 'English' }).click()
-  await expect(girlLine).toHaveText('ದಿಯಾ! Ooh, I like how that sounds.')
+  await expect(girlLine).toHaveText("ದಿಯಾ... Does anyone in our family have that name? I don't know anyone yet!")
 
   // The second box gets its own line.
   await page.locator('.name-side').first().getByRole('button', { name: '+ add another' }).click()
   await page.locator('#boy-1').fill('Ved')
   await page.locator('#boy-1').blur()
-  await expect(boyLine).toHaveText('Ved... That would look nice on my school bag!')
+  await expect(boyLine).toHaveText("Ved... How is that spelled? I can't read yet!")
 
   // A name with symbols, an empty box or "no idea" shows nothing, and the box
   // below stays put as the line comes and goes.

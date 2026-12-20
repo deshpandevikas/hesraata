@@ -103,11 +103,11 @@ describe('the baby tries on a name', () => {
       expect(line.kn?.split('Diya')).toHaveLength(2)
       expect(line.kn).toMatch(/[ಀ-೿]/)
     }
-    expect(nameReaction('Aarav', 0).en).toBe('Aarav? Wait, let me practice saying that!')
+    expect(nameReaction('Aarav', 0).en).toBe("Aarav... Does anyone in our family have that name? I don't know anyone yet!")
     // Starts with a capital, whatever they typed; Kannada has no capitals and is left as is.
-    expect(nameReaction('shiva', 0).en).toBe('Shiva? Wait, let me practice saying that!')
+    expect(nameReaction('shiva', 0).en).toBe("Shiva... Does anyone in our family have that name? I don't know anyone yet!")
     expect(nameReaction('ದಿಯಾ', 1).kn).toBe('ದಿಯಾ... ಸ್ಪೆಲ್ಲಿಂಗ್ ಏನ್ ಇದರದು? ನನಗ ಇನ್ನೂ ಓದ್ಲಿಕ್ಕೆ ಬರಂಗಿಲ್ಲ!')
-    expect(nameReaction('Aarav', 2).kn).toBe('Aarav... ಹಂಗ ಕರದ್ರ "ಓ" ಅಂತೀನೋ ಇಲ್ಲೋ ನೋಡ್ತೀನಿ ತಡೀರಿ!')
+    expect(nameReaction('Aarav', 2).kn).toBe('Aarav... ಇನ್ನೊಮ್ಮೆ ಸಾವಕಾಶ ಹೇಳ್ರಿ? ನನಗ ಶಬ್ದ ಎಲ್ಲಾ ಹೊಸಾವ!'')
   })
 })
 

@@ -75,9 +75,9 @@ export function babyReply(question: Question, answer: string | number, due: stri
 // its own line, so the same box always gives the same one. The lines never
 // judge the name and work for a boy or a girl name. {name} is the name typed.
 export const NAME_REACTIONS: { en: string; kn: string }[] = [
-  { en: '{name}! Ooh, I like how that sounds.', kn: '{name}! ಇನ್ನೊಮ್ಮೆ ಹೇಳ್ರಿ, ಕೇಳ್ಲಿಕ್ಕೆ ಛಲೋ ಅನಸ್ತದ!' },
-  { en: '{name}... That would look nice on my school bag!', kn: '{name}... ನನ್ನ ಸ್ಕೂಲ್ ಬ್ಯಾಗ್ ಮ್ಯಾಲ ಛಲೋ ಕಾಣ್ತದ!' },
-  { en: '{name}... That would look great on a cricket jersey!', kn: '{name}... ಕ್ರಿಕೆಟ್ ಜರ್ಸಿ ಮ್ಯಾಲ ಭಾರೀ ಕಾಣ್ತದ!' },
+  { en: "{name}... Does anyone in our family have that name? I don't know anyone yet!", kn: '{name}... ನಮ್ಮ ಮನ್ಯಾಗ ಯಾರದರ ಈ ಹೆಸರ ಅದ ಏನು? ನನಗ ಇನ್ನೂ ಯಾರೂ ಗೊತ್ತಿಲ್ಲ!' },
+  { en: "{name}... How is that spelled? I can't read yet!", kn: '{name}... ಸ್ಪೆಲ್ಲಿಂಗ್ ಏನ್ ಇದರದು? ನನಗ ಇನ್ನೂ ಓದ್ಲಿಕ್ಕೆ ಬರಂಗಿಲ್ಲ!' },
+  { en: "{name}... Say it slowly once more? I'm new to words!", kn: '{name}... ಇನ್ನೊಮ್ಮೆ ಸಾವಕಾಶ ಹೇಳ್ರಿ? ನನಗ ಶಬ್ದ ಎಲ್ಲಾ ಹೊಸಾವ!' },
 ]
 
 // `box` is the name box, counting from 0. The name goes in as plain text.
